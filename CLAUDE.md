@@ -17,7 +17,7 @@
 
 ## Building
 - No Mac needed. GitHub Actions builds the app (`.github/workflows/build.yml`): HabitCore tests on Linux, then an unsigned IPA on a GitHub Mac, published as a Release. Install with Sideloadly (see README).
-- Mac minutes are scarce (private repo, 10x rate). Work on a branch (only Linux tests run there) and push to main when a phase is ready to build. Don't add Mac jobs that run on every push.
+- The repo is public, so builds are free, but keep Mac runs few anyway. Work on a branch (only Linux tests run there) and push to main when a phase is ready to build. Don't add Mac jobs that run on every push.
 - Ask Sudip first before TestFlight, App Store Connect, signing, changing the bundle ID, setting prices or in-app purchases, or anything else paid or public.
 - Never put keys, certificates or .p8 files in the repo or in chat.
 - The app's name lives in one setting, `APP_DISPLAY_NAME` in `project.yml`.

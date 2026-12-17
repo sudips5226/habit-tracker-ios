@@ -23,3 +23,4 @@ Old entries are never deleted. When a decision changes, a new line says what it 
 - 2026-12-17: Unticking a habit keeps the day's note. Reason: a note like what you ate shouldn't vanish on a mis-tap.
 - 2026-12-17: Custom habits are archived, never deleted, and their reminder is switched off. Reason: history stays; the free limit of 3 counts only habits that aren't archived.
 - 2026-12-17: Streak counts back from yesterday while today isn't done yet. Reason: the streak shouldn't look lost in the morning.
+- 2026-12-17: Repo made public. Reason: GitHub stopped builds when the account's free minutes ran out; Sudip chose public so builds are free.
