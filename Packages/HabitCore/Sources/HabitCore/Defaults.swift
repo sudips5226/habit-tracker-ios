@@ -51,6 +51,8 @@ public enum Defaults {
             return Reminder(kind: .weeklyReview, time: TimeOfDay(19), weekdays: [1])
         case .habit:
             return Reminder(kind: .habit, habitID: habitID, time: TimeOfDay(20))
+        case .period:
+            return Reminder(kind: .period, time: TimeOfDay(9))
         }
     }
 

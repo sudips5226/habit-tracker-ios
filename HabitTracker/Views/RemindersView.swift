@@ -75,6 +75,7 @@ private struct ReminderSection: View {
         case .moveBreak: return "Move break"
         case .bedtime: return "Bedtime"
         case .weeklyReview: return "Sunday look-back"
+        case .period: return "Period coming"
         case .habit:
             return reminder.habitID.flatMap { model.habit($0)?.name } ?? "Habit"
         }
@@ -87,6 +88,7 @@ private struct ReminderSection: View {
         case .moveBreak: return "figure.stand"
         case .bedtime: return "moon.fill"
         case .weeklyReview: return "chart.bar"
+        case .period: return "drop.circle"
         case .habit: return reminder.habitID.flatMap { model.habit($0)?.icon } ?? "bell"
         }
     }
@@ -103,6 +105,8 @@ private struct ReminderSection: View {
             return "A nudge to start winding down."
         case .weeklyReview:
             return "Opens your weekly look-back."
+        case .period:
+            return "A heads-up a few days before your next period."
         case .habit:
             return "Skipped once you've done this habit for the day."
         }

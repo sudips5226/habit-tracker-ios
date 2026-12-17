@@ -13,10 +13,33 @@ struct SettingsView: View {
                 healthSection
                 goalsSection
                 habitsSection
+                cycleSection
                 BackupSection()
                 aboutSection
             }
             .navigationTitle("Settings")
+        }
+    }
+
+    // MARK: Cycle
+
+    private var cycleSection: some View {
+        Section {
+            Toggle(isOn: Binding(get: { model.cycle.enabled },
+                                 set: { on in model.updateCycle { $0.enabled = on } })) {
+                Label("Period tracker", systemImage: "drop")
+            }
+            if model.cycle.enabled {
+                NavigationLink {
+                    CycleSettingsView()
+                } label: {
+                    Label("Cycle settings", systemImage: "slider.horizontal.3")
+                }
+            }
+        } header: {
+            Text("Cycle")
+        } footer: {
+            Text("Adds a Cycle tab for logging periods and seeing predictions. Turning it off hides the tab and keeps what you've logged.")
         }
     }
 

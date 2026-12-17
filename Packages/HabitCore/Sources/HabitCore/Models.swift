@@ -152,6 +152,8 @@ public enum ReminderKind: String, Codable, CaseIterable, Sendable {
     case weeklyReview
     /// One per custom habit; skipped once that habit is done for the day.
     case habit
+    /// A few days before the next expected period (set in the cycle settings).
+    case period
 }
 
 /// A time of day, minutes after midnight.
@@ -251,6 +253,8 @@ public struct AppData: Codable, Sendable {
     public var settings = AppSettings()
     /// Timers that are running now (dev time), at most one per habit.
     public var timers: [RunningTimer] = []
+    /// Period tracking, off until turned on.
+    public var cycle = CycleData()
 
     public init() {}
 
@@ -263,6 +267,7 @@ public struct AppData: Codable, Sendable {
         reminders = try c.decodeIfPresent([Reminder].self, forKey: .reminders) ?? []
         settings = try c.decodeIfPresent(AppSettings.self, forKey: .settings) ?? AppSettings()
         timers = try c.decodeIfPresent([RunningTimer].self, forKey: .timers) ?? []
+        cycle = try c.decodeIfPresent(CycleData.self, forKey: .cycle) ?? CycleData()
     }
 }
 

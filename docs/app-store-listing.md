@@ -47,6 +47,12 @@ PRO, ONE-TIME PURCHASE
 • Apple Watch app with a big water button and a watch-face complication
 • Export everything as a CSV file
 
+PERIOD TRACKER (OPTIONAL)
+• Log your period, flow and symptoms in a tap
+• See when your next period is likely, with a calendar of past and expected days
+• A heads-up a few days before, if you want one
+• Lock it with Face ID; it stays on your iPhone unless you sync it with Apple Health
+
 YOUR DATA, YOURS TO KEEP
 • Back up everything to a file in Files or iCloud Drive, and restore it on a new iPhone
 • Restore also reads the CSV export back in
@@ -56,11 +62,13 @@ Everything stays on your iPhone and Apple Watch. No account, no ads, no analytic
 is never stored in iCloud.
 
 Habits works with Apple Health. It reads steps, exercise minutes, workouts and sleep only with your
-permission.
+permission, and syncs period days only if you turn that on.
+
+Period predictions are estimates. They aren't medical advice and can't be used as birth control.
 
 ## Keywords (100)
 
-habit,tracker,steps,water,hydration,health,streak,routine,reminder,daily,goals,sleep,widget
+habit,tracker,steps,water,hydration,period,cycle,streak,routine,reminder,daily,goals,sleep,widget
 
 ## Category
 
@@ -79,17 +87,23 @@ habit,tracker,steps,water,hydration,health,streak,routine,reminder,daily,goals,s
 
 ## App Privacy (nutrition label)
 
-- Data collection: **Data Not Collected**
+- Data collection: **Data Not Collected**. This still holds with the period tracker: cycle data stays
+  on the device (and in Apple Health only if the user turns sync on), and nothing is sent to us or to
+  anyone else. Apple counts data as "collected" only when it leaves the device for the developer or a
+  third party.
 - Privacy policy URL: where docs/privacy-policy.md ends up being hosted
 
 ## Age rating
 
-Answer "None" to every content question. The result should be 4+.
+Answer "None" to every content question except any question about medical or health topics:
+the period tracker logs menstrual health, so answer that one as the questionnaire describes at the
+time (check the wording when filling it in; it may raise the rating above 4+).
 
 ## Notes for App Review
 
 > Habits reads steps, exercise minutes, workouts and sleep from HealthKit to fill in daily habits.
-> It only reads, and data stays on the device. Health access can be skipped; the habits then work
+> The optional period tracker (Settings > Cycle) can also read and write menstrual flow, but only
+> after the user turns on "Sync with Apple Health" in cycle settings. All data stays on the device. Health access can be skipped; the habits then work
 > by hand. The Pro unlock is a single non-consumable purchase (Settings > Unlock Pro). No account
 > or login is needed.
 
@@ -97,7 +111,7 @@ Answer "None" to every content question. The result should be 4+.
 
 Made by the Screenshots workflow (Actions tab) with sample data:
 
-- iPhone 6.9-inch: today, look-back, habit history, reminders, settings (in `docs/screenshots/`)
+- iPhone 6.9-inch: today, look-back, habit history, reminders, settings, cycle (in `docs/screenshots/`)
 - Apple Watch (422 x 514): water button and today's habits (the watch clock shows the run time, not 9:41)
 
 ## Accessibility (App Store accessibility labels)

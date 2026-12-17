@@ -29,7 +29,11 @@
 	<key>AppGroupIdentifier</key>
 	<string>$(APP_GROUP_ID)</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Reads your steps, exercise minutes, workouts and sleep so they count toward your daily habits without logging them by hand. Nothing leaves your iPhone.</string>
+	<string>Reads your steps, exercise minutes, workouts and sleep so they count toward your daily habits without logging them by hand, and, if you turn on cycle tracking with Apple Health, your period days. Nothing leaves your iPhone.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Saves the period days you log in Habits to Apple Health, only if you turn that on in cycle settings.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Keeps your cycle tracking behind Face ID, if you turn that on.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

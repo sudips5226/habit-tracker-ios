@@ -9,6 +9,7 @@ struct RootView: View {
         switch AppModel.screenshotScreen {
         case "reminders": return 1
         case "settings": return 2
+        case "cycle": return 3
         default: return 0
         }
     }()
@@ -18,6 +19,11 @@ struct RootView: View {
             TodayView()
                 .tabItem { Label("Today", systemImage: "checkmark.circle") }
                 .tag(0)
+            if model.cycle.enabled {
+                CycleView()
+                    .tabItem { Label("Cycle", systemImage: "drop") }
+                    .tag(3)
+            }
             RemindersView()
                 .tabItem { Label("Reminders", systemImage: "bell") }
                 .tag(1)

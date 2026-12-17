@@ -52,6 +52,16 @@ public enum Demo {
         data.setTotal(sleep, day: today, value: 7.4)
         data.setTotal(dev, day: today, value: 45)
         data.setNote(diet, day: today, note: "Dal, rice and salad")
+        // A few past periods so the Cycle screen has a history and a prediction.
+        data.cycle.enabled = true
+        for (start, length) in [(-74, 5), (-46, 4), (-18, 5)] {
+            for d in 0..<length {
+                let day = DayKey.adding(start + d, to: today, calendar: calendar)
+                let flow: Flow = d < 2 ? .medium : (d == length - 1 ? .light : .medium)
+                data.cycle.set(CycleDay(day: day, flow: d == 1 && start == -18 ? .heavy : flow,
+                                        symptoms: d == 0 ? [.cramps] : []))
+            }
+        }
         return data
     }
 }

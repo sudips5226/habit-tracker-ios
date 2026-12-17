@@ -42,11 +42,15 @@ public struct ReminderPlanner {
         public var habitWeekdays: [UUID: Set<Int>]
         /// The same for the steps habit.
         public var stepsWeekdays: Set<Int>?
+        /// The day to send the "period soon" notification on, and how many days ahead it is.
+        public var periodSoon: (day: String, daysBefore: Int)?
 
         public init(steps: HabitDayStatus? = nil, water: HabitDayStatus? = nil,
                     habits: [UUID: (name: String, done: Bool)] = [:],
                     waterProgress: String? = nil, proUnlocked: Bool = false,
-                    habitWeekdays: [UUID: Set<Int>] = [:], stepsWeekdays: Set<Int>? = nil) {
+                    habitWeekdays: [UUID: Set<Int>] = [:], stepsWeekdays: Set<Int>? = nil,
+                    periodSoon: (day: String, daysBefore: Int)? = nil) {
+            self.periodSoon = periodSoon
             self.steps = steps
             self.water = water
             self.habits = habits
@@ -92,6 +96,13 @@ public struct ReminderPlanner {
                                                    kind: reminder.kind))
                 }
             }
+        }
+        if let soon = today.periodSoon, let dayStart = DayKey.date(for: soon.day, calendar: calendar),
+           let date = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: dayStart), date > now,
+           let last = calendar.date(byAdding: .day, value: daysAhead, to: todayStart), date < last {
+            let body = soon.daysBefore <= 1 ? "Your period may start tomorrow." : "Your period may start in about \(soon.daysBefore) days."
+            out.append(PlannedNotification(id: "period-\(soon.day)", date: date, title: "Cycle",
+                                           body: body, kind: .period))
         }
         out.sort { $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date }
         return Array(out.prefix(Self.maxPending))
@@ -140,6 +151,9 @@ public struct ReminderPlanner {
         case .weeklyReview:
             guard today.proUnlocked else { return nil }
             return ("Your week", "Your weekly look-back is ready.")
+
+        case .period:
+            return nil   // planned from `periodSoon`, not from a stored reminder
 
         case .habit:
             guard let id = reminder.habitID, let habit = today.habits[id] else { return nil }

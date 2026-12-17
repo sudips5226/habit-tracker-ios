@@ -23,6 +23,12 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
 - **Backup and restore (free):** Settings > Backup saves everything to a JSON file in Files or iCloud
   Drive, and restores it on this or a new iPhone (this phone's Pro unlock is kept). Restore also
   takes the CSV export and fills in only days that have nothing logged.
+- **Period tracker (free for now, off until turned on in Settings > Cycle):** a Cycle tab with the
+  cycle day, the next expected period, buttons for "started" and "ended", a month calendar (logged
+  days filled, expected days dashed, an optional fertile-window estimate), flow, symptoms and a note
+  per day, and the last six periods with averages. Optional: a heads-up 1 to 7 days before, a Face ID
+  lock, and two-way sync of period days with Apple Health (off by default). Cycle data stays on the
+  iPhone, isn't shown in widgets or on the watch, and is in the backup file.
 - **Widgets:** a water widget (small and medium) with a + button that adds a glass without opening
   the app, a steps widget with a ring, and Lock Screen widgets for both. The steps widget shows the
   count the app last read from Apple Health, so it can be up to about an hour old.

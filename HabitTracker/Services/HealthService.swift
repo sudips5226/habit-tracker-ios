@@ -121,4 +121,75 @@ final class HealthService {
         store.execute(query)
         store.enableBackgroundDelivery(for: stepType, frequency: .hourly) { _, _ in }
     }
+
+    // MARK: - Cycle tracking
+
+    private var flowType: HKCategoryType { HKCategoryType(.menstrualFlow) }
+    private var spottingType: HKCategoryType { HKCategoryType(.intermenstrualBleeding) }
+
+    /// Asks to read and save period days. Separate from the habits' request, and
+    /// only made when cycle tracking with Apple Health is turned on.
+    func requestCycleAccess() async throws {
+        guard isAvailable else { throw HealthError.notAvailable }
+        let types: Set<HKSampleType> = [flowType, spottingType]
+        try await store.requestAuthorization(toShare: types, read: types)
+    }
+
+    // Raw values shared by HKCategoryValueVaginalBleeding and the older menstrual flow values.
+    private static let unspecified = 1, light = 2, medium = 3, heavy = 4, none = 5
+
+    /// Period days in Apple Health for the last `days` days, keyed by day.
+    func cycleDays(days: Int = 400, calendar: Calendar = .current, now: Date = Date()) async throws -> [String: Flow] {
+        guard let start = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) else { return [:] }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: now)
+        var out: [String: Flow] = [:]
+
+        let spotting = try await HKSampleQueryDescriptor(
+            predicates: [.categorySample(type: spottingType, predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\HKCategorySample.startDate)]).result(for: store)
+        for s in spotting { out[DayKey.key(for: s.startDate, calendar: calendar)] = .spotting }
+
+        let flows = try await HKSampleQueryDescriptor(
+            predicates: [.categorySample(type: flowType, predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\HKCategorySample.startDate)]).result(for: store)
+        for s in flows {
+            let flow: Flow?
+            switch s.value {
+            case Self.light: flow = .light
+            case Self.medium, Self.unspecified: flow = .medium
+            case Self.heavy: flow = .heavy
+            default: flow = nil
+            }
+            if let flow { out[DayKey.key(for: s.startDate, calendar: calendar)] = flow }
+        }
+        return out
+    }
+
+    /// Replaces what this app saved to Apple Health for a day with `flow` (nothing when nil).
+    func saveCycleDay(_ day: String, flow: Flow?, periodStart: Bool, calendar: Calendar = .current) async throws {
+        guard let dayStart = DayKey.date(for: day, calendar: calendar),
+              let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return }
+        let mine = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(from: HKSource.default()),
+            HKQuery.predicateForSamples(withStart: dayStart, end: dayEnd, options: .strictStartDate),
+        ])
+        for type in [flowType, spottingType] {
+            try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+                store.deleteObjects(of: type, predicate: mine) { _, _, error in
+                    if let error { c.resume(throwing: error) } else { c.resume() }
+                }
+            }
+        }
+        guard let flow else { return }
+        let sample: HKCategorySample
+        if flow == .spotting {
+            sample = HKCategorySample(type: spottingType, value: HKCategoryValue.notApplicable.rawValue,
+                                      start: dayStart, end: dayEnd)
+        } else {
+            let value = flow == .light ? Self.light : flow == .heavy ? Self.heavy : Self.medium
+            sample = HKCategorySample(type: flowType, value: value, start: dayStart, end: dayEnd,
+                                      metadata: [HKMetadataKeyMenstrualCycleStart: periodStart])
+        }
+        try await store.save(sample)
+    }
 }

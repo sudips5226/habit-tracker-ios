@@ -65,7 +65,7 @@ jobs:
           xcrun simctl install "$PHONE" "$APP"
           mkdir -p shots
           n=1
-          for screen in today lookback detail reminders settings; do
+          for screen in today lookback detail reminders settings cycle; do
             xcrun simctl terminate "$PHONE" app.habittracker 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.habittracker -screenshots -screen "$screen"
             sleep 8

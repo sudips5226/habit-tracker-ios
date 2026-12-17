@@ -280,6 +280,116 @@ final class AppModel {
         }
     }
 
+    // MARK: - Cycle tracking
+
+    var cycle: CycleData { data.cycle }
+
+    var cycleStats: CycleStats { CycleStats(data.cycle, today: today) }
+
+    var cycleMessage: String?
+
+    func updateCycle(_ edit: (inout CycleData) -> Void) {
+        change { edit(&$0.cycle) }
+    }
+
+    /// Saves one day and, with Apple Health on, the same day there.
+    func setCycleDay(_ entry: CycleDay) {
+        let before = data.cycle.entry(entry.day)?.flow
+        var e = entry
+        if e.flow != before { e.source = .app }
+        change { $0.cycle.set(e) }
+        if e.flow != before { pushCycleToHealth([e.day]) }
+    }
+
+    func startPeriod(on day: String) {
+        let before = Set(data.cycle.days.filter { $0.flow != nil }.map(\.day))
+        change { $0.cycle.startPeriod(on: day, through: today) }
+        let after = Set(data.cycle.days.filter { $0.flow != nil }.map(\.day))
+        pushCycleToHealth(Array(after.subtracting(before)))
+    }
+
+    func endPeriod(on day: String) {
+        let before = Set(data.cycle.days.filter { $0.flow != nil }.map(\.day))
+        change { $0.cycle.endPeriod(on: day) }
+        let after = Set(data.cycle.days.filter { $0.flow != nil }.map(\.day))
+        pushCycleToHealth(Array(before.subtracting(after)))
+    }
+
+    /// Turning the "before your period" heads-up on asks for notification permission the first time.
+    func setPeriodReminder(_ on: Bool) async {
+        if on {
+            let allowed = await NotificationService.requestPermission()
+            notificationsDenied = !allowed
+        }
+        updateCycle { $0.remindBeforePeriod = on }
+    }
+
+    /// Removes every logged cycle day from this app. Apple Health keeps its own copy.
+    func deleteAllCycleData() {
+        change { $0.cycle.days = [] }
+    }
+
+    /// Turns Apple Health sync on (asking for access) or off.
+    func setCycleHealthSync(_ on: Bool) async {
+        if on {
+            do {
+                try await health.requestCycleAccess()
+                updateCycle { $0.syncHealth = true }
+                cycleMessage = nil
+                await syncCycleFromHealth()
+                // Save what was logged here before sync was on.
+                pushCycleToHealth(data.cycle.days.filter { $0.source == .app && $0.flow != nil }.map(\.day))
+            } catch {
+                cycleMessage = "Apple Health isn't available in this build: \(error.localizedDescription)"
+            }
+        } else {
+            updateCycle { $0.syncHealth = false }
+        }
+    }
+
+    /// Adds period days from Apple Health to days with nothing logged here, and
+    /// drops days that came from Health and are gone from it.
+    func syncCycleFromHealth() async {
+        guard data.cycle.enabled, data.cycle.syncHealth, health.isAvailable, !Self.isScreenshotMode else { return }
+        do {
+            let fromHealth = try await health.cycleDays()
+            change { data in
+                for (day, flow) in fromHealth {
+                    var e = data.cycle.entry(day) ?? CycleDay(day: day, source: .health)
+                    if e.flow == nil || e.source == .health {
+                        e.flow = flow
+                        e.source = .health
+                        data.cycle.set(e)
+                    }
+                }
+                for var e in data.cycle.days where e.source == .health && e.flow != nil && fromHealth[e.day] == nil {
+                    e.flow = nil
+                    data.cycle.set(e)
+                }
+            }
+        } catch {
+            cycleMessage = "Couldn't read Apple Health: \(error.localizedDescription)"
+        }
+    }
+
+    private func pushCycleToHealth(_ days: [String]) {
+        guard data.cycle.syncHealth, !days.isEmpty, !Self.isScreenshotMode else { return }
+        let cycle = data.cycle
+        let latest = cycle.days.last?.day ?? today
+        let starts = Set(CycleStats(cycle, today: max(latest, today)).periods.map(\.start))
+        Task {
+            for day in days.sorted() {
+                let flow = cycle.entry(day)?.flow
+                do {
+                    try await health.saveCycleDay(day, flow: flow, periodStart: starts.contains(day))
+                } catch {
+                    cycleMessage = "Couldn't save to Apple Health: \(error.localizedDescription)"
+                    return
+                }
+            }
+        }
+    }
+
     // MARK: - Backup and restore
 
     /// What a picked file holds, read before anything changes.
@@ -389,11 +499,20 @@ final class AppModel {
             habits[h.id] = (name: h.name, done: status(h).done || scheduleDay(h).isRest)
             habitWeekdays[h.id] = h.schedule.plannedWeekdays
         }
+        var periodSoon: (day: String, daysBefore: Int)?
+        if data.cycle.enabled, data.cycle.remindBeforePeriod {
+            let stats = cycleStats
+            if stats.currentPeriod == nil, let next = stats.nextStart {
+                let before = min(max(data.cycle.remindDaysBefore, 1), 7)
+                periodSoon = (day: DayKey.adding(-before, to: next), daysBefore: before)
+            }
+        }
         return ReminderPlanner.TodayState(steps: steps, water: water, habits: habits,
                                           waterProgress: water.map { data.waterProgress($0) },
                                           proUnlocked: data.settings.proUnlocked,
                                           habitWeekdays: habitWeekdays,
-                                          stepsWeekdays: active(.steps)?.schedule.plannedWeekdays)
+                                          stepsWeekdays: active(.steps)?.schedule.plannedWeekdays,
+                                          periodSoon: periodSoon)
     }
 
     // MARK: - Apple Health
@@ -481,6 +600,7 @@ final class AppModel {
     func becameActive() async {
         reload()
         await refreshHealth()
+        await syncCycleFromHealth()
         await reschedule()
     }
 
