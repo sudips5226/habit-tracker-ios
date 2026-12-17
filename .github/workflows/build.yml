@@ -90,18 +90,24 @@ jobs:
       - name: Add entitlements (ad-hoc signature)
         run: |
           APP=build/Build/Products/Release-iphoneos/HabitTracker.app
-          if [ -d "$APP/PlugIns" ]; then
-            for EXT in "$APP"/PlugIns/*.appex; do
-              NAME=$(basename "$EXT" .appex)
-              if [ -f "$NAME/$NAME.entitlements" ]; then
-                codesign --force --sign - --entitlements "$NAME/$NAME.entitlements" "$EXT"
-              else
-                codesign --force --sign - "$EXT"
-              fi
-            done
-          fi
+          # Inside out: extensions first, then the watch app, then the iPhone app.
+          sign() {  # sign <bundle> ; uses <Name>/<Name>.entitlements when it exists
+            NAME=$(basename "$1"); NAME="${NAME%.*}"
+            if [ -f "$NAME/$NAME.entitlements" ]; then
+              codesign --force --sign - --entitlements "$NAME/$NAME.entitlements" "$1"
+            else
+              codesign --force --sign - "$1"
+            fi
+          }
+          for WATCH in "$APP"/Watch/*.app; do
+            [ -d "$WATCH" ] || continue
+            for EXT in "$WATCH"/PlugIns/*.appex; do [ -d "$EXT" ] && sign "$EXT"; done
+            sign "$WATCH"
+          done
+          for EXT in "$APP"/PlugIns/*.appex; do [ -d "$EXT" ] && sign "$EXT"; done
           codesign --force --sign - --entitlements HabitTracker/HabitTracker.entitlements "$APP"
           codesign -d --entitlements - "$APP" 2>/dev/null | head -30 || true
+          echo "Watch app:"; ls -R "$APP/Watch" 2>/dev/null | head -20 || echo "none"
 
       - name: Package IPA
         run: |

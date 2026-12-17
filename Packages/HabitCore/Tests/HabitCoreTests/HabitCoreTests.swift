@@ -378,4 +378,42 @@ final class HabitCoreTests: XCTestCase {
         XCTAssertEqual(lines[2], "2026-12-17,Water,water,250,ml,2000,no,")
         XCTAssertEqual(lines.count, 3)
     }
+
+    // MARK: Watch
+
+    func testWatchSnapshotAndPendingTaps() {
+        var data = Defaults.newData()
+        _ = data.logGlassOfWater(day: "2026-12-17", source: .app)
+        let snap = WatchSnapshot(data, day: "2026-12-17")
+        XCTAssertFalse(snap.pro)
+        XCTAssertEqual(snap.items.count, 4)          // Pro habits stay off the watch list
+        XCTAssertEqual(snap.water(on: "2026-12-17", pending: [])?.text, "1 of 8 glasses")
+
+        let tap = WatchTap(day: "2026-12-17")
+        let old = WatchTap(day: "2026-12-16")
+        let water = snap.water(on: "2026-12-17", pending: [tap, old])
+        XCTAssertEqual(water?.amount, "2")          // yesterday's tap doesn't count today
+
+        // Snapshot from yesterday: the phone's count is for another day.
+        XCTAssertEqual(snap.water(on: "2026-12-18", pending: [])?.amount, "0")
+
+        // Round trip through JSON, as it crosses to the watch.
+        let decoded = WatchSnapshot.decode(snap.encoded()!)
+        XCTAssertEqual(decoded, snap)
+        XCTAssertEqual(WatchTap.decode(tap.encoded()!), tap)
+    }
+
+    func testWatchTapAppliedOnPhone() {
+        var data = Defaults.newData()
+        let tap = WatchTap(day: "2026-12-17")
+        data.applyWatchTap(tap)
+        let snap = WatchSnapshot(data, day: "2026-12-17", appliedTaps: [tap.id])
+        // Confirmed taps aren't added twice.
+        XCTAssertEqual(snap.water(on: "2026-12-17", pending: [tap])?.amount, "1")
+        XCTAssertTrue(snap.unconfirmed([tap]).isEmpty)
+        XCTAssertEqual(data.logs.last?.source, .watch)
+        // Steps: the higher of Health on the watch and the phone's saved count.
+        XCTAssertEqual(snap.steps(on: "2026-12-17", health: 4200)?.text, "4,200 of 8,000 steps")
+        XCTAssertEqual(snap.steps(on: "2026-12-17", health: nil)?.amount, "0")
+    }
 }

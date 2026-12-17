@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         // the observer has to be set up again at every launch for that to work.
         AppModel.shared.startBackgroundWork()
         ProStore.shared.start()
+        WatchLink.shared.start()
         return true
     }
 

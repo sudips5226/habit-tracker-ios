@@ -10,6 +10,7 @@ options:
   developmentLanguage: en
   deploymentTarget:
     iOS: "18.0"
+    watchOS: "11.0"
   createIntermediateGroups: true
 
 packages:
@@ -49,6 +50,7 @@ targets:
     dependencies:
       - package: HabitCore
       - target: HabitWidgets
+      - target: HabitWatch          # embedded in the app's Watch folder
     settings:
       groups: [common]
       base:
@@ -79,3 +81,49 @@ targets:
         CODE_SIGN_ENTITLEMENTS: HabitWidgets/HabitWidgets.entitlements
         PRODUCT_BUNDLE_IDENTIFIER: app.habittracker.widgets
         PRODUCT_NAME: HabitWidgets
+
+  # Apple Watch app (Pro): a big + water button, today's habits, steps from
+  # Apple Health on the watch. Talks to the iPhone app through WatchConnectivity.
+  HabitWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: PrivacyManifests/Watch/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: HabitWatch
+        excludes: [Info.plist, "*.entitlements"]
+      - path: Shared/AppGroup.swift
+    dependencies:
+      - package: HabitCore
+      - target: HabitWatchWidgets
+    settings:
+      groups: [common]
+      base:
+        INFOPLIST_FILE: HabitWatch/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HabitWatch/HabitWatch.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: app.habittracker.watchkitapp
+        PRODUCT_NAME: HabitWatch
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  # Watch-face complication for water
+  HabitWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: PrivacyManifests/WatchWidgets/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: HabitWatchWidgets
+        excludes: [Info.plist, "*.entitlements"]
+      - path: Shared/AppGroup.swift
+    dependencies:
+      - package: HabitCore
+    settings:
+      groups: [common, extension]
+      base:
+        INFOPLIST_FILE: HabitWatchWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HabitWatchWidgets/HabitWatchWidgets.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: app.habittracker.watchkitapp.widgets
+        PRODUCT_NAME: HabitWatchWidgets
+        TARGETED_DEVICE_FAMILY: "4"

@@ -3,7 +3,7 @@ import Foundation
 /// What the widgets, Control Center and Siri show: today's water and steps,
 /// worked out from the saved data so every surface reads the same numbers.
 public struct Glance: Hashable, Sendable {
-    public struct Item: Hashable, Sendable {
+    public struct Item: Hashable, Sendable, Codable {
         public var value: Double
         public var goal: Double
         public var done: Bool

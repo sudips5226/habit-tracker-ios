@@ -30,7 +30,15 @@ The Pro purchase works only once it's set up in App Store Connect, which comes w
 step. Until then, sideloaded builds have a "Pro for testing" switch on the Pro page (Settings > Unlock
 Pro), so every Pro feature can be tried now. Store builds never have that switch.
 
-Coming next (see the build plan): the Apple Watch app.
+- **Apple Watch (Pro):** a big + button for water (double tap works too on newer watches), today's
+  habits, steps read from Apple Health on the watch, and a water complication for the watch face.
+  Glasses tapped on the watch are queued and reach the iPhone even if it's out of reach for a while.
+
+The watch app comes inside the iPhone app. Whether a sideloaded build can install it depends on
+Sideloadly; if the watch app doesn't appear in the Watch app's list on your iPhone, it needs the signed
+TestFlight build.
+
+Coming next (see the build plan): the release work (TestFlight, App Store listing).
 
 Widgets, the Control Center button and Siri's water action need the shared App Group. In a
 sideloaded build that depends on Sideloadly keeping it; if it doesn't, the widgets say so and the
@@ -82,6 +90,8 @@ HabitTracker/          the app
 ├─ Services/           AppModel (state and actions), Apple Health, notifications, Pro purchase
 └─ Views/              Today, habit history, Reminders, Settings, Welcome, Add habit, Pro pages
 HabitWidgets/          water and steps widgets, Lock Screen widgets, Control Center button
+HabitWatch/            Apple Watch app (water button, today's habits, steps from Health)
+HabitWatchWidgets/     watch-face water complication
 Shared/                compiled into the app and the widgets: App Group, data access, water actions
 Packages/HabitCore/    pure Swift logic, tested on Linux
 ```

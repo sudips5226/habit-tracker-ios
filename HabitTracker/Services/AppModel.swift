@@ -108,6 +108,12 @@ final class AppModel {
     private func set(_ newData: AppData) {
         data = newData
         index = DayIndex(newData)
+        WatchLink.shared.push(newData)
+    }
+
+    /// A glass of water tapped on the Apple Watch.
+    func applyWatchTap(_ tap: WatchTap) {
+        change { $0.applyWatchTap(tap) }
     }
 
     /// What a tap on a habit's card does.

@@ -29,7 +29,7 @@
 	<key>AppGroupIdentifier</key>
 	<string>$(APP_GROUP_ID)</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Reads your steps, exercise minutes and workouts so they count toward your daily habits without logging them by hand. Nothing leaves your iPhone.</string>
+	<string>Reads your steps, exercise minutes, workouts and sleep so they count toward your daily habits without logging them by hand. Nothing leaves your iPhone.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
