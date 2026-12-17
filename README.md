@@ -23,7 +23,7 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
 - **Backup and restore (free):** Settings > Backup saves everything to a JSON file in Files or iCloud
   Drive, and restores it on this or a new iPhone (this phone's Pro unlock is kept). Restore also
   takes the CSV export and fills in only days that have nothing logged.
-- **Period tracker (free for now, off until turned on in Settings > Cycle):** a Cycle tab with the
+- **Period tracker (free, off until turned on in Settings > Cycle):** a Cycle tab with the
   cycle day, the next expected period, buttons for "started" and "ended", a month calendar (logged
   days filled, expected days dashed, an optional fertile-window estimate), flow, symptoms and a note
   per day, and the last six periods with averages. Optional: a heads-up 1 to 7 days before, a Face ID
