@@ -92,7 +92,7 @@ Answer "None" to every content question. The result should be 4+.
 Made by the Screenshots workflow (Actions tab) with sample data:
 
 - iPhone 6.9-inch: today, look-back, habit history, reminders, settings (in `docs/screenshots/`)
-- Apple Watch: water button and today's habits, when the runner has a watch simulator
+- Apple Watch (422 x 514): water button and today's habits (the watch clock shows the run time, not 9:41)
 
 ## Accessibility (App Store accessibility labels)
 

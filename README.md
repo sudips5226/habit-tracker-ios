@@ -45,7 +45,8 @@ Release prep (phase 7) is in `docs/`: the privacy policy, App Store text and the
 
 Run **Screenshots** from the Actions tab. It builds for the simulator, opens the app with sample
 data (the `-screenshots` launch argument, which never touches real data) and saves 6.9-inch iPhone
-screenshots, plus Apple Watch ones when the runner has a watch simulator, as the run's artifact.
+screenshots, plus Apple Watch ones when the runner has a watch simulator, as the run's artifact and
+on the `screenshots` branch. The current set is in `docs/screenshots/` (iPhone 1320 x 2868, Watch 422 x 514).
 
 Widgets, the Control Center button and Siri's water action need the shared App Group. In a
 sideloaded build that depends on Sideloadly keeping it; if it doesn't, the widgets say so and the

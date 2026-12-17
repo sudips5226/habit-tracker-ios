@@ -47,3 +47,4 @@ Old entries are never deleted. When a decision changes, a new line says what it 
 - 2026-12-17: Cleaner placeholder icon (the check mark now sits inside the ring), drawn by scripts/make_icon.py and shared by the watch app. Reason: the old check mark poked through the ring; the real icon waits for the name.
 - 2026-12-17: Privacy policy and App Store text are drafts in docs/, with the support email and effective date left as placeholders. Reason: the email isn't decided, and a personal address shouldn't go into a public repo without Sudip's say.
 - 2026-12-17: Privacy label answer is "Data Not Collected". Reason: nothing leaves the device; Apple handles purchases and opt-in crash reports.
+- 2026-12-17: The Screenshots workflow also pushes the pictures to a screenshots branch, and the current set is kept in docs/screenshots/. Reason: run artifacts can't be downloaded from Claude's environment, but git can.
