@@ -5,6 +5,7 @@ struct TodayView: View {
     @Environment(AppModel.self) private var model
     @State private var showAddHabit = false
     @State private var showLimit = false
+    @State private var showPaywall = false
     @State private var path: [UUID] = []
 
     private var dateTitle: String {
@@ -51,6 +52,13 @@ struct TodayView: View {
                 await model.reschedule()
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        model.showLookBack = true
+                    } label: {
+                        Label("Your week", systemImage: "chart.bar")
+                    }
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         if model.data.canAddCustomHabit { showAddHabit = true } else { showLimit = true }
@@ -67,10 +75,14 @@ struct TodayView: View {
             .sheet(isPresented: $showAddHabit) {
                 AddHabitView()
             }
+            .sheet(isPresented: $showPaywall) {
+                NavigationStack { PaywallView() }
+            }
             .alert("Three custom habits in the free version", isPresented: $showLimit) {
+                Button("See Pro") { showPaywall = true }
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("Pro will remove the limit. You can archive a habit in Settings to make room.")
+                Text("Pro removes the limit. You can also archive a habit from its History page to make room.")
             }
         }
     }
@@ -101,6 +113,16 @@ struct HabitCard: View {
                         Text(model.detail(habit))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                        if let timer = model.runningTimer(habit) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "timer")
+                                Text(timer.start, style: .timer)
+                                    .monospacedDigit()
+                                Text("since \(timer.start.formatted(date: .omitted, time: .shortened))")
+                            }
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(habit.tint)
+                        }
                         if let note = model.note(habit), !note.isEmpty {
                             Text(note)
                                 .font(.footnote)
@@ -172,13 +194,27 @@ struct HabitCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Enter amount")
+        case .timer:
+            let running = model.runningTimer(habit) != nil
+            Button { perform(action) } label: {
+                Image(systemName: running ? "stop.circle.fill" : "play.circle.fill")
+                    .font(.title)
+                    .foregroundStyle(habit.tint)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(running ? "Stop the \(habit.name) timer" : "Start the \(habit.name) timer")
         case .none:
             EmptyView()
         }
     }
 
     @ViewBuilder private func menu(_ action: AppModel.TapAction) -> some View {
-        if action == .addWater || action == .addOne || action == .setAmount || action == .toggle {
+        if action == .timer && model.runningTimer(habit) != nil {
+            Button(role: .destructive) { model.cancelTimer(habit) } label: {
+                Label("Cancel timer", systemImage: "xmark.circle")
+            }
+        }
+        if action == .addWater || action == .addOne || action == .setAmount || action == .toggle || action == .timer {
             Button { model.undoLast(habit) } label: {
                 Label("Undo last", systemImage: "arrow.uturn.backward")
             }
@@ -188,7 +224,7 @@ struct HabitCard: View {
                 Label("Set today's amount", systemImage: "number")
             }
         }
-        if habit.kind == .diet || habit.kind == .custom || habit.kind == .exercise {
+        if habit.kind == .diet || habit.kind == .custom || habit.kind == .exercise || habit.kind == .devTime {
             Button { showNote = true } label: {
                 Label("Note for today", systemImage: "note.text")
             }
@@ -204,6 +240,7 @@ struct HabitCard: View {
         case .addWater: model.addWater()
         case .addOne: model.addOne(habit)
         case .setAmount: showAmount = true
+        case .timer: model.startOrStopTimer(habit)
         case .none: Task { await model.refreshHealth() }
         }
     }
@@ -214,6 +251,7 @@ struct HabitCard: View {
         case .addWater: return "Adds a glass of water"
         case .addOne: return "Adds one"
         case .setAmount: return "Enter today's amount"
+        case .timer: return model.runningTimer(habit) == nil ? "Starts the timer" : "Stops the timer and logs the minutes"
         case .none: return "Updates from Apple Health"
         }
     }

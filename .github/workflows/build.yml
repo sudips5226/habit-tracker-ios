@@ -64,6 +64,7 @@ jobs:
           "$XG" generate
 
       # Builds a real-iPhone version without signing (no Apple account needed).
+      # SIDELOAD turns on the Pro test switch, which a store build never has.
       # If the code has errors, this step fails and the log shows them.
       - name: Build unsigned IPA for iPhone
         run: |
@@ -76,6 +77,7 @@ jobs:
             -skipPackagePluginValidation \
             -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) SIDELOAD' \
             build > build.log 2>&1 || {
               echo "::group::Errors"; grep -E -B2 -A8 "error:" build.log | head -400; echo "::endgroup::"
               tail -80 build.log; exit 1; }

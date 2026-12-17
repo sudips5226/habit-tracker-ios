@@ -43,11 +43,19 @@ struct RemindersView: View {
                     ReminderSection(reminder: reminder)
                 }
 
-                Section {
-                    HStack {
-                        Label("Sunday look-back", systemImage: "chart.bar")
-                        Spacer()
-                        Text("Pro, coming later").foregroundStyle(.secondary)
+                if model.isPro, let weekly = model.reminder(.weeklyReview) {
+                    ReminderSection(reminder: weekly)
+                } else {
+                    Section {
+                        NavigationLink {
+                            PaywallView()
+                        } label: {
+                            HStack {
+                                Label("Sunday look-back", systemImage: "chart.bar")
+                                Spacer()
+                                Text("Pro").foregroundStyle(.secondary)
+                            }
+                        }
                     }
                 }
             }

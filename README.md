@@ -10,7 +10,7 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
 
 - **Today:** one card per habit with a progress ring. Tap to log (tick, +1 glass, +1), long-press for
   undo, set today's amount, a note, and the habit's history and goal. Streaks show after 2 days.
-- **Apple Health:** steps, exercise minutes and workouts are read for today and the last 5 weeks.
+- **Apple Health:** steps, exercise minutes and workouts (and sleep, with Pro) are read for today and the last 5 weeks.
   Exercise counts as done when you reach your minutes goal, log any workout, or tick it by hand.
 - **Reminders:** behind on steps (7 PM, only when you're under the goal, with the steps left), water
   (every few hours in a window, stops once you reach your goal), move break, bedtime, and one per
@@ -22,8 +22,15 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
 - **Control Center:** a "Log a Glass of Water" button (iOS 18). It can also go on the Action button.
 - **Siri and Shortcuts:** "Log water in Habits" and "How many steps today in Habits".
 
-Coming next (see the build plan): Pro (sleep, dev time, Sunday look-back, export), then the Apple
-Watch app.
+- **Pro (one-time unlock):** sleep from Apple Health (a night counts for the day you wake up),
+  dev time with a start/stop timer on its card, the Sunday look-back with a chart per habit and a
+  Sunday 7 PM reminder, CSV export from Settings, and no limit on your own habits.
+
+The Pro purchase works only once it's set up in App Store Connect, which comes with the TestFlight
+step. Until then, sideloaded builds have a "Pro for testing" switch on the Pro page (Settings > Unlock
+Pro), so every Pro feature can be tried now. Store builds never have that switch.
+
+Coming next (see the build plan): the Apple Watch app.
 
 Widgets, the Control Center button and Siri's water action need the shared App Group. In a
 sideloaded build that depends on Sideloadly keeping it; if it doesn't, the widgets say so and the
@@ -72,8 +79,8 @@ the bundle ID `app.habittracker` is a placeholder until the name is picked.
 HabitTracker/          the app
 ├─ App/                entry point, app delegate
 ├─ Intents/            Siri phrases, "Steps Today"
-├─ Services/           AppModel (state and actions), Apple Health, notifications
-└─ Views/              Today, habit history, Reminders, Settings, Welcome, Add habit
+├─ Services/           AppModel (state and actions), Apple Health, notifications, Pro purchase
+└─ Views/              Today, habit history, Reminders, Settings, Welcome, Add habit, Pro pages
 HabitWidgets/          water and steps widgets, Lock Screen widgets, Control Center button
 Shared/                compiled into the app and the widgets: App Group, data access, water actions
 Packages/HabitCore/    pure Swift logic, tested on Linux

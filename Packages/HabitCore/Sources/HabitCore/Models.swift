@@ -224,6 +224,8 @@ public struct AppData: Codable, Sendable {
     public var snapshots: [DaySnapshot] = []
     public var reminders: [Reminder] = []
     public var settings = AppSettings()
+    /// Timers that are running now (dev time), at most one per habit.
+    public var timers: [RunningTimer] = []
 
     public init() {}
 
@@ -235,5 +237,17 @@ public struct AppData: Codable, Sendable {
         snapshots = try c.decodeIfPresent([DaySnapshot].self, forKey: .snapshots) ?? []
         reminders = try c.decodeIfPresent([Reminder].self, forKey: .reminders) ?? []
         settings = try c.decodeIfPresent(AppSettings.self, forKey: .settings) ?? AppSettings()
+        timers = try c.decodeIfPresent([RunningTimer].self, forKey: .timers) ?? []
+    }
+}
+
+/// A start/stop timer that is running for a habit.
+public struct RunningTimer: Codable, Hashable, Sendable {
+    public var habitID: UUID
+    public var start: Date
+
+    public init(habitID: UUID, start: Date) {
+        self.habitID = habitID
+        self.start = start
     }
 }

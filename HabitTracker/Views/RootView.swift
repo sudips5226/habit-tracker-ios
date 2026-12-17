@@ -22,6 +22,10 @@ struct RootView: View {
             WelcomeView()
                 .interactiveDismissDisabled()
         }
+        .sheet(isPresented: Binding(get: { model.showLookBack && !showWelcome },
+                                    set: { model.showLookBack = $0 })) {
+            LookBackView()
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:

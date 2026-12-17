@@ -9,12 +9,36 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                proSection
                 healthSection
                 goalsSection
                 habitsSection
                 aboutSection
             }
             .navigationTitle("Settings")
+        }
+    }
+
+    // MARK: Pro
+
+    private var proSection: some View {
+        Section {
+            NavigationLink {
+                PaywallView()
+            } label: {
+                Label(model.isPro ? "Pro is unlocked" : "Unlock Pro", systemImage: "star.fill")
+            }
+            if model.isPro {
+                NavigationLink {
+                    ExportView()
+                } label: {
+                    Label("Export data as CSV", systemImage: "square.and.arrow.up")
+                }
+            }
+        } footer: {
+            if !model.isPro {
+                Text("One-time purchase: sleep, dev time, the Sunday look-back, export and unlimited habits.")
+            }
         }
     }
 
@@ -47,7 +71,7 @@ struct SettingsView: View {
         } header: {
             Text("Apple Health")
         } footer: {
-            Text("The app only reads steps, exercise minutes and workouts. If you said no in Apple Health, steps stay at 0: allow them in the Health app under Sharing > Apps, or turn this off to log by hand.")
+            Text("The app only reads steps, exercise minutes, workouts and, with Pro, sleep. If you said no in Apple Health, steps stay at 0: allow them in the Health app under Sharing > Apps, or turn this off to log by hand.")
         }
     }
 
@@ -106,15 +130,30 @@ struct SettingsView: View {
                     Label(habit.name, systemImage: habit.icon)
                 }
             }
-            HStack {
-                Label("Sleep, dev time", systemImage: "lock")
-                Spacer()
-                Text("Pro, coming later").foregroundStyle(.secondary)
+            ForEach([HabitKind.sleep, .devTime], id: \.self) { kind in
+                if model.isPro, let habit = model.data.habit(kind) {
+                    Toggle(isOn: Binding(get: { habit.enabled },
+                                         set: { on in Task { await model.setProHabit(kind, on) } })) {
+                        Label(habit.name, systemImage: habit.icon)
+                    }
+                } else {
+                    NavigationLink {
+                        PaywallView()
+                    } label: {
+                        HStack {
+                            Label(kind == .sleep ? "Sleep" : "Dev time", systemImage: kind == .sleep ? "bed.double.fill" : "laptopcomputer")
+                            Spacer()
+                            Text("Pro").foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
         } header: {
             Text("Habits on the Today screen")
         } footer: {
-            Text("Free version: up to \(Defaults.freeCustomHabits) habits of your own. Add them with + on the Today screen; archive one from its History page.")
+            Text(model.isPro
+                 ? "Add habits of your own with + on the Today screen; archive one from its History page. Sleep is read from Apple Health when it's connected."
+                 : "Free version: up to \(Defaults.freeCustomHabits) habits of your own. Add them with + on the Today screen; archive one from its History page.")
         }
     }
 

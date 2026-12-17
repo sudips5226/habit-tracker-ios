@@ -2,7 +2,7 @@ import Foundation
 import HealthKit
 import HabitCore
 
-/// Reads steps, exercise minutes and workouts from Apple Health. Read only.
+/// Reads steps, exercise minutes, workouts and sleep from Apple Health. Read only.
 ///
 /// iOS never tells an app whether the user refused read access (for privacy);
 /// a refusal just looks like zero steps. So the app also lets the user switch
@@ -16,8 +16,10 @@ final class HealthService {
     private var stepType: HKQuantityType { HKQuantityType(.stepCount) }
     private var exerciseType: HKQuantityType { HKQuantityType(.appleExerciseTime) }
 
+    private var sleepType: HKCategoryType { HKCategoryType(.sleepAnalysis) }
+
     private var readTypes: Set<HKObjectType> {
-        [stepType, exerciseType, HKObjectType.workoutType()]
+        [stepType, exerciseType, HKObjectType.workoutType(), sleepType]
     }
 
     /// Shows Apple Health's permission sheet (once; later calls return at once).
@@ -76,6 +78,28 @@ final class HealthService {
             sortDescriptors: [SortDescriptor(\HKWorkout.startDate)])
         let workouts = try await descriptor.result(for: store)
         return Set(workouts.map { DayKey.key(for: $0.startDate, calendar: calendar) })
+    }
+
+    /// Hours asleep per night for the last `days` days including today, keyed by the
+    /// day you woke up. Overlapping iPhone and Watch samples are counted once.
+    func sleepNights(days: Int, calendar: Calendar = .current, now: Date = Date()) async throws -> [String: Double] {
+        let todayStart = calendar.startOfDay(for: now)
+        guard let start = calendar.date(byAdding: .day, value: -max(days, 1), to: todayStart) else { return [:] }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: now)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.categorySample(type: sleepType, predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\HKCategorySample.startDate)])
+        let samples = try await descriptor.result(for: store)
+        let asleep = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue))
+        let intervals = samples
+            .filter { asleep.contains($0.value) && $0.endDate > $0.startDate }
+            .map { DateInterval(start: $0.startDate, end: $0.endDate) }
+        let nights = SleepMath.hoursByDay(intervals, calendar: calendar)
+        var out: [String: Double] = [:]
+        for key in DayKey.range(endingAt: DayKey.key(for: now, calendar: calendar), count: days, calendar: calendar) {
+            out[key] = nights[key] ?? 0
+        }
+        return out
     }
 
     /// Asks Health to wake the app (about once an hour) when new steps arrive,

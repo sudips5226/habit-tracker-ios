@@ -15,6 +15,7 @@
 - `HabitWidgets/`: widget extension (water and steps widgets, Lock Screen widgets, Control Center button). It reads `Glance` from HabitCore and never talks to Apple Health.
 - `Shared/`: compiled into both the app and the widgets: App Group lookup, `HabitData` (store access, logging water, reloading widgets) and the water App Intents. Anything here must be extension-safe.
 - `HabitTracker/Intents/`: Siri phrases and intents that need the app (steps reads Apple Health).
+- Pro: `HabitCore/Pro.swift` has the dev-time timer, sleep night rule, `WeekReview` and `CSVExport`; `Services/ProStore.swift` is the StoreKit 2 purchase (product `app.habittracker.pro`, not created in App Store Connect yet); `Views/ProViews.swift` has the paywall, look-back and export. Sideloaded builds are compiled with the `SIDELOAD` flag, which shows a Pro test switch; never ship a store build with it.
 - Data is one JSON file in the App Group folder (`HabitFileStore`). Every change loads the newest copy first, so taps from widgets or Siri aren't lost.
 
 ## Building

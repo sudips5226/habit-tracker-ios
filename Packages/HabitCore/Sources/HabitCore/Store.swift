@@ -69,9 +69,10 @@ public extension AppData {
         habits.first { $0.kind == kind }
     }
 
-    /// Enabled, not archived, in display order.
+    /// Enabled, not archived, in display order. Sleep and dev time show only with Pro.
     var activeHabits: [Habit] {
-        habits.filter { $0.enabled && !$0.archived }.sorted { $0.order < $1.order }
+        habits.filter { $0.enabled && !$0.archived && (!$0.kind.isPro || settings.proUnlocked) }
+            .sorted { $0.order < $1.order }
     }
 
     var customHabitCount: Int {

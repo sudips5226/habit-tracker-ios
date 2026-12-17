@@ -20,6 +20,8 @@ final class AppModel {
     var notificationsDenied = false
     var isRefreshingHealth = false
     var saveError: String?
+    /// Set when the Sunday look-back reminder is tapped; RootView shows it as a sheet.
+    var showLookBack = false
 
     let store: HabitFileStore
     let health = HealthService()
@@ -68,8 +70,13 @@ final class AppModel {
     }
 
     var usesHealth: Bool {
-        data.habits.contains { ($0.kind == .steps || $0.kind == .exercise) && $0.source == .health }
+        data.habits.contains { Self.healthKinds.contains($0.kind) && $0.source == .health }
     }
+
+    /// Habits that read from Apple Health when it's connected.
+    static let healthKinds: Set<HabitKind> = [.steps, .exercise, .sleep]
+
+    var isPro: Bool { data.settings.proUnlocked }
 
     var displayName: String {
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Habits"
@@ -104,7 +111,7 @@ final class AppModel {
     }
 
     /// What a tap on a habit's card does.
-    enum TapAction { case toggle, addWater, addOne, setAmount, none }
+    enum TapAction { case toggle, addWater, addOne, setAmount, timer, none }
 
     func tapAction(for habit: Habit) -> TapAction {
         switch habit.kind {
@@ -112,7 +119,7 @@ final class AppModel {
         case .steps: return habit.source == .health ? .none : .setAmount
         case .sleep: return habit.source == .health ? .none : .setAmount
         case .exercise, .diet: return .toggle
-        case .devTime: return .setAmount
+        case .devTime: return .timer
         case .custom:
             switch habit.input {
             case .tick: return .toggle
@@ -131,6 +138,47 @@ final class AppModel {
         let day = today
         change { data in
             _ = data.logGlassOfWater(day: day, source: .app)
+        }
+    }
+
+    // MARK: Dev-time timer
+
+    func runningTimer(_ habit: Habit) -> RunningTimer? {
+        data.timer(for: habit.id)
+    }
+
+    /// Starts the timer, or stops it and logs the minutes.
+    func startOrStopTimer(_ habit: Habit) {
+        change { data in
+            if data.timer(for: habit.id) == nil {
+                data.startTimer(habit.id)
+            } else {
+                data.stopTimer(habit.id)
+            }
+        }
+    }
+
+    func cancelTimer(_ habit: Habit) {
+        change { $0.cancelTimer(habit.id) }
+    }
+
+    // MARK: Pro
+
+    /// Called by the Pro store (or the test switch in sideloaded builds).
+    func setPro(_ on: Bool) {
+        guard data.settings.proUnlocked != on else { return }
+        change { $0.settings.proUnlocked = on }
+    }
+
+    /// Turns on sleep or dev time; sleep also asks Apple Health for sleep access.
+    func setProHabit(_ kind: HabitKind, _ on: Bool) async {
+        setEnabled(kind, on)
+        if kind == .sleep && on && usesHealth {
+            change { data in
+                if let i = data.habits.firstIndex(where: { $0.kind == .sleep }) { data.habits[i].source = .health }
+            }
+            try? await health.requestAccess()
+            await refreshHealth()
         }
     }
 
@@ -262,7 +310,7 @@ final class AppModel {
             try await health.requestAccess()
             change { data in
                 data.settings.healthAsked = true
-                for i in data.habits.indices where data.habits[i].kind == .steps || data.habits[i].kind == .exercise {
+                for i in data.habits.indices where Self.healthKinds.contains(data.habits[i].kind) {
                     data.habits[i].source = .health
                 }
             }
@@ -281,7 +329,7 @@ final class AppModel {
             await connectHealth()
         } else {
             change { data in
-                for i in data.habits.indices where data.habits[i].kind == .steps || data.habits[i].kind == .exercise {
+                for i in data.habits.indices where Self.healthKinds.contains(data.habits[i].kind) {
                     data.habits[i].source = .manual
                 }
             }
@@ -295,6 +343,9 @@ final class AppModel {
         defer { isRefreshingHealth = false }
         do {
             let readings = try await health.readings(days: days)
+            let sleepHabit = data.habit(.sleep)
+            let wantsSleep = isPro && sleepHabit.map { $0.enabled && $0.source == .health } == true
+            let nights: [String: Double] = wantsSleep ? ((try? await health.sleepNights(days: days)) ?? [:]) : [:]
             change { data in
                 let steps = data.habit(.steps)
                 let exercise = data.habit(.exercise)
@@ -306,6 +357,11 @@ final class AppModel {
                     if let exercise, exercise.source == .health {
                         data.setSnapshot(exercise.id, day: day, total: reading.exerciseMinutes,
                                          workout: reading.workout, at: now)
+                    }
+                }
+                if let sleep = data.habit(.sleep), sleep.source == .health {
+                    for (day, hours) in nights {
+                        data.setSnapshot(sleep.id, day: day, total: (hours * 10).rounded() / 10, at: now)
                     }
                 }
             }

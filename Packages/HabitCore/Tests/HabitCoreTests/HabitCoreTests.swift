@@ -291,4 +291,91 @@ final class HabitCoreTests: XCTestCase {
         XCTAssertNil(g.steps)
         XCTAssertTrue(g.stepsSpoken.contains("aren't one of your habits"))
     }
+
+    // MARK: Pro
+
+    func testProHabitsHiddenWithoutPro() {
+        var data = Defaults.newData()
+        for i in data.habits.indices where data.habits[i].kind.isPro { data.habits[i].enabled = true }
+        XCTAssertFalse(data.activeHabits.contains { $0.kind == .sleep })
+        data.settings.proUnlocked = true
+        XCTAssertEqual(data.activeHabits.map(\.kind), [.steps, .exercise, .diet, .water, .sleep, .devTime])
+    }
+
+    func testTimerSplitsAtMidnight() {
+        var data = Defaults.newData()
+        let dev = data.habit(.devTime)!
+        data.startTimer(dev.id, at: date(2026, 12, 17, 23, 30))
+        data.startTimer(dev.id, at: date(2026, 12, 17, 23, 45))   // already running: ignored
+        XCTAssertEqual(data.timers.count, 1)
+        let minutes = data.stopTimer(dev.id, at: date(2026, 12, 18, 0, 50), calendar: cal)
+        XCTAssertEqual(minutes, 80)
+        XCTAssertTrue(data.timers.isEmpty)
+        let idx = DayIndex(data)
+        XCTAssertEqual(idx.manualTotal(dev.id, "2026-12-17"), 30)
+        XCTAssertEqual(idx.manualTotal(dev.id, "2026-12-18"), 50)
+        XCTAssertEqual(data.stopTimer(dev.id, at: Date(), calendar: cal), 0, "not running")
+
+        // A forgotten timer adds at most 16 hours.
+        data.startTimer(dev.id, at: date(2026, 12, 19, 8, 0))
+        XCTAssertEqual(data.stopTimer(dev.id, at: date(2026, 12, 21, 8, 0), calendar: cal), 16 * 60)
+    }
+
+    func testTimerSurvivesSaving() throws {
+        var data = Defaults.newData()
+        let dev = data.habit(.devTime)!
+        data.startTimer(dev.id, at: date(2026, 12, 17, 9, 0))
+        let json = try HabitFileStore.makeEncoder().encode(data)
+        let back = try HabitFileStore.makeDecoder().decode(AppData.self, from: json)
+        XCTAssertEqual(back.timer(for: dev.id)?.start, date(2026, 12, 17, 9, 0))
+    }
+
+    func testSleepNightsMergeOverlaps() {
+        let nights = SleepMath.hoursByDay([
+            DateInterval(start: date(2026, 12, 16, 23, 0), end: date(2026, 12, 17, 3, 0)),
+            DateInterval(start: date(2026, 12, 17, 2, 0), end: date(2026, 12, 17, 6, 30)),   // Watch overlap
+            DateInterval(start: date(2026, 12, 17, 14, 0), end: date(2026, 12, 17, 14, 30)), // nap, same day
+            DateInterval(start: date(2026, 12, 17, 22, 30), end: date(2026, 12, 18, 5, 30)),
+        ], calendar: cal)
+        XCTAssertEqual(nights["2026-12-17"]!, 8.0, accuracy: 0.001)
+        XCTAssertEqual(nights["2026-12-18"]!, 7.0, accuracy: 0.001)
+        // A sleep ending in the evening counts for the next day.
+        let late = SleepMath.hoursByDay([DateInterval(start: date(2026, 12, 17, 18, 0), end: date(2026, 12, 17, 19, 0))], calendar: cal)
+        XCTAssertEqual(late["2026-12-18"]!, 1.0, accuracy: 0.001)
+    }
+
+    func testWeekReview() {
+        var data = Defaults.newData()
+        let diet = data.habit(.diet)!
+        let water = data.habit(.water)!
+        let days = DayKey.range(endingAt: "2026-12-20", count: 7, calendar: cal)
+        for d in days.prefix(5) { data.toggleTick(diet.id, day: d) }
+        for d in days { for _ in 0..<8 { _ = data.logGlassOfWater(day: d, source: .app) } }
+        data.toggleTick(diet.id, day: "2026-12-10")   // the week before
+
+        let review = WeekReview(data, endingAt: "2026-12-20", calendar: cal)
+        XCTAssertEqual(review.days.first, "2026-12-14")
+        let dietRow = review.rows.first { $0.kind == .diet }!
+        XCTAssertEqual(dietRow.daysDone, 5)
+        XCTAssertEqual(dietRow.previousDaysDone, 1)
+        XCTAssertEqual(dietRow.change, "4 more days than the week before")
+        let waterRow = review.rows.first { $0.id == water.id }!
+        XCTAssertEqual(waterRow.summary, "Average 8 glasses a day, goal met 7 of 7 days")
+        XCTAssertEqual(review.perfectDays, 0, "steps and exercise weren't done")
+        XCTAssertTrue(review.headline.hasPrefix("Water went best, 7 of 7 days."))
+    }
+
+    func testCSVExport() {
+        var data = Defaults.newData()
+        let diet = data.habit(.diet)!
+        data.toggleTick(diet.id, day: "2026-12-16")
+        data.setNote(diet.id, day: "2026-12-16", note: "dal, rice, \"salad\"")
+        _ = data.logGlassOfWater(day: "2026-12-17", source: .widget)
+        let csv = CSVExport.make(data)
+        let lines = csv.split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines[0], CSVExport.header)
+        XCTAssertEqual(lines[1], "2026-12-16,Ate well,diet,1,,1,yes,\"dal, rice, \"\"salad\"\"\"")
+        XCTAssertEqual(lines[2], "2026-12-17,Water,water,250,ml,2000,no,")
+        XCTAssertEqual(lines.count, 3)
+    }
 }
