@@ -38,7 +38,14 @@ The watch app comes inside the iPhone app. Whether a sideloaded build can instal
 Sideloadly; if the watch app doesn't appear in the Watch app's list on your iPhone, it needs the signed
 TestFlight build.
 
-Coming next (see the build plan): the release work (TestFlight, App Store listing).
+Release prep (phase 7) is in `docs/`: the privacy policy, App Store text and the release checklist
+(`docs/RELEASE.md`). TestFlight and the App Store come after Sudip's yes.
+
+### Screenshots
+
+Run **Screenshots** from the Actions tab. It builds for the simulator, opens the app with sample
+data (the `-screenshots` launch argument, which never touches real data) and saves 6.9-inch iPhone
+screenshots, plus Apple Watch ones when the runner has a watch simulator, as the run's artifact.
 
 Widgets, the Control Center button and Siri's water action need the shared App Group. In a
 sideloaded build that depends on Sideloadly keeping it; if it doesn't, the widgets say so and the

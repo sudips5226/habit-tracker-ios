@@ -1,0 +1,56 @@
+# Privacy policy
+
+_Draft for the App Store. Fill in the two placeholders in square brackets before publishing._
+
+**App:** Habits (working name)
+**Effective date:** [date of the first App Store release]
+**Contact:** [support email]
+
+## The short version
+
+Habits doesn't collect any data. Everything you log stays on your iPhone and Apple Watch.
+There's no account, no server, no ads and no analytics.
+
+## What the app stores, and where
+
+- **Your habits and logs** (steps, exercise, eating well, water, sleep, dev time, your own habits,
+  notes, goals and reminder settings) are saved in a file on your iPhone. They're included in your
+  normal iPhone backup and nowhere else.
+- **Apple Watch:** the iPhone sends today's habits to your paired Apple Watch, and the watch sends
+  water you log there back to your iPhone. This goes directly between your own devices through
+  Apple's Watch Connectivity.
+- **Widgets** read the same file on your iPhone.
+
+## Apple Health
+
+If you allow it, Habits reads steps, exercise minutes, workouts and (with Pro) sleep from Apple Health,
+so you don't have to log them by hand. It only reads. Health data is used only to show your
+progress in the app, its widgets and the watch app. It isn't shared with anyone, it isn't used
+for advertising or marketing, and it isn't stored in iCloud. You can turn access off at any time in
+the Health app under Sharing > Apps.
+
+## Purchases
+
+The Pro unlock is a one-time purchase handled by Apple. Habits never sees your payment details.
+
+## Export
+
+When you choose Export data, Habits makes a CSV file of your logs and opens the share sheet. Where
+that file goes is up to you.
+
+## Crash reports
+
+If you've chosen to share analytics with app developers in your iPhone's settings, Apple may send
+anonymous crash reports. Habits adds no tracking of its own.
+
+## Children
+
+Habits isn't aimed at children and collects no data from anyone.
+
+## Changes
+
+If this policy changes, the new version will be posted at this address with a new effective date.
+
+## Contact
+
+Questions: [support email]
