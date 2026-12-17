@@ -28,8 +28,10 @@
 	<false/>
 	<key>AppGroupIdentifier</key>
 	<string>$(APP_GROUP_ID)</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Lets the reminders you choose ring as alarms, even in Silent mode or a Focus.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Reads your steps, exercise minutes, workouts and sleep so they count toward your daily habits without logging them by hand, and, if you turn on cycle tracking with Apple Health, your period days. Nothing leaves your iPhone.</string>
+	<string>Reads your steps, exercise minutes, workouts and sleep so they count toward your daily habits without logging them by hand, and, if you turn on cycle tracking with Apple Health, your period days, ovulation tests and temperatures to estimate ovulation. Nothing leaves your iPhone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Saves the period days you log in Habits to Apple Health, only if you turn that on in cycle settings.</string>
 	<key>NSFaceIDUsageDescription</key>

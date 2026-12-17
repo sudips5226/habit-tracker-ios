@@ -117,6 +117,21 @@ private struct ReminderSection: View {
                 set: { on in Task { await model.setOn(reminder, on) } })
     }
 
+    private var alarmOn: Binding<Bool> {
+        Binding(get: { reminder.ringsAsAlarm },
+                set: { on in Task { await model.setRingsAsAlarm(reminder, on) } })
+    }
+
+    private var footerText: String {
+        guard reminder.isOn, reminder.ringsAsAlarm, reminder.canRingAsAlarm, AlarmService.isSupported else {
+            return explanation
+        }
+        if model.alarmsDenied {
+            return explanation + " Alarms are turned off for this app in Settings, so this comes as a normal notification."
+        }
+        return explanation + " Rings like a clock alarm, even in Silent mode or a Focus."
+    }
+
     private func binding<T>(_ keyPath: WritableKeyPath<Reminder, T>) -> Binding<T> {
         Binding(get: { reminder[keyPath: keyPath] },
                 set: { value in
@@ -157,9 +172,14 @@ private struct ReminderSection: View {
                 }
                 WeekdayPicker(selection: binding(\.weekdays))
                     .padding(.vertical, 4)
+                if reminder.canRingAsAlarm && AlarmService.isSupported {
+                    Toggle(isOn: alarmOn) {
+                        Label("Ring as an alarm", systemImage: "alarm")
+                    }
+                }
             }
         } footer: {
-            Text(explanation)
+            Text(footerText)
         }
     }
 }

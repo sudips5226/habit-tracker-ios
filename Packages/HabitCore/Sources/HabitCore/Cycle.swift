@@ -42,6 +42,13 @@ public enum CycleSource: String, Codable, Sendable {
     case app, health
 }
 
+/// An ovulation (LH) test result.
+public enum LHTest: String, Codable, CaseIterable, Sendable {
+    case negative, positive
+
+    public var label: String { self == .positive ? "Positive" : "Negative" }
+}
+
 /// One logged day.
 public struct CycleDay: Codable, Hashable, Sendable {
     /// "yyyy-MM-dd", see `DayKey`.
@@ -50,17 +57,25 @@ public struct CycleDay: Codable, Hashable, Sendable {
     public var symptoms: Set<CycleSymptom>
     public var note: String?
     public var source: CycleSource
+    /// An ovulation test taken that day.
+    public var lhTest: LHTest?
+    /// Basal body temperature taken on waking, in °C.
+    public var temperature: Double?
 
     public init(day: String, flow: Flow? = nil, symptoms: Set<CycleSymptom> = [], note: String? = nil,
-                source: CycleSource = .app) {
+                source: CycleSource = .app, lhTest: LHTest? = nil, temperature: Double? = nil) {
         self.day = day
         self.flow = flow
         self.symptoms = symptoms
         self.note = note
         self.source = source
+        self.lhTest = lhTest
+        self.temperature = temperature
     }
 
-    public var isEmpty: Bool { flow == nil && symptoms.isEmpty && (note ?? "").isEmpty }
+    public var isEmpty: Bool {
+        flow == nil && symptoms.isEmpty && (note ?? "").isEmpty && lhTest == nil && temperature == nil
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -69,6 +84,8 @@ public struct CycleDay: Codable, Hashable, Sendable {
         symptoms = try c.decodeIfPresent(Set<CycleSymptom>.self, forKey: .symptoms) ?? []
         note = try c.decodeIfPresent(String.self, forKey: .note)
         source = try c.decodeIfPresent(CycleSource.self, forKey: .source) ?? .app
+        lhTest = try c.decodeIfPresent(LHTest.self, forKey: .lhTest)
+        temperature = try c.decodeIfPresent(Double.self, forKey: .temperature)
     }
 }
 
@@ -88,6 +105,11 @@ public struct CycleData: Codable, Hashable, Sendable {
     public var remindBeforePeriod = false
     public var remindDaysBefore = 2
     public var days: [CycleDay] = []
+    /// Read from Apple Health when sync is on: a temperature per day (basal body
+    /// temperature, or Apple Watch's overnight wrist temperature when there's none).
+    public var healthTemperatures: [String: Double] = [:]
+    /// Days with a positive ovulation test in Apple Health.
+    public var healthPositiveLH: [String] = []
 
     public init() {}
 
@@ -102,6 +124,8 @@ public struct CycleData: Codable, Hashable, Sendable {
         remindBeforePeriod = try c.decodeIfPresent(Bool.self, forKey: .remindBeforePeriod) ?? false
         remindDaysBefore = try c.decodeIfPresent(Int.self, forKey: .remindDaysBefore) ?? 2
         days = try c.decodeIfPresent([CycleDay].self, forKey: .days) ?? []
+        healthTemperatures = try c.decodeIfPresent([String: Double].self, forKey: .healthTemperatures) ?? [:]
+        healthPositiveLH = try c.decodeIfPresent([String].self, forKey: .healthPositiveLH) ?? []
     }
 
     public func entry(_ day: String) -> CycleDay? {
@@ -155,26 +179,53 @@ public struct Period: Hashable, Sendable {
     }
 }
 
-/// Periods, cycle lengths and the next period, worked out from logged days.
+/// How the ovulation day was worked out.
+public enum OvulationBasis: String, Sendable {
+    /// Counted back from the expected next period.
+    case estimate
+    /// A rise in temperature that stayed up (basal or Apple Watch wrist temperature).
+    case temperature
+    /// The day after a positive ovulation test.
+    case lhTest
+}
+
+/// Periods, cycle lengths, ovulation and the next period, worked out from the whole history:
+/// logged days, plus what Apple Health adds when sync is on.
 public struct CycleStats: Sendable {
     /// Oldest first.
     public var periods: [Period]
     /// Days from one period's start to the next, oldest first, outliers left out.
     public var cycleLengths: [Int]
-    /// From the last six cycles, or the typical length until there are any.
+    /// Weighted toward recent cycles (up to the last 12), or the usual length until there are any.
     public var averageCycle: Int
     public var averagePeriod: Int
-    /// True when the averages come from logged periods, not the typical lengths.
+    /// True when the averages come from logged periods, not the usual lengths.
     public var learned: Bool
+    /// How much cycle length moves around (standard deviation in days), from 3 cycles on.
+    public var variation: Int?
+    /// Cycles that vary by more than about 4 days either way.
+    public var isIrregular: Bool
     public var nextStart: String?
+    /// The range the next period is likely to start in.
+    public var nextEarliest: String?
+    public var nextLatest: String?
     /// The day of the current cycle, 1 = the first day of the last period.
     public var cycleDay: Int?
     /// Days until the next period (negative when it's late).
     public var daysUntilNext: Int?
+    /// This cycle's ovulation day: found from tests or temperature, or estimated.
+    public var ovulationDay: String?
+    public var ovulationBasis: OvulationBasis
+    /// Days from ovulation to the next period: learned from past cycles, else 14.
+    public var lutealLength: Int
+    public var lutealLearned: Bool
+    /// Ovulation days found in past and current cycles, from tests or temperature.
+    public var foundOvulations: [String: OvulationBasis]
     public var today: String
 
     /// Cycles shorter or longer than this are left out of the average (a missed log or two periods logged as one).
     public static let plausibleCycle = 15...60
+    public static let plausibleLuteal = 9...18
 
     public init(_ data: CycleData, today: String, calendar: Calendar = .current) {
         self.today = today
@@ -191,43 +242,142 @@ public struct CycleStats: Sendable {
         }
         self.periods = periods
 
+        // Cycle lengths from the whole history.
         var lengths: [Int] = []
         for i in periods.indices.dropFirst() {
             let n = DayKey.days(from: periods[i - 1].start, to: periods[i].start, calendar: calendar)
             if Self.plausibleCycle.contains(n) { lengths.append(n) }
         }
+        // A cycle far longer than usual is most often a period that wasn't logged.
+        if lengths.count >= 4 {
+            let median = Self.median(lengths)
+            let kept = lengths.filter { Double($0) <= median * 1.6 }
+            if kept.count >= 2 { lengths = kept }
+        }
         cycleLengths = lengths
 
-        let recent = lengths.suffix(6)
+        let recent = Array(lengths.suffix(12))
         learned = !recent.isEmpty
-        averageCycle = recent.isEmpty
-            ? min(max(data.typicalCycleLength, 20), 45)
-            : Int((Double(recent.reduce(0, +)) / Double(recent.count)).rounded())
+        if recent.isEmpty {
+            averageCycle = min(max(data.typicalCycleLength, 20), 45)
+        } else {
+            // Newer cycles count more: each older one weighs 0.85 of the one after it.
+            var total = 0.0, weights = 0.0
+            for (age, n) in recent.reversed().enumerated() {
+                let w = pow(0.85, Double(age))
+                total += Double(n) * w
+                weights += w
+            }
+            averageCycle = Int((total / weights).rounded())
+        }
+        if recent.count >= 3 {
+            let mean = Double(recent.reduce(0, +)) / Double(recent.count)
+            let sd = (recent.map { pow(Double($0) - mean, 2) }.reduce(0, +) / Double(recent.count - 1)).squareRoot()
+            variation = Int(sd.rounded())
+            isIrregular = sd > 4
+        } else {
+            variation = nil
+            isIrregular = false
+        }
+
         // Only finished periods: one still running would pull the average down.
         let yesterday = DayKey.adding(-1, to: today, calendar: calendar)
-        let periodLengths = periods.filter { $0.end < yesterday }.suffix(6)
+        let periodLengths = periods.filter { $0.end < yesterday }.suffix(12)
             .map { $0.length(calendar: calendar) }.filter { $0 <= 10 }
         averagePeriod = periodLengths.isEmpty
             ? min(max(data.typicalPeriodLength, 2), 10)
             : Int((Double(periodLengths.reduce(0, +)) / Double(periodLengths.count)).rounded())
 
+        // Ovulation signs: tests and temperatures, logged here or read from Apple Health.
+        var temps = data.healthTemperatures
+        var positives = Set(data.healthPositiveLH)
+        for d in data.days {
+            if let t = d.temperature { temps[d.day] = t }
+            if d.lhTest == .positive { positives.insert(d.day) }
+        }
+        var found: [String: OvulationBasis] = [:]
+        var luteals: [Int] = []
+        for (i, p) in periods.enumerated() {
+            let last = i + 1 < periods.count
+                ? DayKey.adding(-1, to: periods[i + 1].start, calendar: calendar)
+                : today
+            guard let ov = Self.findOvulation(cycleStart: p.start, through: last, temps: temps,
+                                              positives: positives, calendar: calendar) else { continue }
+            found[ov.day] = ov.basis
+            if i + 1 < periods.count {
+                let l = DayKey.days(from: ov.day, to: periods[i + 1].start, calendar: calendar)
+                if Self.plausibleLuteal.contains(l) { luteals.append(l) }
+            }
+        }
+        foundOvulations = found
+        lutealLearned = !luteals.isEmpty
+        lutealLength = luteals.isEmpty ? 14
+            : Int((Double(luteals.suffix(6).reduce(0, +)) / Double(luteals.suffix(6).count)).rounded())
+
         if let last = periods.last {
-            let day = DayKey.days(from: last.start, to: today, calendar: calendar) + 1
-            cycleDay = day
-            var next = DayKey.adding(averageCycle, to: last.start, calendar: calendar)
-            // Past the last period's expected next start by a whole cycle: show the cycle after.
-            if !last.contains(today) {
-                while DayKey.days(from: next, to: today, calendar: calendar) > averageCycle {
-                    next = DayKey.adding(averageCycle, to: next, calendar: calendar)
+            cycleDay = DayKey.days(from: last.start, to: today, calendar: calendar) + 1
+            // Ovulation already found in this cycle sets the next period more exactly than the calendar.
+            let thisCycle = found.filter { $0.key > last.end }.sorted { $0.key < $1.key }.last
+            var next: String
+            let spread: Int
+            if let ov = thisCycle {
+                next = DayKey.adding(lutealLength, to: ov.key, calendar: calendar)
+                ovulationDay = ov.key
+                ovulationBasis = ov.value
+                spread = lutealLearned ? 1 : 2
+            } else {
+                next = DayKey.adding(averageCycle, to: last.start, calendar: calendar)
+                // Past the expected start by a whole cycle: show the cycle after.
+                if !last.contains(today) {
+                    while DayKey.days(from: next, to: today, calendar: calendar) > averageCycle {
+                        next = DayKey.adding(averageCycle, to: next, calendar: calendar)
+                    }
                 }
+                ovulationDay = DayKey.adding(-lutealLength, to: next, calendar: calendar)
+                ovulationBasis = .estimate
+                spread = learned ? min(max(variation ?? 2, 1), 7) : 3
             }
             nextStart = next
+            nextEarliest = DayKey.adding(-spread, to: next, calendar: calendar)
+            nextLatest = DayKey.adding(spread, to: next, calendar: calendar)
             daysUntilNext = DayKey.days(from: today, to: next, calendar: calendar)
         } else {
             cycleDay = nil
             nextStart = nil
+            nextEarliest = nil
+            nextLatest = nil
             daysUntilNext = nil
+            ovulationDay = nil
+            ovulationBasis = .estimate
         }
+    }
+
+    /// The ovulation day in one cycle, from the first positive test (ovulation follows a day later),
+    /// or else from a temperature rise: three days in a row above the highest of the six before,
+    /// one of them by at least 0.2 °C ("three over six"). Ovulation is the day before the rise.
+    static func findOvulation(cycleStart: String, through end: String, temps: [String: Double],
+                              positives: Set<String>, calendar: Calendar) -> (day: String, basis: OvulationBasis)? {
+        let length = DayKey.days(from: cycleStart, to: end, calendar: calendar) + 1
+        guard length >= 8 else { return nil }
+        let keys = (0..<length).map { DayKey.adding($0, to: cycleStart, calendar: calendar) }
+        // Before cycle day 7 a positive test or a high reading is almost never ovulation.
+        for k in keys.dropFirst(6) where positives.contains(k) {
+            return (DayKey.adding(1, to: k, calendar: calendar), .lhTest)
+        }
+        guard keys.count >= 10 else { return nil }
+        for i in 6..<(keys.count - 2) {
+            let before = keys[(i - 6)..<i].compactMap { temps[$0] }
+            guard before.count >= 4, let high = before.max() else { continue }
+            let after = keys[i...(i + 2)].compactMap { temps[$0] }
+            guard after.count == 3, after.allSatisfy({ $0 > high }), after.contains(where: { $0 >= high + 0.2 }) else { continue }
+            return (keys[i - 1], .temperature)
+        }
+        return nil
+    }
+
+    static func median(_ xs: [Int]) -> Double {
+        let s = xs.sorted()
+        return s.count % 2 == 1 ? Double(s[s.count / 2]) : Double(s[s.count / 2 - 1] + s[s.count / 2]) / 2
     }
 
     /// The period running today: logged today, or logged yesterday and still
@@ -247,11 +397,9 @@ public struct CycleStats: Sendable {
         return (0..<averagePeriod).map { DayKey.adding($0, to: next, calendar: calendar) }
     }
 
-    /// An estimate only: ovulation is taken as 14 days before the next period,
-    /// and the window as the five days before it and the day after.
+    /// An estimate only: the five days before ovulation and the day after.
     public func fertileWindow(calendar: Calendar = .current) -> [String] {
-        guard let next = nextStart else { return [] }
-        let ovulation = DayKey.adding(-14, to: next, calendar: calendar)
+        guard let ovulation = ovulationDay else { return [] }
         return (-5...1).map { DayKey.adding($0, to: ovulation, calendar: calendar) }
     }
 
@@ -271,11 +419,32 @@ public struct CycleStats: Sendable {
         }
     }
 
-    /// The line under it: "Day 12 of about 29".
+    /// The line under it: "Cycle day 12 of about 29".
     public var subline: String? {
         guard let day = cycleDay else { return nil }
         let about = learned ? "about \(averageCycle)" : "about \(averageCycle), until it learns your cycle"
         return "Cycle day \(day) of \(about)"
+    }
+
+    /// What the prediction rests on, in a sentence.
+    public var basisText: String? {
+        guard nextStart != nil else { return nil }
+        var parts: [String] = []
+        if learned {
+            parts.append(cycleLengths.count == 1 ? "Based on 1 cycle" : "Based on \(min(cycleLengths.count, 12)) cycles")
+        } else {
+            parts.append("Based on your usual cycle length until you log two periods")
+        }
+        switch ovulationBasis {
+        case .lhTest: parts.append("and this cycle's positive ovulation test")
+        case .temperature: parts.append("and this cycle's temperature rise")
+        case .estimate: break
+        }
+        var text = parts.joined(separator: " ") + "."
+        if isIrregular, let v = variation {
+            text += " Your cycles vary by about \(v) days, so the date could move."
+        }
+        return text
     }
 }
 

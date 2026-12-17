@@ -115,6 +115,7 @@ struct HabitCard: View {
     var openDetail: () -> Void
     @State private var showAmount = false
     @State private var showNote = false
+    @State private var confirmRemove = false
 
     private var status: HabitDayStatus { model.status(habit) }
 
@@ -167,6 +168,13 @@ struct HabitCard: View {
         .opacity(model.isPlanned(habit) ? 1 : 0.6)
         .sensoryFeedback(.success, trigger: s.done) { old, new in !old && new }
         .contextMenu { menu(action) }
+        .confirmationDialog("Delete \(habit.name)?", isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button("Delete habit and history", role: .destructive) { model.delete(habit) }
+            Button("Archive instead") { model.archive(habit) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Deleting removes the habit, everything logged for it and its reminder. Archiving keeps the history.")
+        }
         .sheet(isPresented: $showAmount) {
             AmountSheet(title: habit.name, unit: amountUnit, initial: amountInitial) { value in
                 model.setTotal(habit, value: amountToStore(value))
@@ -253,6 +261,16 @@ struct HabitCard: View {
         }
         Button(action: openDetail) {
             Label("History and goal", systemImage: "calendar")
+        }
+        Divider()
+        if habit.kind == .custom {
+            Button(role: .destructive) { confirmRemove = true } label: {
+                Label("Delete habit", systemImage: "trash")
+            }
+        } else {
+            Button { model.setEnabled(habit.kind, false) } label: {
+                Label("Hide from Today", systemImage: "eye.slash")
+            }
         }
     }
 

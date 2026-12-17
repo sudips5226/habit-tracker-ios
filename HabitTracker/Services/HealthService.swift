@@ -129,10 +129,60 @@ final class HealthService {
 
     /// Asks to read and save period days. Separate from the habits' request, and
     /// only made when cycle tracking with Apple Health is turned on.
+    private var ovulationTestType: HKCategoryType { HKCategoryType(.ovulationTestResult) }
+    private var basalTempType: HKQuantityType { HKQuantityType(.basalBodyTemperature) }
+    private var wristTempType: HKQuantityType { HKQuantityType(.appleSleepingWristTemperature) }
+
+    /// Saves period days; reads them back with ovulation tests and temperatures,
+    /// which make the ovulation and next-period estimates better.
+    /// Asking again only shows a sheet for types not asked about before.
     func requestCycleAccess() async throws {
         guard isAvailable else { throw HealthError.notAvailable }
-        let types: Set<HKSampleType> = [flowType, spottingType]
-        try await store.requestAuthorization(toShare: types, read: types)
+        let share: Set<HKSampleType> = [flowType, spottingType]
+        let read: Set<HKObjectType> = [flowType, spottingType, ovulationTestType, basalTempType, wristTempType]
+        try await store.requestAuthorization(toShare: share, read: read)
+    }
+
+    struct OvulationSigns {
+        /// One temperature a day, all from one kind of reading so they compare.
+        var temperatures: [String: Double] = [:]
+        var positiveTests: [String] = []
+    }
+
+    /// Ovulation tests and temperatures from Apple Health for the last `days` days.
+    /// Basal body temperature is used when there are enough readings, else
+    /// Apple Watch's overnight wrist temperature (keyed by the morning it ends).
+    func ovulationSigns(days: Int = 400, calendar: Calendar = .current, now: Date = Date()) async throws -> OvulationSigns {
+        guard let start = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) else { return OvulationSigns() }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: now)
+        var out = OvulationSigns()
+
+        let tests = try await HKSampleQueryDescriptor(
+            predicates: [.categorySample(type: ovulationTestType, predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\HKCategorySample.startDate)]).result(for: store)
+        out.positiveTests = Array(Set(tests
+            .filter { $0.value == HKCategoryValueOvulationTestResult.luteinizingHormoneSurge.rawValue }
+            .map { DayKey.key(for: $0.startDate, calendar: calendar) })).sorted()
+
+        let celsius = HKUnit.degreeCelsius()
+        let basal = try await HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: basalTempType, predicate: predicate)],
+            sortDescriptors: [SortDescriptor(\HKQuantitySample.startDate)]).result(for: store)
+        if basal.count >= 10 {
+            // The first reading of the day is the waking one.
+            for s in basal {
+                let day = DayKey.key(for: s.startDate, calendar: calendar)
+                if out.temperatures[day] == nil { out.temperatures[day] = s.quantity.doubleValue(for: celsius) }
+            }
+        } else {
+            let wrist = try await HKSampleQueryDescriptor(
+                predicates: [.quantitySample(type: wristTempType, predicate: predicate)],
+                sortDescriptors: [SortDescriptor(\HKQuantitySample.endDate)]).result(for: store)
+            for s in wrist {
+                out.temperatures[DayKey.key(for: s.endDate, calendar: calendar)] = s.quantity.doubleValue(for: celsius)
+            }
+        }
+        return out
     }
 
     // Raw values shared by HKCategoryValueVaginalBleeding and the older menstrual flow values.

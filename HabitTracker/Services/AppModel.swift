@@ -18,6 +18,7 @@ final class AppModel {
     private(set) var today: String
     var healthMessage: String?
     var notificationsDenied = false
+    var alarmsDenied = false
     var isRefreshingHealth = false
     var saveError: String?
     /// Set when the Sunday look-back reminder is tapped; RootView shows it as a sheet.
@@ -326,7 +327,11 @@ final class AppModel {
 
     /// Removes every logged cycle day from this app. Apple Health keeps its own copy.
     func deleteAllCycleData() {
-        change { $0.cycle.days = [] }
+        change {
+            $0.cycle.days = []
+            $0.cycle.healthTemperatures = [:]
+            $0.cycle.healthPositiveLH = []
+        }
     }
 
     /// Turns Apple Health sync on (asking for access) or off.
@@ -343,7 +348,11 @@ final class AppModel {
                 cycleMessage = "Apple Health isn't available in this build: \(error.localizedDescription)"
             }
         } else {
-            updateCycle { $0.syncHealth = false }
+            updateCycle {
+                $0.syncHealth = false
+                $0.healthTemperatures = [:]
+                $0.healthPositiveLH = []
+            }
         }
     }
 
@@ -352,8 +361,13 @@ final class AppModel {
     func syncCycleFromHealth() async {
         guard data.cycle.enabled, data.cycle.syncHealth, health.isAvailable, !Self.isScreenshotMode else { return }
         do {
+            // Covers types added after sync was first turned on; no sheet if already asked.
+            try? await health.requestCycleAccess()
             let fromHealth = try await health.cycleDays()
+            let signs = try await health.ovulationSigns()
             change { data in
+                data.cycle.healthTemperatures = signs.temperatures
+                data.cycle.healthPositiveLH = signs.positiveTests
                 for (day, flow) in fromHealth {
                     var e = data.cycle.entry(day) ?? CycleDay(day: day, source: .health)
                     if e.flow == nil || e.source == .health {
@@ -432,6 +446,19 @@ final class AppModel {
         return result
     }
 
+    /// Deletes a custom habit and everything logged for it.
+    func delete(_ habit: Habit) {
+        change { $0.deleteHabit(habit.id) }
+    }
+
+    /// Brings an archived habit back. False at the free limit.
+    @discardableResult
+    func unarchive(_ habit: Habit) -> Bool {
+        var ok = false
+        change { ok = $0.unarchiveHabit(habit.id) }
+        return ok
+    }
+
     func archive(_ habit: Habit) {
         change { $0.archiveHabit(habit.id) }
     }
@@ -463,6 +490,16 @@ final class AppModel {
         update(r)
     }
 
+    /// Turning "Ring as an alarm" on asks for alarm permission the first time.
+    func setRingsAsAlarm(_ reminder: Reminder, _ on: Bool) async {
+        if on {
+            alarmsDenied = !(await AlarmService.requestPermission())
+        }
+        var r = reminder
+        r.ringsAsAlarm = on
+        update(r)
+    }
+
     private func scheduleReschedule() {
         rescheduleTask?.cancel()
         rescheduleTask = Task {
@@ -477,7 +514,9 @@ final class AppModel {
         today = DayKey.key(for: Date())
         guard !Self.isScreenshotMode else { return }
         let plan = ReminderPlanner().plan(reminders: data.reminders, today: todayState(), now: Date())
-        await NotificationService.apply(plan)
+        // Reminders set to ring as alarms go to AlarmKit; any it can't set fall back to notifications.
+        let leftOver = await AlarmService.apply(plan.filter(\.alarm))
+        await NotificationService.apply(plan.filter { !$0.alarm } + leftOver)
         if data.reminders.contains(where: { $0.isOn }) {
             notificationsDenied = await NotificationService.isDenied()
         } else {

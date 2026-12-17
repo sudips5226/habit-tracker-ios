@@ -7,6 +7,7 @@ struct HabitDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let habitID: UUID
     @State private var confirmArchive = false
+    @State private var confirmDelete = false
 
     private let weeks = 5
 
@@ -75,19 +76,37 @@ struct HabitDetailView: View {
 
             if habit.kind == .custom {
                 Section {
-                    Button("Archive this habit", role: .destructive) { confirmArchive = true }
+                    Button("Archive this habit") { confirmArchive = true }
+                    Button("Delete this habit", role: .destructive) { confirmDelete = true }
                 } footer: {
-                    Text("Archived habits leave the Today screen. Their history is kept.")
+                    Text("Archiving takes the habit off Today and keeps its history, so you can bring it back from Settings. Deleting removes the habit and everything logged for it.")
+                }
+            } else {
+                Section {
+                    Button("Hide from Today") {
+                        model.setEnabled(habit.kind, false)
+                        dismiss()
+                    }
+                } footer: {
+                    Text("Built-in habits can't be deleted. You can turn them back on in Settings.")
                 }
             }
         }
         .navigationTitle(habit.name)
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Archive \(habit.name)?", isPresented: $confirmArchive, titleVisibility: .visible) {
-            Button("Archive", role: .destructive) {
+            Button("Archive") {
                 model.archive(habit)
                 dismiss()
             }
+        }
+        .confirmationDialog("Delete \(habit.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete habit and history", role: .destructive) {
+                dismiss()
+                model.delete(habit)
+            }
+        } message: {
+            Text("This removes everything logged for \(habit.name). It can't be undone, unless you have a backup file.")
         }
     }
 

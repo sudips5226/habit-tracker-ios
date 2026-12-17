@@ -186,11 +186,13 @@ public struct Reminder: Codable, Identifiable, Hashable, Sendable {
     public var windowStart: TimeOfDay
     public var windowEnd: TimeOfDay
     public var intervalMinutes: Int
+    /// Ring as an alarm (iOS 26 and later) instead of a notification.
+    public var ringsAsAlarm: Bool
 
     public init(id: UUID = UUID(), kind: ReminderKind, habitID: UUID? = nil, isOn: Bool = false,
                 time: TimeOfDay, weekdays: Set<Int> = Set(1...7),
                 windowStart: TimeOfDay = TimeOfDay(9), windowEnd: TimeOfDay = TimeOfDay(20),
-                intervalMinutes: Int = 120) {
+                intervalMinutes: Int = 120, ringsAsAlarm: Bool = false) {
         self.id = id
         self.kind = kind
         self.habitID = habitID
@@ -200,10 +202,29 @@ public struct Reminder: Codable, Identifiable, Hashable, Sendable {
         self.windowStart = windowStart
         self.windowEnd = windowEnd
         self.intervalMinutes = intervalMinutes
+        self.ringsAsAlarm = ringsAsAlarm
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        kind = try c.decode(ReminderKind.self, forKey: .kind)
+        habitID = try c.decodeIfPresent(UUID.self, forKey: .habitID)
+        isOn = try c.decodeIfPresent(Bool.self, forKey: .isOn) ?? false
+        time = try c.decode(TimeOfDay.self, forKey: .time)
+        weekdays = try c.decodeIfPresent(Set<Int>.self, forKey: .weekdays) ?? Set(1...7)
+        windowStart = try c.decodeIfPresent(TimeOfDay.self, forKey: .windowStart) ?? TimeOfDay(9)
+        windowEnd = try c.decodeIfPresent(TimeOfDay.self, forKey: .windowEnd) ?? TimeOfDay(20)
+        intervalMinutes = try c.decodeIfPresent(Int.self, forKey: .intervalMinutes) ?? 120
+        ringsAsAlarm = try c.decodeIfPresent(Bool.self, forKey: .ringsAsAlarm) ?? false
     }
 
     /// Water and move-break reminders repeat inside a window; the rest fire once a day.
     public var repeatsInWindow: Bool { kind == .water || kind == .moveBreak }
+
+    /// Reminders that fire once a day can ring as an alarm. Ones that repeat through
+    /// the day would be too much as alarms.
+    public var canRingAsAlarm: Bool { !repeatsInWindow && kind != .period }
 }
 
 // MARK: - Settings

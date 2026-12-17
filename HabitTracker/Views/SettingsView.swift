@@ -3,6 +3,7 @@ import HabitCore
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @State private var pendingDelete: Habit?
 
     private let glassSizes: [Double] = [200, 250, 300, 350, 400, 500]
 
@@ -18,6 +19,17 @@ struct SettingsView: View {
                 aboutSection
             }
             .navigationTitle("Settings")
+            .confirmationDialog("Delete \(pendingDelete?.name ?? "habit")?",
+                                isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                                titleVisibility: .visible) {
+                Button("Delete habit and history", role: .destructive) {
+                    if let h = pendingDelete { model.delete(h) }
+                    pendingDelete = nil
+                }
+                Button("Cancel", role: .cancel) { pendingDelete = nil }
+            } message: {
+                Text("This removes the habit, everything logged for it and its reminder.")
+            }
         }
     }
 
@@ -153,6 +165,19 @@ struct SettingsView: View {
                 })) {
                     Label(habit.name, systemImage: habit.icon)
                 }
+                .swipeActions {
+                    Button(role: .destructive) { pendingDelete = habit } label: {
+                        Label("Delete", systemImage: "trash")
+                    }
+                }
+            }
+            let archived = model.data.habits.filter { $0.kind == .custom && $0.archived }
+            if !archived.isEmpty {
+                NavigationLink {
+                    ArchivedHabitsView()
+                } label: {
+                    Label("Archived habits (\(archived.count))", systemImage: "archivebox")
+                }
             }
             ForEach([HabitKind.sleep, .devTime], id: \.self) { kind in
                 if model.isPro, let habit = model.data.habit(kind) {
@@ -176,8 +201,8 @@ struct SettingsView: View {
             Text("Habits on the Today screen")
         } footer: {
             Text(model.isPro
-                 ? "Add habits of your own with + on the Today screen; archive one from its History page. Sleep is read from Apple Health when it's connected."
-                 : "Free version: up to \(Defaults.freeCustomHabits) habits of your own. Add them with + on the Today screen; archive one from its History page.")
+                 ? "Add habits of your own with + on the Today screen. Swipe left on one here to delete it, or archive it from its History page. Sleep is read from Apple Health when it's connected."
+                 : "Free version: up to \(Defaults.freeCustomHabits) habits of your own. Add them with + on the Today screen. Swipe left on one here to delete it, or archive it from its History page.")
         }
     }
 
@@ -203,5 +228,47 @@ struct SettingsView: View {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         return "\(v) (\(b))"
+    }
+}
+
+/// Archived habits: bring one back to Today, or delete it for good.
+struct ArchivedHabitsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var pendingDelete: Habit?
+    @State private var limitHit = false
+
+    var body: some View {
+        List {
+            ForEach(model.data.habits.filter { $0.kind == .custom && $0.archived }) { habit in
+                HStack {
+                    Label(habit.name, systemImage: habit.icon)
+                    Spacer()
+                    Button("Restore") {
+                        if !model.unarchive(habit) { limitHit = true }
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .swipeActions {
+                    Button(role: .destructive) { pendingDelete = habit } label: {
+                        Label("Delete", systemImage: "trash")
+                    }
+                }
+            }
+        }
+        .navigationTitle("Archived habits")
+        .confirmationDialog("Delete \(pendingDelete?.name ?? "habit")?",
+                            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                            titleVisibility: .visible) {
+            Button("Delete habit and history", role: .destructive) {
+                if let h = pendingDelete { model.delete(h) }
+                pendingDelete = nil
+            }
+            Button("Cancel", role: .cancel) { pendingDelete = nil }
+        }
+        .alert("You're at the free limit", isPresented: $limitHit) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Archive or delete another habit first, or unlock Pro for unlimited habits.")
+        }
     }
 }

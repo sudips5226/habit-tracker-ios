@@ -8,13 +8,16 @@ public struct PlannedNotification: Hashable, Sendable {
     public var title: String
     public var body: String
     public var kind: ReminderKind
+    /// Ring as an alarm instead of showing a notification.
+    public var alarm: Bool
 
-    public init(id: String, date: Date, title: String, body: String, kind: ReminderKind) {
+    public init(id: String, date: Date, title: String, body: String, kind: ReminderKind, alarm: Bool = false) {
         self.id = id
         self.date = date
         self.title = title
         self.body = body
         self.kind = kind
+        self.alarm = alarm
     }
 }
 
@@ -93,7 +96,8 @@ public struct ReminderPlanner {
                     let hhmm = String(format: "%02d%02d", minutes / 60, minutes % 60)
                     out.append(PlannedNotification(id: "\(reminder.id.uuidString)-\(dayKey)-\(hhmm)",
                                                    date: date, title: text.title, body: text.body,
-                                                   kind: reminder.kind))
+                                                   kind: reminder.kind,
+                                                   alarm: reminder.ringsAsAlarm && reminder.canRingAsAlarm))
                 }
             }
         }

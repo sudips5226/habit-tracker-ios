@@ -163,12 +163,33 @@ public extension AppData {
         return habit
     }
 
-    /// Custom habits are archived, not deleted, so their history stays.
+    /// Archiving takes a custom habit off Today and keeps its history.
     mutating func archiveHabit(_ habitID: UUID) {
         guard let i = habits.firstIndex(where: { $0.id == habitID }) else { return }
         habits[i].archived = true
         for j in reminders.indices where reminders[j].habitID == habitID {
             reminders[j].isOn = false
         }
+    }
+
+    /// Brings an archived habit back to Today. False at the free limit.
+    @discardableResult
+    mutating func unarchiveHabit(_ habitID: UUID) -> Bool {
+        guard let i = habits.firstIndex(where: { $0.id == habitID }), habits[i].archived else { return false }
+        guard canAddCustomHabit else { return false }
+        habits[i].archived = false
+        habits[i].enabled = true
+        return true
+    }
+
+    /// Deletes a custom habit with all of its history, notes, reminder and timer.
+    /// Built-in habits can't be deleted, only turned off.
+    mutating func deleteHabit(_ habitID: UUID) {
+        guard let habit = habits.first(where: { $0.id == habitID }), habit.kind == .custom else { return }
+        habits.removeAll { $0.id == habitID }
+        logs.removeAll { $0.habitID == habitID }
+        snapshots.removeAll { $0.habitID == habitID }
+        reminders.removeAll { $0.habitID == habitID }
+        timers.removeAll { $0.habitID == habitID }
     }
 }

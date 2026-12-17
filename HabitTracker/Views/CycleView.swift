@@ -26,6 +26,8 @@ struct CycleView: View {
                 }
             }
             .navigationTitle("Cycle")
+            // A fixed small title: the large one kept switching size while the list measured itself.
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !needsUnlock {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -114,7 +116,7 @@ struct CycleView: View {
             }
             Section {
             } footer: {
-                Text("Predictions are estimates from what you log. They aren't medical advice and can't be used as birth control. Your cycle data stays on this iPhone unless you turn on Apple Health in cycle settings.")
+                Text((stats.basisText.map { $0 + "\n\n" } ?? "") + "Predictions are estimates from your history, ovulation tests and temperatures. They aren't medical advice and can't be used as birth control. Your cycle data stays on this iPhone unless you turn on Apple Health in cycle settings.")
             }
         }
     }
@@ -141,14 +143,28 @@ struct CycleView: View {
                 if let sub = stats.subline {
                     Text(sub).font(.subheadline).foregroundStyle(.secondary)
                 }
-                if let next = stats.nextStart, stats.currentPeriod == nil {
-                    Text("Next period around \(Self.shortDate(next))")
+                if let early = stats.nextEarliest, let late = stats.nextLatest, stats.currentPeriod == nil {
+                    Text("Next period \(Self.shortDate(early)) to \(Self.shortDate(late))")
                         .font(.subheadline).foregroundStyle(.secondary)
+                }
+                if let ov = stats.ovulationDay {
+                    Text(ovulationText(ov, stats.ovulationBasis))
+                        .font(.subheadline).foregroundStyle(.teal)
                 }
             }
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
+    }
+
+    private func ovulationText(_ day: String, _ basis: OvulationBasis) -> String {
+        let date = Self.shortDate(day)
+        let past = day < model.today
+        switch basis {
+        case .lhTest: return past ? "Ovulated around \(date), from your test" : "Ovulation around \(date), from your test"
+        case .temperature: return "Ovulated around \(date), from your temperature"
+        case .estimate: return past ? "Ovulation was likely around \(date)" : "Ovulation likely around \(date)"
+        }
     }
 
     private func ringFraction(_ stats: CycleStats) -> Double {
@@ -184,7 +200,8 @@ struct CycleView: View {
             legendItem(Circle().fill(Color.pink), "Period")
             legendItem(Circle().strokeBorder(Color.pink, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2])), "Expected")
             if model.cycle.showFertileWindow {
-                legendItem(Circle().fill(Color.teal.opacity(0.3)), "Fertile (estimate)")
+                legendItem(Circle().fill(Color.teal.opacity(0.3)), "Fertile")
+                legendItem(Circle().fill(Color.teal), "Ovulation")
             }
         }
         .font(.caption)
@@ -252,27 +269,41 @@ struct MonthCalendar: View {
     var body: some View {
         let predicted = Set(stats.predictedPeriod())
         let fertile = cycle.showFertileWindow ? Set(stats.fertileWindow()) : []
-        VStack(spacing: 8) {
+        var ovulations: Set<String> = cycle.showFertileWindow ? Set(stats.foundOvulations.keys) : []
+        if cycle.showFertileWindow, let ov = stats.ovulationDay { ovulations.insert(ov) }
+        let entries = Dictionary(cycle.days.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
+        let rows = weeks
+        return VStack(spacing: 8) {
             HStack {
-                Button { shift(-1) } label: { Image(systemName: "chevron.left") }
+                Button { shift(-1) } label: { Image(systemName: "chevron.left").padding(6) }
                     .accessibilityLabel("Previous month")
                 Spacer()
                 Text(month.formatted(.dateTime.month(.wide).year()))
                     .font(.headline)
                 Spacer()
-                Button { shift(1) } label: { Image(systemName: "chevron.right") }
+                Button { shift(1) } label: { Image(systemName: "chevron.right").padding(6) }
                     .accessibilityLabel("Next month")
             }
             .buttonStyle(.borderless)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
-                ForEach(weekdayHeaders, id: \.self) { s in
-                    Text(s).font(.caption2).foregroundStyle(.secondary)
+            // A plain Grid with fixed-height cells: a lazy grid inside a list row keeps
+            // re-measuring itself, which made the screen shake.
+            Grid(horizontalSpacing: 4, verticalSpacing: 6) {
+                GridRow {
+                    ForEach(weekdayHeaders.indices, id: \.self) { i in
+                        Text(weekdayHeaders[i]).font(.caption2).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
-                ForEach(Array(cells.enumerated()), id: \.offset) { _, day in
-                    if let day {
-                        dayCell(day, predicted: predicted.contains(day), fertile: fertile.contains(day))
-                    } else {
-                        Color.clear.frame(height: 36)
+                ForEach(rows.indices, id: \.self) { r in
+                    GridRow {
+                        ForEach(0..<7, id: \.self) { c in
+                            if let day = rows[r][c] {
+                                dayCell(day, entry: entries[day], predicted: predicted.contains(day),
+                                        fertile: fertile.contains(day), ovulation: ovulations.contains(day))
+                            } else {
+                                Color.clear.frame(maxWidth: .infinity).frame(height: 36)
+                            }
+                        }
                     }
                 }
             }
@@ -280,10 +311,9 @@ struct MonthCalendar: View {
         .padding(.vertical, 4)
     }
 
-    private func dayCell(_ day: String, predicted: Bool, fertile: Bool) -> some View {
-        let entry = cycle.entry(day)
+    private func dayCell(_ day: String, entry: CycleDay?, predicted: Bool, fertile: Bool, ovulation: Bool) -> some View {
         let flow = entry?.flow
-        let number = DayKey.date(for: day).map { calendar.component(.day, from: $0) } ?? 0
+        let number = Int(day.suffix(2)) ?? 0
         let isFuture = day > today
         return Button {
             onTap(day)
@@ -293,6 +323,8 @@ struct MonthCalendar: View {
                     Circle().fill(Color.pink.opacity(flow == .spotting ? 0.35 : flow == .light ? 0.6 : 1))
                 } else if predicted {
                     Circle().strokeBorder(Color.pink, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
+                } else if ovulation {
+                    Circle().fill(Color.teal)
                 } else if fertile {
                     Circle().fill(Color.teal.opacity(0.3))
                 }
@@ -301,22 +333,31 @@ struct MonthCalendar: View {
                 }
                 Text("\(number)")
                     .font(.callout.monospacedDigit())
-                    .foregroundStyle(flow.map { $0 == .spotting ? Color.primary : Color.white } ?? (isFuture ? Color.secondary : Color.primary))
+                    .foregroundStyle(textColor(flow: flow, ovulation: ovulation && flow == nil && !predicted, future: isFuture))
                 if let entry, entry.flow == nil, !entry.isEmpty {
                     Circle().fill(Color.pink).frame(width: 4, height: 4).offset(y: 13)
                 }
             }
-            .frame(height: 36)
+            .frame(width: 36, height: 36)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(isFuture)
-        .accessibilityLabel(accessibility(day, flow: flow, predicted: predicted, fertile: fertile))
+        .accessibilityLabel(accessibility(day, flow: flow, predicted: predicted, fertile: fertile, ovulation: ovulation))
     }
 
-    private func accessibility(_ day: String, flow: Flow?, predicted: Bool, fertile: Bool) -> String {
+    private func textColor(flow: Flow?, ovulation: Bool, future: Bool) -> Color {
+        if let flow { return flow == .spotting ? .primary : .white }
+        if ovulation { return .white }
+        return future ? .secondary : .primary
+    }
+
+    private func accessibility(_ day: String, flow: Flow?, predicted: Bool, fertile: Bool, ovulation: Bool) -> String {
         var parts = [CycleView.shortDate(day)]
         if let flow { parts.append("\(flow.label) flow") }
         else if predicted { parts.append("period expected") }
+        else if ovulation { parts.append("ovulation, estimate") }
         else if fertile { parts.append("fertile window estimate") }
         return parts.joined(separator: ", ")
     }
@@ -326,16 +367,17 @@ struct MonthCalendar: View {
         return (0..<7).map { symbols[(calendar.firstWeekday - 1 + $0) % 7] }
     }
 
-    /// Day keys for the month, padded with nils so the first lands under its weekday.
-    private var cells: [String?] {
+    /// The month's days in weeks of seven, padded with nils so each lands under its weekday.
+    private var weeks: [[String?]] {
         guard let interval = calendar.dateInterval(of: .month, for: month),
               let count = calendar.range(of: .day, in: .month, for: month)?.count else { return [] }
         let first = interval.start
         let lead = (calendar.component(.weekday, from: first) - calendar.firstWeekday + 7) % 7
-        var out: [String?] = Array(repeating: nil, count: lead)
+        var cells: [String?] = Array(repeating: nil, count: lead)
         let firstKey = DayKey.key(for: first)
-        for i in 0..<count { out.append(DayKey.adding(i, to: firstKey)) }
-        return out
+        for i in 0..<count { cells.append(DayKey.adding(i, to: firstKey)) }
+        while cells.count % 7 != 0 { cells.append(nil) }
+        return stride(from: 0, to: cells.count, by: 7).map { Array(cells[$0..<($0 + 7)]) }
     }
 
     private func shift(_ by: Int) {
@@ -352,7 +394,33 @@ struct DayLogSheet: View {
     @State private var flow: Flow?
     @State private var symptoms: Set<CycleSymptom> = []
     @State private var note = ""
+    @State private var lhTest: LHTest?
+    @State private var temperature = ""
     @State private var loaded = false
+
+    private func chip(_ s: CycleSymptom) -> some View {
+        let on = symptoms.contains(s)
+        return Button {
+            if on { symptoms.remove(s) } else { symptoms.insert(s) }
+        } label: {
+            Text(s.label)
+                .font(.subheadline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .frame(height: 36)
+                .background(on ? Color.pink.opacity(0.2) : Color.secondary.opacity(0.12), in: Capsule())
+                .overlay(Capsule().strokeBorder(on ? Color.pink : .clear))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private var parsedTemperature: Double? {
+        let t = Double(temperature.replacingOccurrences(of: ",", with: "."))
+        guard let t, (34...43).contains(t) else { return nil }
+        return t
+    }
 
     var body: some View {
         NavigationStack {
@@ -367,25 +435,36 @@ struct DayLogSheet: View {
                     .pickerStyle(.segmented)
                 }
                 Section("How you feel") {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
-                        ForEach(CycleSymptom.allCases, id: \.self) { s in
-                            let on = symptoms.contains(s)
-                            Button {
-                                if on { symptoms.remove(s) } else { symptoms.insert(s) }
-                            } label: {
-                                Text(s.label)
-                                    .font(.subheadline)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
-                                    .background(on ? Color.pink.opacity(0.2) : Color.secondary.opacity(0.12),
-                                                in: Capsule())
-                                    .overlay(Capsule().strokeBorder(on ? Color.pink : .clear))
+                    let all = CycleSymptom.allCases
+                    Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                        ForEach(Array(stride(from: 0, to: all.count, by: 2)), id: \.self) { i in
+                            GridRow {
+                                chip(all[i])
+                                if i + 1 < all.count { chip(all[i + 1]) } else { Color.clear }
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
                     .padding(.vertical, 4)
+                }
+                Section {
+                    Picker("Ovulation test", selection: $lhTest) {
+                        Text("Not taken").tag(LHTest?.none)
+                        ForEach(LHTest.allCases, id: \.self) { t in
+                            Text(t.label).tag(LHTest?.some(t))
+                        }
+                    }
+                    HStack {
+                        Text("Temperature on waking")
+                        Spacer()
+                        TextField("°C", text: $temperature)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 80)
+                    }
+                } header: {
+                    Text("Ovulation signs")
+                } footer: {
+                    Text("Optional. A positive test or a temperature that rises and stays up helps the app find your ovulation day. With Apple Health sync on, tests and temperatures from Health are used too.")
                 }
                 Section("Note") {
                     TextField("Anything to remember", text: $note, axis: .vertical)
@@ -404,7 +483,8 @@ struct DayLogSheet: View {
                         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
                         model.setCycleDay(CycleDay(day: day, flow: flow, symptoms: symptoms,
                                                    note: trimmed.isEmpty ? nil : trimmed,
-                                                   source: flow == model.cycle.entry(day)?.flow ? source : .app))
+                                                   source: flow == model.cycle.entry(day)?.flow ? source : .app,
+                                                   lhTest: lhTest, temperature: parsedTemperature))
                         dismiss()
                     }
                 }
@@ -416,6 +496,8 @@ struct DayLogSheet: View {
                     flow = e.flow
                     symptoms = e.symptoms
                     note = e.note ?? ""
+                    lhTest = e.lhTest
+                    temperature = e.temperature.map { String(format: "%.2f", $0) } ?? ""
                 }
             }
         }
@@ -476,7 +558,7 @@ struct CycleSettingsView: View {
             Section {
                 Toggle("Show fertile window", isOn: binding(\.showFertileWindow))
             } footer: {
-                Text("A rough estimate from your average cycle. It can't tell you when it's safe to have sex without contraception.")
+                Text("An estimate from your cycles, ovulation tests and temperatures. It can't tell you when it's safe to have sex without contraception.")
             }
             Section {
                 Toggle("Remind me before my period", isOn: Binding(
@@ -504,7 +586,7 @@ struct CycleSettingsView: View {
             } header: {
                 Text("Privacy")
             } footer: {
-                Text("With Health sync on, period days you log here are saved to Apple Health, and period days in Health show here. It's off unless you turn it on.")
+                Text("With Health sync on, period days you log here are saved to Apple Health. Period days, ovulation tests, basal body temperature and Apple Watch's overnight wrist temperature are read from Health to improve predictions. It's off unless you turn it on.")
             }
             if let message = model.cycleMessage {
                 Section { Text(message).foregroundStyle(.secondary) }

@@ -32,8 +32,8 @@ If you allow it, Habits reads steps, exercise minutes, workouts and (with Pro) s
 so you don't have to log them by hand. Health data is used only to show your
 progress in the app, its widgets and the watch app.
 
-If you turn on Sync with Apple Health in cycle settings, Habits also reads period days from Apple
-Health and saves the period days you log in Habits to Apple Health. That's the only thing Habits
+If you turn on Sync with Apple Health in cycle settings, Habits also reads period days, ovulation test results, basal body
+temperature and Apple Watch wrist temperature from Apple Health (to estimate ovulation) and saves the period days you log in Habits to Apple Health. That's the only thing Habits
 ever writes to Health, and it's off unless you turn it on. Turning it off stops syncing; what's
 already in Health stays there until you delete it in the Health app. It isn't shared with anyone, it isn't used
 for advertising or marketing, and it isn't stored in iCloud. You can turn access off at any time in

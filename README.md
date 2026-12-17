@@ -14,7 +14,12 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
   Exercise counts as done when you reach your minutes goal, log any workout, or tick it by hand.
 - **Reminders:** behind on steps (7 PM, only when you're under the goal, with the steps left), water
   (every few hours in a window, stops once you reach your goal), move break, bedtime, and one per
-  custom habit. All off until you turn them on.
+  custom habit. All off until you turn them on. On iOS 26, bedtime, behind-on-steps, the Sunday
+  look-back and custom habit reminders can "Ring as an alarm" (AlarmKit): full screen with sound,
+  even in Silent mode or a Focus. On older iOS, or if alarms aren't allowed, they stay notifications.
+- **Deleting habits:** long-press a custom habit on Today, open it, or swipe it in Settings > Habits
+  to delete it with its history, or archive it to hide it and keep the history (Settings > Archived
+  habits brings it back). Built-in habits can't be deleted, only hidden from Today.
 - **Settings:** goals, water in glasses or ml, glass size, which habits show, Apple Health on or off.
 - **Rest days:** any habit but water can be every day, set weekdays (Mon, Wed, Fri) or a number of
   days a week (4 a week). Rest days don't break the streak, don't count in "2 of 6 done", fade on
@@ -26,7 +31,11 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
 - **Period tracker (free, off until turned on in Settings > Cycle):** a Cycle tab with the
   cycle day, the next expected period, buttons for "started" and "ended", a month calendar (logged
   days filled, expected days dashed, an optional fertile-window estimate), flow, symptoms and a note
-  per day, and the last six periods with averages. Optional: a heads-up 1 to 7 days before, a Face ID
+  per day, and the last six periods with averages. Predictions use the whole history (last 12
+  cycles, recent ones weigh more, a missed period doesn't drag the average), show a date range that
+  widens when cycles are irregular, and learn the gap between ovulation and the period from
+  ovulation tests and waking temperatures logged in the app or read from Apple Health (including
+  Apple Watch wrist temperature). They're estimates, not birth control. Optional: a heads-up 1 to 7 days before, a Face ID
   lock, and two-way sync of period days with Apple Health (off by default). Cycle data stays on the
   iPhone, isn't shown in widgets or on the watch, and is in the backup file.
 - **Widgets:** a water widget (small and medium) with a + button that adds a glass without opening
