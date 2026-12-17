@@ -12,7 +12,9 @@
 ## Code layout
 - `Packages/HabitCore`: models, day totals, streaks, reminder planning, the JSON store. Foundation only, so `swift test --package-path Packages/HabitCore` runs on Linux (the `swift:6.2-noble` Docker image works). Put logic here whenever it doesn't need an Apple-only framework, and test it.
 - `HabitTracker/`: SwiftUI app. `Services/AppModel.swift` holds the state and every action; screens call it, never the store directly.
-- `Shared/`: code the app and its future widgets both compile (App Group lookup).
+- `HabitWidgets/`: widget extension (water and steps widgets, Lock Screen widgets, Control Center button). It reads `Glance` from HabitCore and never talks to Apple Health.
+- `Shared/`: compiled into both the app and the widgets: App Group lookup, `HabitData` (store access, logging water, reloading widgets) and the water App Intents. Anything here must be extension-safe.
+- `HabitTracker/Intents/`: Siri phrases and intents that need the app (steps reads Apple Health).
 - Data is one JSON file in the App Group folder (`HabitFileStore`). Every change loads the newest copy first, so taps from widgets or Siri aren't lost.
 
 ## Building

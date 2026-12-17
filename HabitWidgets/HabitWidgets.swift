@@ -1,0 +1,273 @@
+import SwiftUI
+import WidgetKit
+import AppIntents
+import HabitCore
+
+// MARK: - Bundle
+
+@main
+struct HabitWidgetsBundle: WidgetBundle {
+    var body: some Widget {
+        WaterWidget()
+        StepsWidget()
+        WaterControl()
+    }
+}
+
+// MARK: - Timeline
+
+struct GlanceEntry: TimelineEntry {
+    let date: Date
+    let glance: Glance
+    /// False when this install can't see the app's data (no App Group).
+    let canReachData: Bool
+
+    static var sample: GlanceEntry {
+        var data = Defaults.newData()
+        let day = DayKey.key(for: Date())
+        for _ in 0..<3 { _ = data.logGlassOfWater(day: day, source: .app) }
+        if let steps = data.habit(.steps) { data.log(steps.id, value: 5_230, day: day) }
+        return GlanceEntry(date: Date(), glance: Glance(data, day: day), canReachData: true)
+    }
+}
+
+struct GlanceProvider: TimelineProvider {
+    func placeholder(in context: Context) -> GlanceEntry { .sample }
+
+    func getSnapshot(in context: Context, completion: @escaping (GlanceEntry) -> Void) {
+        completion(context.isPreview ? .sample : entry(at: Date()))
+    }
+
+    /// One entry now and one at midnight, so the counts go back to zero on a new day.
+    /// The app reloads the widgets whenever it saves, including after reading Apple Health.
+    func getTimeline(in context: Context, completion: @escaping (Timeline<GlanceEntry>) -> Void) {
+        let now = Date()
+        let calendar = Calendar.current
+        let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
+            ?? now.addingTimeInterval(6 * 3600)
+        let entries = [entry(at: now), entry(at: midnight)]
+        completion(Timeline(entries: entries, policy: .after(midnight.addingTimeInterval(60))))
+    }
+
+    private func entry(at date: Date) -> GlanceEntry {
+        guard HabitData.canReachData else {
+            return GlanceEntry(date: date, glance: Glance(Defaults.newData(), day: DayKey.key(for: date)),
+                               canReachData: false)
+        }
+        return GlanceEntry(date: date, glance: HabitData.glance(at: date), canReachData: true)
+    }
+}
+
+// MARK: - Water
+
+struct WaterWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "WaterWidget", provider: GlanceProvider()) { entry in
+            WaterWidgetView(entry: entry)
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .configurationDisplayName("Water")
+        .description("Today's water, with a button to add a glass.")
+        .supportedFamilies([.systemSmall, .systemMedium,
+                            .accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct WaterWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: GlanceEntry
+
+    var body: some View {
+        if !entry.canReachData {
+            NoticeView(icon: "drop.fill", text: "Open the app to log water. This install can't share data with widgets.")
+        } else if let water = entry.glance.water {
+            switch family {
+            case .accessoryCircular:
+                Gauge(value: water.fraction) {
+                    Image(systemName: "drop.fill")
+                } currentValueLabel: {
+                    Text(water.amount)
+                }
+                .gaugeStyle(.accessoryCircularCapacity)
+                .widgetAccentable()
+            case .accessoryRectangular:
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("Water", systemImage: "drop.fill").font(.headline).widgetAccentable()
+                    Text(water.text).font(.caption)
+                    ProgressView(value: water.fraction)
+                }
+            case .accessoryInline:
+                Label(water.text, systemImage: "drop.fill")
+            case .systemMedium:
+                HStack(spacing: 16) {
+                    Ring(fraction: water.fraction, color: .blue, icon: "drop.fill")
+                        .frame(width: 84, height: 84)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Water").font(.headline)
+                        Text(water.text).font(.subheadline).foregroundStyle(.secondary)
+                        if water.done {
+                            Text("Goal reached").font(.caption.bold()).foregroundStyle(.blue)
+                        }
+                        Spacer(minLength: 0)
+                        AddGlassButton()
+                    }
+                    Spacer(minLength: 0)
+                }
+            default:
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("Water", systemImage: "drop.fill")
+                        .font(.caption.bold())
+                        .foregroundStyle(.blue)
+                    Spacer(minLength: 0)
+                    Text(water.amount)
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .contentTransition(.numericText())
+                    Text("of \(water.goalAmount) \(water.unit)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    AddGlassButton()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            NoticeView(icon: "drop.fill", text: "Water is turned off. Turn it on in the app's Settings.")
+        }
+    }
+}
+
+struct AddGlassButton: View {
+    var body: some View {
+        Button(intent: LogWaterFromWidgetIntent()) {
+            Label("Glass", systemImage: "plus")
+                .font(.caption.bold())
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .tint(.blue)
+    }
+}
+
+// MARK: - Steps
+
+struct StepsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "StepsWidget", provider: GlanceProvider()) { entry in
+            StepsWidgetView(entry: entry)
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .configurationDisplayName("Steps")
+        .description("Today's steps against your goal, as last read from Apple Health.")
+        .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct StepsWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: GlanceEntry
+
+    var body: some View {
+        if !entry.canReachData {
+            NoticeView(icon: "figure.walk", text: "Open the app to see steps. This install can't share data with widgets.")
+        } else if let steps = entry.glance.steps {
+            switch family {
+            case .accessoryCircular:
+                Gauge(value: steps.fraction) {
+                    Image(systemName: "figure.walk")
+                } currentValueLabel: {
+                    Text(Format.compactThousands(steps.value))
+                }
+                .gaugeStyle(.accessoryCircularCapacity)
+                .widgetAccentable()
+            case .accessoryRectangular:
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("Steps", systemImage: "figure.walk").font(.headline).widgetAccentable()
+                    Text(steps.text).font(.caption)
+                    ProgressView(value: steps.fraction)
+                }
+            case .accessoryInline:
+                Label(steps.text, systemImage: "figure.walk")
+            default:
+                VStack(spacing: 6) {
+                    ZStack {
+                        Ring(fraction: steps.fraction, color: .green, icon: nil)
+                        VStack(spacing: 0) {
+                            Text(steps.amount)
+                                .font(.system(size: 20, weight: .bold, design: .rounded))
+                                .minimumScaleFactor(0.6)
+                                .lineLimit(1)
+                            Text("of \(steps.goalAmount)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, 14)
+                    }
+                    if let updated = entry.glance.stepsUpdated {
+                        Text("Updated \(updated, style: .time)")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Label("Steps", systemImage: "figure.walk")
+                            .font(.caption2.bold())
+                            .foregroundStyle(.green)
+                    }
+                }
+            }
+        } else {
+            NoticeView(icon: "figure.walk", text: "Steps are turned off. Turn them on in the app's Settings.")
+        }
+    }
+}
+
+// MARK: - Control Center
+
+struct WaterControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "app.habittracker.water-control") {
+            ControlWidgetButton(action: LogWaterFromControlIntent()) {
+                Label("Log Water", systemImage: "drop.fill")
+            }
+        }
+        .displayName("Log a Glass of Water")
+    }
+}
+
+// MARK: - Pieces
+
+struct Ring: View {
+    let fraction: Double
+    let color: Color
+    let icon: String?
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(color.opacity(0.2), lineWidth: 9)
+            Circle()
+                .trim(from: 0, to: max(0.001, min(fraction, 1)))
+                .stroke(color, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            if let icon {
+                Image(systemName: icon).font(.title2).foregroundStyle(color)
+            }
+        }
+        .padding(5)
+    }
+}
+
+struct NoticeView: View {
+    @Environment(\.widgetFamily) private var family
+    let icon: String
+    let text: String
+
+    var body: some View {
+        switch family {
+        case .accessoryCircular, .accessoryInline:
+            Image(systemName: icon)
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                Image(systemName: icon).foregroundStyle(.secondary)
+                Text(text).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}

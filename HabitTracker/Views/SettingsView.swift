@@ -125,7 +125,7 @@ struct SettingsView: View {
             LabeledContent("App", value: model.displayName)
             LabeledContent("Version", value: version)
             if !AppGroup.isShared {
-                Text("This build has no shared App Group, so widgets (coming later) won't see your data. That's expected for some sideloaded builds.")
+                Text("This build has no shared App Group, so the widgets and the Control Center button can't see your data. That's expected for some sideloaded builds and goes away in a signed build.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

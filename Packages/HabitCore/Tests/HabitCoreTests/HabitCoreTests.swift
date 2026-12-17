@@ -239,5 +239,56 @@ final class HabitCoreTests: XCTestCase {
         XCTAssertEqual(Format.whole(1234567), "1,234,567")
         XCTAssertEqual(Format.compact(2), "2")
         XCTAssertEqual(Format.compact(1.5), "1.5")
+        XCTAssertEqual(Format.compactThousands(950), "950")
+        XCTAssertEqual(Format.compactThousands(5230), "5.2k")
+        XCTAssertEqual(Format.compactThousands(8000), "8k")
+        XCTAssertEqual(Format.compactThousands(12400), "12k")
+    }
+
+    // MARK: Widgets and Siri
+
+    func testGlanceWaterAndSteps() {
+        var data = Defaults.newData()
+        let day = "2026-12-17"
+        let i = data.habits.firstIndex { $0.kind == .steps }!
+        data.habits[i].source = .health
+        let stepsID = data.habits[i].id
+        let when = date(2026, 12, 17, 9, 30)
+        data.setSnapshot(stepsID, day: day, total: 5_230, at: when)
+        _ = data.logGlassOfWater(day: day, source: .widget)
+        _ = data.logGlassOfWater(day: day, source: .control)
+
+        let g = Glance(data, day: day)
+        XCTAssertEqual(g.water?.text, "2 of 8 glasses")
+        XCTAssertEqual(g.water?.amount, "2")
+        XCTAssertEqual(g.water?.done, false)
+        XCTAssertEqual(g.steps?.amount, "5,230")
+        XCTAssertEqual(g.stepsUpdated, when)
+        XCTAssertEqual(g.waterSpoken, "Logged. That's 2 of 8 glasses today.")
+        XCTAssertEqual(g.stepsSpoken, "You've walked 5,230 steps today, 2,770 to go to reach 8,000.")
+
+        // Another day starts empty.
+        let next = Glance(data, day: "2026-12-18")
+        XCTAssertEqual(next.water?.value, 0)
+        XCTAssertEqual(next.steps?.value, 0)
+        XCTAssertNil(next.stepsUpdated)
+    }
+
+    func testGlanceGoalReachedAndHabitOff() {
+        var data = Defaults.newData()
+        let day = "2026-12-17"
+        for _ in 0..<8 { _ = data.logGlassOfWater(day: day, source: .siri) }
+        XCTAssertEqual(Glance(data, day: day).waterSpoken, "Logged. That's 8 of 8 glasses today, goal reached.")
+        data.settings.waterUnit = .millilitres
+        XCTAssertEqual(Glance(data, day: day).water?.text, "2,000 of 2,000 ml")
+
+        let w = data.habits.firstIndex { $0.kind == .water }!
+        data.habits[w].enabled = false
+        let s = data.habits.firstIndex { $0.kind == .steps }!
+        data.habits[s].enabled = false
+        let g = Glance(data, day: day)
+        XCTAssertNil(g.water)
+        XCTAssertNil(g.steps)
+        XCTAssertTrue(g.stepsSpoken.contains("aren't one of your habits"))
     }
 }

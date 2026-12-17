@@ -30,6 +30,8 @@ settingGroups:
     GENERATE_INFOPLIST_FILE: NO
     SWIFT_EMIT_LOC_STRINGS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+  extension:
+    APPLICATION_EXTENSION_API_ONLY: YES
 
 targets:
   HabitTracker:
@@ -46,6 +48,7 @@ targets:
       - path: Shared
     dependencies:
       - package: HabitCore
+      - target: HabitWidgets
     settings:
       groups: [common]
       base:
@@ -55,3 +58,24 @@ targets:
         PRODUCT_NAME: HabitTracker
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  # Home Screen and Lock Screen widgets (water with a + button, steps)
+  # and the Control Center water button
+  HabitWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PrivacyManifests/Widgets/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: HabitWidgets
+        excludes: [Info.plist, "*.entitlements"]
+      - path: Shared
+    dependencies:
+      - package: HabitCore
+    settings:
+      groups: [common, extension]
+      base:
+        INFOPLIST_FILE: HabitWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HabitWidgets/HabitWidgets.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: app.habittracker.widgets
+        PRODUCT_NAME: HabitWidgets

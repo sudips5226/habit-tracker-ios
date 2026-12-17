@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import BackgroundTasks
 import HabitCore
+import WidgetKit
 
 /// The app's state: the stored data, today's day, and the actions the screens call.
 /// Every change loads the newest file first, so a glass logged from a widget or
@@ -32,6 +33,14 @@ final class AppModel {
         self.data = loaded
         self.index = DayIndex(loaded)
         self.today = DayKey.key(for: Date())
+
+        // Siri and Shortcuts can log water inside this process; show it at once.
+        NotificationCenter.default.addObserver(forName: .habitDataChanged, object: nil, queue: .main) { _ in
+            Task { @MainActor in
+                AppModel.shared.reload()
+                await AppModel.shared.reschedule()
+            }
+        }
     }
 
     // MARK: - Reading
@@ -76,6 +85,7 @@ final class AppModel {
         do {
             try store.save(fresh)
             saveError = nil
+            WidgetCenter.shared.reloadAllTimelines()
         } catch {
             saveError = "Couldn't save: \(error.localizedDescription)"
         }

@@ -16,9 +16,18 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
   (every few hours in a window, stops once you reach your goal), move break, bedtime, and one per
   custom habit. All off until you turn them on.
 - **Settings:** goals, water in glasses or ml, glass size, which habits show, Apple Health on or off.
+- **Widgets:** a water widget (small and medium) with a + button that adds a glass without opening
+  the app, a steps widget with a ring, and Lock Screen widgets for both. The steps widget shows the
+  count the app last read from Apple Health, so it can be up to about an hour old.
+- **Control Center:** a "Log a Glass of Water" button (iOS 18). It can also go on the Action button.
+- **Siri and Shortcuts:** "Log water in Habits" and "How many steps today in Habits".
 
-Coming next (see the build plan): widgets, Control Center and Siri; then Pro (sleep, dev time,
-Sunday look-back, export); then the Apple Watch app.
+Coming next (see the build plan): Pro (sleep, dev time, Sunday look-back, export), then the Apple
+Watch app.
+
+Widgets, the Control Center button and Siri's water action need the shared App Group. In a
+sideloaded build that depends on Sideloadly keeping it; if it doesn't, the widgets say so and the
+app's Settings shows a note. A signed TestFlight or App Store build always has it.
 
 ## Install on your iPhone (no Mac needed)
 
@@ -62,8 +71,10 @@ the bundle ID `app.habittracker` is a placeholder until the name is picked.
 ```
 HabitTracker/          the app
 ├─ App/                entry point, app delegate
+├─ Intents/            Siri phrases, "Steps Today"
 ├─ Services/           AppModel (state and actions), Apple Health, notifications
 └─ Views/              Today, habit history, Reminders, Settings, Welcome, Add habit
-Shared/                code shared by the app and (later) its widgets: App Group
+HabitWidgets/          water and steps widgets, Lock Screen widgets, Control Center button
+Shared/                compiled into the app and the widgets: App Group, data access, water actions
 Packages/HabitCore/    pure Swift logic, tested on Linux
 ```

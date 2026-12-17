@@ -157,4 +157,13 @@ public enum Format {
         if value == value.rounded() { return String(Int(value)) }
         return String(format: "%.1f", value)
     }
+
+    /// For small spaces: 950 → "950", 5230 → "5.2k", 12400 → "12k".
+    public static func compactThousands(_ value: Double) -> String {
+        let n = max(value, 0).rounded()
+        if n < 1000 { return String(Int(n)) }
+        let k = n / 1000
+        if k < 10 { return compact((k * 10).rounded(.down) / 10) + "k" }
+        return String(Int(k.rounded(.down))) + "k"
+    }
 }

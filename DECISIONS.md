@@ -24,3 +24,9 @@ Old entries are never deleted. When a decision changes, a new line says what it 
 - 2026-12-17: Custom habits are archived, never deleted, and their reminder is switched off. Reason: history stays; the free limit of 3 counts only habits that aren't archived.
 - 2026-12-17: Streak counts back from yesterday while today isn't done yet. Reason: the streak shouldn't look lost in the morning.
 - 2026-12-17: Repo made public. Reason: GitHub stopped builds when the account's free minutes ran out; Sudip chose public so builds are free.
+- 2026-12-17: Widgets, Control Center and Siri read one `Glance` built from the saved data, not Apple Health. Reason: the plan says widgets show the app's saved value; one source keeps every surface's numbers the same.
+- 2026-12-17: Widgets refresh when the app saves (including after each Apple Health read) and at midnight. Reason: enough for a daily tracker without a frequent widget timeline.
+- 2026-12-17: Separate water intents for the widget, Control Center and Siri, each logging its own source. Reason: history shows where a glass came from; only the Siri one appears in Shortcuts.
+- 2026-12-17: "Steps today" in Siri runs in the app and reads Apple Health first, falling back to the saved count. Reason: the freshest answer when the phone is unlocked.
+- 2026-12-17: When a sideloaded install has no App Group, the widgets show a note and the + button does nothing. Reason: otherwise the widget would log into its own empty copy and the glass would never reach the app.
+- 2026-12-17: Copying water to Apple Health is left for later. Reason: needs write permission and a sharing prompt; reading is enough for daily use now.
