@@ -20,7 +20,9 @@ struct HabitDetailView: View {
 
     private func content(_ habit: Habit) -> some View {
         let days = gridDays()
-        let doneDays = days.compactMap { $0 }.filter { model.status(habit, on: $0).done }.count
+        let shown = days.compactMap { $0 }
+        let doneDays = shown.filter { model.status(habit, on: $0).done }.count
+        let plannedDays = shown.filter { model.isPlanned(habit, on: $0) }.count
         return List {
             Section {
                 HStack(spacing: 16) {
@@ -28,7 +30,7 @@ struct HabitDetailView: View {
                                  icon: habit.icon, size: 64, lineWidth: 8)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(model.detail(habit)).font(.headline)
-                        Text(streakText(model.streak(habit)))
+                        Text(streakText(model.streak(habit), daily: habit.schedule.isDaily))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -42,7 +44,19 @@ struct HabitDetailView: View {
             } header: {
                 Text("Last \(weeks) weeks")
             } footer: {
-                Text("Done on \(doneDays) of the days shown.")
+                Text(habit.schedule.isDaily
+                     ? "Done on \(doneDays) of the days shown."
+                     : "Done on \(doneDays) days. \(plannedDays) of the days shown were planned; the faded ones were rest days.")
+            }
+
+            if habit.canHaveRestDays {
+                Section {
+                    ScheduleEditor(schedule: scheduleBinding(habit))
+                } header: {
+                    Text("Days")
+                } footer: {
+                    Text(ScheduleEditor.footer)
+                }
             }
 
             if let goal = goalEditor(habit) {
@@ -77,12 +91,17 @@ struct HabitDetailView: View {
         }
     }
 
-    private func streakText(_ streak: Int) -> String {
+    private func streakText(_ streak: Int, daily: Bool) -> String {
         switch streak {
         case 0: return "No streak yet"
-        case 1: return "1 day in a row"
-        default: return "\(streak) days in a row"
+        case 1: return daily ? "1 day in a row" : "1 day without a miss"
+        default: return daily ? "\(streak) days in a row" : "\(streak) days without a miss"
         }
+    }
+
+    private func scheduleBinding(_ habit: Habit) -> Binding<HabitSchedule> {
+        Binding(get: { model.habit(habit.id)?.schedule ?? habit.schedule },
+                set: { model.setSchedule(habit, $0) })
     }
 
     /// Day keys laid out in weeks (rows), starting on the user's first weekday.
@@ -112,6 +131,7 @@ struct HabitDetailView: View {
             ForEach(Array(days.enumerated()), id: \.offset) { _, key in
                 if let key {
                     let done = model.status(habit, on: key).done
+                    let rest = !done && !model.isPlanned(habit, on: key)
                     let isToday = key == model.today
                     Text(dayNumber(key))
                         .font(.caption.monospacedDigit())
@@ -119,9 +139,10 @@ struct HabitDetailView: View {
                         .background(done ? habit.tint : Color.secondary.opacity(0.12),
                                     in: RoundedRectangle(cornerRadius: 7))
                         .foregroundStyle(done ? Color.white : Color.primary)
+                        .opacity(rest ? 0.4 : 1)
                         .overlay(RoundedRectangle(cornerRadius: 7)
                                     .stroke(isToday ? habit.tint : .clear, lineWidth: 2))
-                        .accessibilityLabel("\(key), \(done ? "done" : "not done")")
+                        .accessibilityLabel("\(key), \(done ? "done" : rest ? "rest day" : "not done")")
                 } else {
                     Color.clear.frame(minHeight: 30)
                 }

@@ -25,6 +25,8 @@ TODAY AT A GLANCE
 • Steps and exercise from Apple Health, or log them by hand
 • Water in glasses or millilitres, with a one-tap Home Screen widget
 • Up to 3 habits of your own, as a tick or a count
+• Rest days: set a habit for certain weekdays or a number of days a week, and a planned day off
+  never breaks your streak
 
 REMINDERS THAT KNOW WHEN TO STAY QUIET
 • A 7 PM nudge only when you're behind on steps, with how many are left
@@ -44,6 +46,10 @@ PRO, ONE-TIME PURCHASE
 • Unlimited habits of your own
 • Apple Watch app with a big water button and a watch-face complication
 • Export everything as a CSV file
+
+YOUR DATA, YOURS TO KEEP
+• Back up everything to a file in Files or iCloud Drive, and restore it on a new iPhone
+• Restore also reads the CSV export back in
 
 PRIVATE BY DESIGN
 Everything stays on your iPhone and Apple Watch. No account, no ads, no analytics, and health data

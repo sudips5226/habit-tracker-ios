@@ -61,7 +61,8 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         items = data.activeHabits.map { habit in
             let s = index.status(of: habit, on: day)
             return Item(id: habit.id, kind: habit.kind, name: habit.name, icon: habit.icon, color: habit.color,
-                        detail: data.detail(for: habit, s), fraction: s.fraction, done: s.done)
+                        detail: data.detail(for: habit, s, index: index, day: day, today: day),
+                        fraction: s.fraction, done: s.done)
         }
         glassML = max(data.settings.glassML, 1)
         inGlasses = data.settings.waterUnit == .glasses

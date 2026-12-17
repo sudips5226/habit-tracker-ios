@@ -7,12 +7,16 @@ public enum Demo {
         var data = Defaults.newData()
         data.settings.onboarded = true
         data.settings.proUnlocked = true
+        let started = DayKey.date(for: DayKey.adding(-60, to: today, calendar: calendar), calendar: calendar) ?? Date()
+        let read = data.addCustomHabit(name: "Read 20 pages", icon: "book.fill", color: .orange,
+                                       input: .tick, goal: 1, unit: "")
         for i in data.habits.indices {
             data.habits[i].source = .manual
             data.habits[i].enabled = true
+            data.habits[i].created = started
+            // Exercise shows a weekly target, so rest days keep its streak.
+            if data.habits[i].kind == .exercise { data.habits[i].schedule = .perWeek(4) }
         }
-        let read = data.addCustomHabit(name: "Read 20 pages", icon: "book.fill", color: .orange,
-                                       input: .tick, goal: 1, unit: "")
         for i in data.reminders.indices where [.stepsBehind, .water, .weeklyReview].contains(data.reminders[i].kind) {
             data.reminders[i].isOn = true
         }

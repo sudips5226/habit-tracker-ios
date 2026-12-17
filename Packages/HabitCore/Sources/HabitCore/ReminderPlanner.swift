@@ -38,15 +38,22 @@ public struct ReminderPlanner {
         /// Text for today's water progress, e.g. "3 of 8 glasses".
         public var waterProgress: String?
         public var proUnlocked: Bool
+        /// Habits planned only on some weekdays: their reminders skip the other days.
+        public var habitWeekdays: [UUID: Set<Int>]
+        /// The same for the steps habit.
+        public var stepsWeekdays: Set<Int>?
 
         public init(steps: HabitDayStatus? = nil, water: HabitDayStatus? = nil,
                     habits: [UUID: (name: String, done: Bool)] = [:],
-                    waterProgress: String? = nil, proUnlocked: Bool = false) {
+                    waterProgress: String? = nil, proUnlocked: Bool = false,
+                    habitWeekdays: [UUID: Set<Int>] = [:], stepsWeekdays: Set<Int>? = nil) {
             self.steps = steps
             self.water = water
             self.habits = habits
             self.waterProgress = waterProgress
             self.proUnlocked = proUnlocked
+            self.habitWeekdays = habitWeekdays
+            self.stepsWeekdays = stepsWeekdays
         }
     }
 
@@ -70,6 +77,10 @@ public struct ReminderPlanner {
             let dayKey = DayKey.key(for: dayStart, calendar: calendar)
 
             for reminder in reminders where reminder.isOn && reminder.weekdays.contains(weekday) {
+                if reminder.kind == .habit, let id = reminder.habitID,
+                   let planned = today.habitWeekdays[id], !planned.contains(weekday) { continue }
+                if reminder.kind == .stepsBehind, let planned = today.stepsWeekdays,
+                   !planned.contains(weekday) { continue }
                 guard let text = texts(for: reminder, today: today, isToday: isToday) else { continue }
                 for minutes in times(of: reminder) {
                     guard let date = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60,

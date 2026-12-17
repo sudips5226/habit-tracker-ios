@@ -39,10 +39,13 @@ public struct Habit: Codable, Identifiable, Hashable, Sendable {
     public var enabled: Bool
     public var archived: Bool
     public var created: Date
+    /// Which days it's meant for. Older saved data has none, which means every day.
+    public var schedule: HabitSchedule
 
     public init(id: UUID = UUID(), kind: HabitKind, name: String, icon: String, color: String,
                 goal: Double, unit: String, input: InputType, source: HabitSource = .manual,
-                order: Int, enabled: Bool = true, archived: Bool = false, created: Date = Date()) {
+                order: Int, enabled: Bool = true, archived: Bool = false, created: Date = Date(),
+                schedule: HabitSchedule = .daily) {
         self.id = id
         self.kind = kind
         self.name = name
@@ -56,7 +59,29 @@ public struct Habit: Codable, Identifiable, Hashable, Sendable {
         self.enabled = enabled
         self.archived = archived
         self.created = created
+        self.schedule = schedule
     }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        kind = try c.decode(HabitKind.self, forKey: .kind)
+        name = try c.decode(String.self, forKey: .name)
+        icon = try c.decode(String.self, forKey: .icon)
+        color = try c.decode(String.self, forKey: .color)
+        goal = try c.decode(Double.self, forKey: .goal)
+        unit = try c.decode(String.self, forKey: .unit)
+        input = try c.decode(InputType.self, forKey: .input)
+        source = try c.decodeIfPresent(HabitSource.self, forKey: .source) ?? .manual
+        order = try c.decodeIfPresent(Int.self, forKey: .order) ?? 0
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
+        created = try c.decodeIfPresent(Date.self, forKey: .created) ?? Date(timeIntervalSince1970: 0)
+        schedule = try c.decodeIfPresent(HabitSchedule.self, forKey: .schedule) ?? .daily
+    }
+
+    /// Water is a daily amount, so it keeps an everyday goal.
+    public var canHaveRestDays: Bool { kind != .water }
 }
 
 public enum HabitColor: String, Codable, CaseIterable, Sendable {

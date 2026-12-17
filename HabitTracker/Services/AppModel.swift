@@ -77,11 +77,21 @@ final class AppModel {
     }
 
     func streak(_ habit: Habit) -> Int {
-        index.streak(of: habit, today: today)
+        index.streak(of: habit, today: today, weekStartsOn: data.settings.weekStartsOn)
     }
 
     func detail(_ habit: Habit) -> String {
-        data.detail(for: habit, status(habit))
+        data.detail(for: habit, status(habit), index: index, day: today, today: today)
+    }
+
+    /// Where a habit with rest days stands on a day.
+    func scheduleDay(_ habit: Habit, on day: String? = nil) -> ScheduleDay {
+        index.scheduleDay(of: habit, on: day ?? today, today: today, weekStartsOn: data.settings.weekStartsOn)
+    }
+
+    /// False on a rest day the habit wasn't done anyway.
+    func isPlanned(_ habit: Habit, on day: String? = nil) -> Bool {
+        data.isPlanned(habit, on: day ?? today, index: index, today: today)
     }
 
     func habit(_ id: UUID) -> Habit? {
@@ -251,13 +261,65 @@ final class AppModel {
 
     @discardableResult
     func addCustomHabit(name: String, icon: String, color: HabitColor, input: InputType,
-                        goal: Double, unit: String) -> Bool {
+                        goal: Double, unit: String, schedule: HabitSchedule = .daily) -> Bool {
         var added = false
         change { data in
-            added = data.addCustomHabit(name: name, icon: icon, color: color, input: input,
-                                        goal: goal, unit: unit) != nil
+            if var habit = data.addCustomHabit(name: name, icon: icon, color: color, input: input,
+                                               goal: goal, unit: unit) {
+                habit.schedule = schedule.effective
+                if let i = data.habits.firstIndex(where: { $0.id == habit.id }) { data.habits[i] = habit }
+                added = true
+            }
         }
         return added
+    }
+
+    func setSchedule(_ habit: Habit, _ schedule: HabitSchedule) {
+        change { data in
+            if let i = data.habits.firstIndex(where: { $0.id == habit.id }) { data.habits[i].schedule = schedule }
+        }
+    }
+
+    // MARK: - Backup and restore
+
+    /// What a picked file holds, read before anything changes.
+    enum RestoreFile {
+        case backup(AppData)
+        case csv(String)
+    }
+
+    func readRestoreFile(_ url: URL) throws -> RestoreFile {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let raw = try Data(contentsOf: url)
+        do {
+            return .backup(try Backup.read(raw))
+        } catch Backup.Problem.newerVersion {
+            throw Backup.Problem.newerVersion
+        } catch {
+            // Not a backup; maybe the CSV export.
+        }
+        if var text = String(data: raw, encoding: .utf8) {
+            if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
+            if text.lowercased().hasPrefix("date,habit") { return .csv(text) }
+        }
+        throw Backup.Problem.notABackup
+    }
+
+    /// Replaces everything with the backup's habits, history, reminders and settings.
+    func restore(_ backup: AppData) {
+        change { data in data = Backup.restore(backup, over: data) }
+    }
+
+    /// Adds the CSV's history to days that have nothing logged yet.
+    func importCSV(_ text: String) throws -> CSVImport.Result {
+        var result = CSVImport.Result()
+        var failure: Error?
+        change { data in
+            do { result = try CSVImport.merge(text, into: &data) } catch { failure = error }
+        }
+        if let failure { throw failure }
+        return result
     }
 
     func archive(_ habit: Habit) {
@@ -317,15 +379,21 @@ final class AppModel {
         func active(_ kind: HabitKind) -> Habit? {
             data.habit(kind).flatMap { $0.enabled && !$0.archived ? $0 : nil }
         }
-        let steps = active(.steps).map { status($0) }
+        // No "behind on steps" nudge on a rest day.
+        let steps = active(.steps).flatMap { scheduleDay($0).isRest ? nil : status($0) }
         let water = active(.water).map { status($0) }
         var habits: [UUID: (name: String, done: Bool)] = [:]
+        var habitWeekdays: [UUID: Set<Int>] = [:]
         for h in data.habits where h.kind == .custom && h.enabled && !h.archived {
-            habits[h.id] = (name: h.name, done: status(h).done)
+            // A per-week habit whose week is already met has nothing to remind about today.
+            habits[h.id] = (name: h.name, done: status(h).done || scheduleDay(h).isRest)
+            habitWeekdays[h.id] = h.schedule.plannedWeekdays
         }
         return ReminderPlanner.TodayState(steps: steps, water: water, habits: habits,
                                           waterProgress: water.map { data.waterProgress($0) },
-                                          proUnlocked: data.settings.proUnlocked)
+                                          proUnlocked: data.settings.proUnlocked,
+                                          habitWeekdays: habitWeekdays,
+                                          stepsWeekdays: active(.steps)?.schedule.plannedWeekdays)
     }
 
     // MARK: - Apple Health

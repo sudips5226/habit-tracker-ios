@@ -168,7 +168,7 @@ private struct WeekChart: View {
                 x: .value("Day", shortDay(day.day)),
                 y: .value("Progress", min(day.fraction, 1) * 100)
             )
-            .foregroundStyle(day.done ? tint : tint.opacity(0.35))
+            .foregroundStyle(day.done ? tint : day.rest ? Color.secondary.opacity(0.25) : tint.opacity(0.35))
             .cornerRadius(4)
         }
         .chartYScale(domain: 0...100)

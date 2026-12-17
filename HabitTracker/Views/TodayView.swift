@@ -12,15 +12,30 @@ struct TodayView: View {
         Date().formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 
+    /// Rest days don't count toward the day's total.
+    private var planned: [Habit] {
+        model.habits.filter { model.isPlanned($0) }
+    }
+
     private var doneCount: Int {
-        model.habits.filter { model.status($0).done }.count
+        planned.filter { model.status($0).done }.count
+    }
+
+    private var headerText: String {
+        let rest = model.habits.count - planned.count
+        let main = "\(doneCount) of \(planned.count) done"
+        switch rest {
+        case 0: return main
+        case 1: return "\(main), 1 rest day"
+        default: return "\(main), \(rest) rest days"
+        }
     }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("\(doneCount) of \(model.habits.count) done")
+                    Text(headerText)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
@@ -149,6 +164,7 @@ struct HabitCard: View {
         }
         .padding(14)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+        .opacity(model.isPlanned(habit) ? 1 : 0.6)
         .sensoryFeedback(.success, trigger: s.done) { old, new in !old && new }
         .contextMenu { menu(action) }
         .sheet(isPresented: $showAmount) {

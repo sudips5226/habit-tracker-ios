@@ -12,6 +12,7 @@ struct AddHabitView: View {
     @State private var unit = ""
     @State private var icon = "star.fill"
     @State private var color: HabitColor = .purple
+    @State private var schedule = HabitSchedule.daily
 
     private let icons = ["star.fill", "book.fill", "pills.fill", "leaf.fill", "brain.head.profile",
                          "figure.mind.and.body", "music.note", "pencil", "sun.max.fill", "hand.raised.fill",
@@ -34,6 +35,14 @@ struct AddHabitView: View {
                         Stepper("Daily target: \(Format.compact(goal))", value: $goal, in: 1...1000, step: 1)
                         TextField("Unit, e.g. pages", text: $unit)
                     }
+                }
+
+                Section {
+                    ScheduleEditor(schedule: $schedule)
+                } header: {
+                    Text("Days")
+                } footer: {
+                    Text(ScheduleEditor.footer)
                 }
 
                 Section("Icon") {
@@ -78,7 +87,8 @@ struct AddHabitView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Add") {
                         model.addCustomHabit(name: trimmedName, icon: icon, color: color, input: input,
-                                             goal: goal, unit: unit.trimmingCharacters(in: .whitespaces))
+                                             goal: goal, unit: unit.trimmingCharacters(in: .whitespaces),
+                                             schedule: schedule)
                         dismiss()
                     }
                     .disabled(trimmedName.isEmpty)

@@ -44,4 +44,28 @@ public extension AppData {
             }
         }
     }
+
+    /// The detail line with the habit's week in it: "Rest day", or
+    /// "Done · 2 of 4 this week" for a habit with a weekly target.
+    func detail(for habit: Habit, _ s: HabitDayStatus, index: DayIndex, day: String, today: String) -> String {
+        let base = detail(for: habit, s)
+        let sd = index.scheduleDay(of: habit, on: day, today: today, weekStartsOn: settings.weekStartsOn)
+        var parts: [String] = []
+        if sd.isRest && !s.done {
+            parts.append(s.value > 0 ? base : "Rest day")
+            if s.value > 0 { parts.append("rest day") }
+        } else {
+            parts.append(base)
+        }
+        if let done = sd.doneThisWeek, let n = sd.timesPerWeek {
+            parts.append("\(done) of \(n) this week")
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// True when the habit is planned for `day`: not a rest day, or already done anyway.
+    func isPlanned(_ habit: Habit, on day: String, index: DayIndex, today: String) -> Bool {
+        index.status(of: habit, on: day).done
+            || !index.scheduleDay(of: habit, on: day, today: today, weekStartsOn: settings.weekStartsOn).isRest
+    }
 }

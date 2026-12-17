@@ -33,10 +33,12 @@ the Health app under Sharing > Apps.
 
 The Pro unlock is a one-time purchase handled by Apple. Habits never sees your payment details.
 
-## Export
+## Export and backup
 
-When you choose Export data, Habits makes a CSV file of your logs and opens the share sheet. Where
-that file goes is up to you.
+When you choose Export data, Habits makes a CSV file of your logs and opens the share sheet. When
+you choose Back up to a file, Habits writes all of its data to a file in the place you pick, such as
+Files or iCloud Drive. Where these files go is up to you, and Habits only reads one back when you
+choose Restore from a file.
 
 ## Crash reports
 

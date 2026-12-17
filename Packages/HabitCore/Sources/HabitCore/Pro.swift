@@ -93,6 +93,8 @@ public struct WeekReview: Sendable {
         public var value: Double
         public var fraction: Double
         public var done: Bool
+        /// A planned day off for a habit with rest days.
+        public var rest: Bool = false
     }
 
     public struct Row: Identifiable, Hashable, Sendable {
@@ -104,6 +106,10 @@ public struct WeekReview: Sendable {
         public var days: [Day]
         public var daysDone: Int
         public var previousDaysDone: Int
+        /// How far the week got toward its plan, 0…1 (7 days, the planned weekdays, or N a week).
+        public var score: Double
+        /// "6 of 7 days", "3 of 3 planned days", "4 of 4 days this week".
+        public var doneText: String
         /// One line: "6 of 7 days", "Average 6,420 steps a day".
         public var summary: String
         /// "2 more days than last week", "Same as last week".
@@ -126,11 +132,16 @@ public struct WeekReview: Sendable {
 
         let rows: [Row] = data.activeHabits.map { habit in
             let statuses = days.map { index.status(of: habit, on: $0) }
+            let schedule = habit.schedule.effective
+            let rests = days.map {
+                schedule.kind == .weekdays
+                    && !schedule.weekdays.contains(DayIndex.weekday(of: $0, calendar: calendar))
+            }
             let done = statuses.filter(\.done).count
             let before = previous.filter { index.status(of: habit, on: $0).done }.count
             let average = statuses.map(\.value).reduce(0, +) / Double(max(days.count, 1))
 
-            let summary: String
+            var summary: String
             switch habit.kind {
             case .steps:
                 summary = "Average \(Format.whole(average)) steps a day, goal met \(done) of 7 days"
@@ -144,6 +155,26 @@ public struct WeekReview: Sendable {
                 summary = "\(done) of 7 days"
             }
 
+            let score: Double
+            let doneText: String
+            switch schedule.kind {
+            case .daily:
+                score = Double(done) / 7
+                doneText = "\(done) of 7 days"
+            case .weekdays:
+                let planned = rests.filter { !$0 }.count
+                let donePlanned = zip(statuses, rests).filter { $0.0.done && !$0.1 }.count
+                score = planned == 0 ? 1 : Double(donePlanned) / Double(planned)
+                doneText = "\(donePlanned) of \(planned) planned days"
+                summary = kindHasNumbers(habit.kind) ? "\(summary), \(doneText)" : doneText
+            case .perWeek:
+                let n = schedule.timesPerWeek
+                score = min(Double(done) / Double(n), 1)
+                doneText = "\(done) days, aiming for \(n)"
+                let tail = done >= n ? "goal of \(n) a week met" : "goal is \(n) a week"
+                summary = kindHasNumbers(habit.kind) ? "\(summary), \(tail)" : "\(done) of 7 days, \(tail)"
+            }
+
             let diff = done - before
             let change: String
             switch diff {
@@ -155,23 +186,37 @@ public struct WeekReview: Sendable {
             }
 
             return Row(id: habit.id, name: habit.name, icon: habit.icon, color: habit.color, kind: habit.kind,
-                       days: zip(days, statuses).map { Day(day: $0, value: $1.value, fraction: $1.fraction, done: $1.done) },
-                       daysDone: done, previousDaysDone: before, summary: summary, change: change)
+                       days: days.indices.map { Day(day: days[$0], value: statuses[$0].value, fraction: statuses[$0].fraction,
+                                                     done: statuses[$0].done, rest: rests[$0]) },
+                       daysDone: done, previousDaysDone: before, score: score, doneText: doneText,
+                       summary: summary, change: change)
         }
 
         self.rows = rows
-        perfectDays = rows.isEmpty ? 0 : days.indices.filter { i in rows.allSatisfy { $0.days[i].done } }.count
+        perfectDays = rows.isEmpty ? 0 : days.indices.filter { i in
+            rows.allSatisfy { $0.days[i].done || $0.days[i].rest }
+        }.count
 
         if rows.isEmpty {
             headline = "No habits to look back on yet."
-        } else if let best = rows.max(by: { $0.daysDone < $1.daysDone }),
-                  let worst = rows.min(by: { $0.daysDone < $1.daysDone }), best.daysDone != worst.daysDone {
-            headline = "\(best.name) went best, \(best.daysDone) of 7 days. \(worst.name) needs the most help, \(worst.daysDone) of 7."
+        } else if let best = rows.max(by: { $0.score < $1.score }),
+                  let worst = rows.min(by: { $0.score < $1.score }), best.score != worst.score {
+            headline = "\(best.name) went best, \(best.doneText). \(worst.name) needs the most help, \(worst.doneText)."
+        } else if rows.contains(where: { !habitIsDaily($0, data) }) {
+            headline = "Every habit went about the same this week."
         } else {
             let d = rows[0].daysDone
             headline = "Every habit was done on \(d) of 7 days."
         }
     }
+}
+
+private func kindHasNumbers(_ kind: HabitKind) -> Bool {
+    [.steps, .water, .sleep, .devTime].contains(kind)
+}
+
+private func habitIsDaily(_ row: WeekReview.Row, _ data: AppData) -> Bool {
+    data.habits.first { $0.id == row.id }?.schedule.isDaily ?? true
 }
 
 // MARK: - CSV export

@@ -16,6 +16,13 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
   (every few hours in a window, stops once you reach your goal), move break, bedtime, and one per
   custom habit. All off until you turn them on.
 - **Settings:** goals, water in glasses or ml, glass size, which habits show, Apple Health on or off.
+- **Rest days:** any habit but water can be every day, set weekdays (Mon, Wed, Fri) or a number of
+  days a week (4 a week). Rest days don't break the streak, don't count in "2 of 6 done", fade on
+  the habit's calendar, and skip that habit's reminders. Streaks, Today, the watch and the Sunday
+  look-back all follow the schedule.
+- **Backup and restore (free):** Settings > Backup saves everything to a JSON file in Files or iCloud
+  Drive, and restores it on this or a new iPhone (this phone's Pro unlock is kept). Restore also
+  takes the CSV export and fills in only days that have nothing logged.
 - **Widgets:** a water widget (small and medium) with a + button that adds a glass without opening
   the app, a steps widget with a ring, and Lock Screen widgets for both. The steps widget shows the
   count the app last read from Apple Health, so it can be up to about an hour old.

@@ -29,14 +29,22 @@ public struct HabitDayStatus: Hashable, Sendable {
 public struct DayIndex: Sendable {
     private var manual: [UUID: [String: Double]] = [:]
     private var snaps: [UUID: [String: DaySnapshot]] = [:]
+    private var first: [UUID: String] = [:]
 
     public init(_ data: AppData) {
         for e in data.logs {
             manual[e.habitID, default: [:]][e.day, default: 0] += e.value
+            if first[e.habitID].map({ e.day < $0 }) ?? true { first[e.habitID] = e.day }
         }
         for s in data.snapshots {
             snaps[s.habitID, default: [:]][s.day] = s
+            if first[s.habitID].map({ s.day < $0 }) ?? true { first[s.habitID] = s.day }
         }
+    }
+
+    /// The earliest day with anything logged or read from Health for the habit.
+    public func firstDay(_ habitID: UUID) -> String? {
+        first[habitID]
     }
 
     public func manualTotal(_ habitID: UUID, _ day: String) -> Double {

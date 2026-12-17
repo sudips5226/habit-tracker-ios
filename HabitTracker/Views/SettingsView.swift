@@ -13,6 +13,7 @@ struct SettingsView: View {
                 healthSection
                 goalsSection
                 habitsSection
+                BackupSection()
                 aboutSection
             }
             .navigationTitle("Settings")
