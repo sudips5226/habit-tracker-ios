@@ -1,0 +1,354 @@
+import Foundation
+import Observation
+import BackgroundTasks
+import HabitCore
+
+/// The app's state: the stored data, today's day, and the actions the screens call.
+/// Every change loads the newest file first, so a glass logged from a widget or
+/// Siri isn't lost, then saves and re-plans the reminders.
+@MainActor
+@Observable
+final class AppModel {
+    static let shared = AppModel()
+    static let refreshTaskID = "app.habittracker.refresh"
+
+    private(set) var data: AppData
+    private(set) var index: DayIndex
+    private(set) var today: String
+    var healthMessage: String?
+    var notificationsDenied = false
+    var isRefreshingHealth = false
+    var saveError: String?
+
+    let store: HabitFileStore
+    let health = HealthService()
+    @ObservationIgnored private var rescheduleTask: Task<Void, Never>?
+
+    init() {
+        Self.moveDataIntoAppGroupIfNeeded()
+        let store = HabitFileStore(directory: AppGroup.dataDirectory)
+        let loaded = store.load()
+        self.store = store
+        self.data = loaded
+        self.index = DayIndex(loaded)
+        self.today = DayKey.key(for: Date())
+    }
+
+    // MARK: - Reading
+
+    var habits: [Habit] { data.activeHabits }
+
+    func status(_ habit: Habit) -> HabitDayStatus {
+        index.status(of: habit, on: today)
+    }
+
+    func status(_ habit: Habit, on day: String) -> HabitDayStatus {
+        index.status(of: habit, on: day)
+    }
+
+    func streak(_ habit: Habit) -> Int {
+        index.streak(of: habit, today: today)
+    }
+
+    func detail(_ habit: Habit) -> String {
+        data.detail(for: habit, status(habit))
+    }
+
+    func habit(_ id: UUID) -> Habit? {
+        data.habits.first { $0.id == id }
+    }
+
+    var usesHealth: Bool {
+        data.habits.contains { ($0.kind == .steps || $0.kind == .exercise) && $0.source == .health }
+    }
+
+    var displayName: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Habits"
+    }
+
+    // MARK: - Changing
+
+    /// Loads the newest copy, applies the change, saves, and re-plans reminders.
+    func change(_ body: (inout AppData) -> Void) {
+        today = DayKey.key(for: Date())
+        var fresh = store.load()
+        body(&fresh)
+        do {
+            try store.save(fresh)
+            saveError = nil
+        } catch {
+            saveError = "Couldn't save: \(error.localizedDescription)"
+        }
+        set(fresh)
+        scheduleReschedule()
+    }
+
+    func reload() {
+        today = DayKey.key(for: Date())
+        set(store.load())
+    }
+
+    private func set(_ newData: AppData) {
+        data = newData
+        index = DayIndex(newData)
+    }
+
+    /// What a tap on a habit's card does.
+    enum TapAction { case toggle, addWater, addOne, setAmount, none }
+
+    func tapAction(for habit: Habit) -> TapAction {
+        switch habit.kind {
+        case .water: return .addWater
+        case .steps: return habit.source == .health ? .none : .setAmount
+        case .sleep: return habit.source == .health ? .none : .setAmount
+        case .exercise, .diet: return .toggle
+        case .devTime: return .setAmount
+        case .custom:
+            switch habit.input {
+            case .tick: return .toggle
+            case .count: return .addOne
+            case .duration: return .setAmount
+            }
+        }
+    }
+
+    func toggle(_ habit: Habit) {
+        let day = today
+        change { $0.toggleTick(habit.id, day: day) }
+    }
+
+    func addWater() {
+        let day = today
+        change { data in
+            _ = data.logGlassOfWater(day: day, source: .app)
+        }
+    }
+
+    func addOne(_ habit: Habit) {
+        let day = today
+        change { $0.log(habit.id, value: 1, day: day) }
+    }
+
+    func undoLast(_ habit: Habit) {
+        let day = today
+        change { $0.undoLast(habit.id, day: day) }
+    }
+
+    func setTotal(_ habit: Habit, value: Double) {
+        let day = today
+        change { $0.setTotal(habit.id, day: day, value: value) }
+    }
+
+    func note(_ habit: Habit) -> String? {
+        data.note(habit.id, day: today)
+    }
+
+    func setNote(_ habit: Habit, _ text: String) {
+        let day = today
+        change { $0.setNote(habit.id, day: day, note: text) }
+    }
+
+    func update(_ habit: Habit) {
+        change { data in
+            if let i = data.habits.firstIndex(where: { $0.id == habit.id }) { data.habits[i] = habit }
+        }
+    }
+
+    func setEnabled(_ kind: HabitKind, _ on: Bool) {
+        change { data in
+            if let i = data.habits.firstIndex(where: { $0.kind == kind }) { data.habits[i].enabled = on }
+        }
+    }
+
+    func setGoal(_ kind: HabitKind, _ goal: Double) {
+        change { data in
+            if let i = data.habits.firstIndex(where: { $0.kind == kind }) { data.habits[i].goal = max(goal, 1) }
+        }
+    }
+
+    @discardableResult
+    func addCustomHabit(name: String, icon: String, color: HabitColor, input: InputType,
+                        goal: Double, unit: String) -> Bool {
+        var added = false
+        change { data in
+            added = data.addCustomHabit(name: name, icon: icon, color: color, input: input,
+                                        goal: goal, unit: unit) != nil
+        }
+        return added
+    }
+
+    func archive(_ habit: Habit) {
+        change { $0.archiveHabit(habit.id) }
+    }
+
+    func updateSettings(_ edit: (inout AppSettings) -> Void) {
+        change { edit(&$0.settings) }
+    }
+
+    // MARK: - Reminders
+
+    func reminder(_ kind: ReminderKind) -> Reminder? {
+        data.reminders.first { $0.kind == kind }
+    }
+
+    func update(_ reminder: Reminder) {
+        change { data in
+            if let i = data.reminders.firstIndex(where: { $0.id == reminder.id }) { data.reminders[i] = reminder }
+        }
+    }
+
+    /// Turning a reminder on asks for notification permission the first time.
+    func setOn(_ reminder: Reminder, _ on: Bool) async {
+        if on {
+            let allowed = await NotificationService.requestPermission()
+            notificationsDenied = !allowed
+        }
+        var r = reminder
+        r.isOn = on
+        update(r)
+    }
+
+    private func scheduleReschedule() {
+        rescheduleTask?.cancel()
+        rescheduleTask = Task {
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            if Task.isCancelled { return }
+            await self.reschedule()
+        }
+    }
+
+    /// Re-plans every pending notification from today's numbers.
+    func reschedule() async {
+        today = DayKey.key(for: Date())
+        let plan = ReminderPlanner().plan(reminders: data.reminders, today: todayState(), now: Date())
+        await NotificationService.apply(plan)
+        if data.reminders.contains(where: { $0.isOn }) {
+            notificationsDenied = await NotificationService.isDenied()
+        } else {
+            notificationsDenied = false
+        }
+    }
+
+    func todayState() -> ReminderPlanner.TodayState {
+        func active(_ kind: HabitKind) -> Habit? {
+            data.habit(kind).flatMap { $0.enabled && !$0.archived ? $0 : nil }
+        }
+        let steps = active(.steps).map { status($0) }
+        let water = active(.water).map { status($0) }
+        var habits: [UUID: (name: String, done: Bool)] = [:]
+        for h in data.habits where h.kind == .custom && h.enabled && !h.archived {
+            habits[h.id] = (name: h.name, done: status(h).done)
+        }
+        return ReminderPlanner.TodayState(steps: steps, water: water, habits: habits,
+                                          waterProgress: water.map { data.waterProgress($0) },
+                                          proUnlocked: data.settings.proUnlocked)
+    }
+
+    // MARK: - Apple Health
+
+    /// Shows Apple Health's permission sheet and switches steps and exercise to Health.
+    func connectHealth() async {
+        do {
+            try await health.requestAccess()
+            change { data in
+                data.settings.healthAsked = true
+                for i in data.habits.indices where data.habits[i].kind == .steps || data.habits[i].kind == .exercise {
+                    data.habits[i].source = .health
+                }
+            }
+            healthMessage = nil
+            startObservingSteps()
+            await refreshHealth()
+        } catch {
+            change { $0.settings.healthAsked = true }
+            healthMessage = "Apple Health couldn't be connected in this build (\(error.localizedDescription)). Steps and exercise stay as habits you log by hand."
+        }
+    }
+
+    /// Switches steps and exercise between Apple Health and logging by hand.
+    func setUseHealth(_ on: Bool) async {
+        if on {
+            await connectHealth()
+        } else {
+            change { data in
+                for i in data.habits.indices where data.habits[i].kind == .steps || data.habits[i].kind == .exercise {
+                    data.habits[i].source = .manual
+                }
+            }
+        }
+    }
+
+    /// Reads the last few weeks of steps, exercise minutes and workouts into day snapshots.
+    func refreshHealth(days: Int = 35) async {
+        guard usesHealth, health.isAvailable else { return }
+        isRefreshingHealth = true
+        defer { isRefreshingHealth = false }
+        do {
+            let readings = try await health.readings(days: days)
+            change { data in
+                let steps = data.habit(.steps)
+                let exercise = data.habit(.exercise)
+                let now = Date()
+                for (day, reading) in readings {
+                    if let steps, steps.source == .health {
+                        data.setSnapshot(steps.id, day: day, total: reading.steps, at: now)
+                    }
+                    if let exercise, exercise.source == .health {
+                        data.setSnapshot(exercise.id, day: day, total: reading.exerciseMinutes,
+                                         workout: reading.workout, at: now)
+                    }
+                }
+            }
+        } catch {
+            // Health can't be read while the phone is locked; keep the saved values.
+        }
+    }
+
+    private func startObservingSteps() {
+        health.observeSteps {
+            await AppModel.backgroundUpdate()
+        }
+    }
+
+    // MARK: - App life cycle
+
+    /// At every launch, background launches included.
+    func startBackgroundWork() {
+        if usesHealth { startObservingSteps() }
+    }
+
+    func becameActive() async {
+        reload()
+        await refreshHealth()
+        await reschedule()
+    }
+
+    /// Apple Health background delivery and the app-refresh task both end up here.
+    static func backgroundUpdate() async {
+        let model = shared
+        model.reload()
+        await model.refreshHealth(days: 2)
+        await model.reschedule()
+    }
+
+    static func scheduleAppRefresh() {
+        let request = BGAppRefreshTaskRequest(identifier: refreshTaskID)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 60 * 60)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    // MARK: - Storage location
+
+    /// If the App Group appears after data was first saved in the app's own folder
+    /// (possible with sideloading), copy the data across so nothing is lost.
+    private static func moveDataIntoAppGroupIfNeeded() {
+        guard let container = AppGroup.container else { return }
+        let fm = FileManager.default
+        let target = container.appendingPathComponent("Data/habits.json")
+        guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return }
+        let local = support.appendingPathComponent("Data/habits.json")
+        guard !fm.fileExists(atPath: target.path), fm.fileExists(atPath: local.path) else { return }
+        try? fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? fm.copyItem(at: local, to: target)
+    }
+}

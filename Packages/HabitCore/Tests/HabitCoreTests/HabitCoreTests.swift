@@ -1,0 +1,243 @@
+import XCTest
+@testable import HabitCore
+
+final class HabitCoreTests: XCTestCase {
+    var cal: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(secondsFromGMT: 5 * 3600 + 1800)!   // India, fixed so tests run anywhere
+        return c
+    }()
+
+    func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0) -> Date {
+        cal.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+    }
+
+    // MARK: Days
+
+    func testDayKeys() {
+        XCTAssertEqual(DayKey.key(for: date(2026, 12, 17, 23, 59), calendar: cal), "2026-12-17")
+        XCTAssertEqual(DayKey.key(for: date(2026, 12, 18, 0, 0), calendar: cal), "2026-12-18")
+        XCTAssertEqual(DayKey.adding(-1, to: "2026-01-01", calendar: cal), "2025-12-31")
+        XCTAssertEqual(DayKey.adding(1, to: "2028-02-28", calendar: cal), "2028-02-29")
+        XCTAssertEqual(DayKey.range(endingAt: "2026-12-17", count: 3, calendar: cal),
+                       ["2026-12-15", "2026-12-16", "2026-12-17"])
+    }
+
+    // MARK: Progress
+
+    func testNewDataHasBuiltInsAndRemindersOff() {
+        let data = Defaults.newData()
+        XCTAssertEqual(data.activeHabits.map(\.kind), [.steps, .exercise, .diet, .water])
+        XCTAssertNotNil(data.habit(.sleep))
+        XCTAssertFalse(data.habit(.sleep)!.enabled)
+        XCTAssertEqual(data.reminders.count, 5)
+        XCTAssertTrue(data.reminders.allSatisfy { !$0.isOn })
+        var again = data
+        XCTAssertFalse(Defaults.ensureBuiltIns(&again))
+    }
+
+    func testWaterAndTicks() {
+        var data = Defaults.newData()
+        let day = "2026-12-17"
+        let water = data.habit(.water)!
+        for _ in 0..<7 { data.logGlassOfWater(day: day, source: .app) }
+        var s = DayIndex(data).status(of: water, on: day)
+        XCTAssertEqual(s.value, 1750)
+        XCTAssertFalse(s.done)
+        XCTAssertEqual(s.remaining, 250)
+        data.logGlassOfWater(day: day, source: .widget)
+        s = DayIndex(data).status(of: water, on: day)
+        XCTAssertTrue(s.done)
+        XCTAssertEqual(s.fraction, 1)
+        data.undoLast(water.id, day: day)
+        XCTAssertFalse(DayIndex(data).status(of: water, on: day).done)
+
+        let diet = data.habit(.diet)!
+        data.toggleTick(diet.id, day: day)
+        XCTAssertTrue(DayIndex(data).status(of: diet, on: day).done)
+        data.setNote(diet.id, day: day, note: "  dal and salad ")
+        XCTAssertEqual(data.note(diet.id, day: day), "dal and salad")
+        data.toggleTick(diet.id, day: day)
+        XCTAssertFalse(DayIndex(data).status(of: diet, on: day).done)
+        XCTAssertEqual(data.note(diet.id, day: day), "dal and salad", "unticking keeps the note")
+    }
+
+    func testStepsAndExerciseFromHealth() {
+        var data = Defaults.newData()
+        let day = "2026-12-17"
+        var steps = data.habit(.steps)!
+        steps.source = .health
+        var ex = data.habit(.exercise)!
+        ex.source = .health
+        data.setSnapshot(steps.id, day: day, total: 8_100)
+        data.setSnapshot(ex.id, day: day, total: 12)
+        var idx = DayIndex(data)
+        XCTAssertTrue(idx.status(of: steps, on: day).done)
+        XCTAssertFalse(idx.status(of: ex, on: day).done)
+        data.setSnapshot(ex.id, day: day, total: 12, workout: true)
+        idx = DayIndex(data)
+        XCTAssertTrue(idx.status(of: ex, on: day).done, "a workout counts")
+        // Ticking by hand also counts.
+        data.setSnapshot(ex.id, day: day, total: 0, workout: false)
+        data.toggleTick(ex.id, day: day)
+        XCTAssertTrue(DayIndex(data).status(of: ex, on: day).done)
+    }
+
+    func testStreaks() {
+        var data = Defaults.newData()
+        let diet = data.habit(.diet)!
+        for day in ["2026-12-14", "2026-12-15", "2026-12-16"] { data.toggleTick(diet.id, day: day) }
+        let idx = DayIndex(data)
+        XCTAssertEqual(idx.streak(of: diet, today: "2026-12-17", calendar: cal), 3, "today not done yet")
+        data.toggleTick(diet.id, day: "2026-12-17")
+        XCTAssertEqual(DayIndex(data).streak(of: diet, today: "2026-12-17", calendar: cal), 4)
+        XCTAssertEqual(DayIndex(data).streak(of: diet, today: "2026-12-19", calendar: cal), 0)
+    }
+
+    func testCustomHabitLimit() {
+        var data = Defaults.newData()
+        for i in 0..<3 {
+            XCTAssertNotNil(data.addCustomHabit(name: "H\(i)", icon: "star", color: .pink, input: .tick, goal: 1, unit: ""))
+        }
+        XCTAssertNil(data.addCustomHabit(name: "H4", icon: "star", color: .pink, input: .tick, goal: 1, unit: ""))
+        XCTAssertEqual(data.reminders.filter { $0.kind == .habit }.count, 3)
+        data.settings.proUnlocked = true
+        XCTAssertNotNil(data.addCustomHabit(name: "H4", icon: "star", color: .pink, input: .count, goal: 10, unit: "pages"))
+        let first = data.habits.first { $0.kind == .custom }!
+        data.archiveHabit(first.id)
+        XCTAssertFalse(data.activeHabits.contains { $0.id == first.id })
+    }
+
+    // MARK: Reminders
+
+    func testStepsReminderSkippedWhenDone() {
+        var r = Defaults.reminder(.stepsBehind)
+        r.isOn = true
+        let planner = ReminderPlanner(calendar: cal, daysAhead: 3)
+        let now = date(2026, 12, 17, 15, 0)
+        let behind = HabitDayStatus(value: 5_230, goal: 8_000, done: false)
+        var plan = planner.plan(reminders: [r], today: .init(steps: behind), now: now)
+        XCTAssertEqual(plan.count, 3)
+        XCTAssertEqual(plan[0].date, date(2026, 12, 17, 19, 0))
+        XCTAssertTrue(plan[0].body.contains("5,230"))
+        XCTAssertTrue(plan[0].body.contains("2,770"))
+        XCTAssertFalse(plan[1].body.contains("5,230"), "later days use general text")
+
+        let done = HabitDayStatus(value: 8_200, goal: 8_000, done: true)
+        plan = planner.plan(reminders: [r], today: .init(steps: done), now: now)
+        XCTAssertEqual(plan.count, 2)
+        XCTAssertEqual(plan[0].date, date(2026, 12, 18, 19, 0))
+
+        // Steps habit off: no steps reminders at all.
+        plan = planner.plan(reminders: [r], today: .init(steps: nil), now: now)
+        XCTAssertTrue(plan.isEmpty)
+    }
+
+    func testRemindersOffByDefaultPlanNothing() {
+        let data = Defaults.newData()
+        let plan = ReminderPlanner(calendar: cal).plan(
+            reminders: data.reminders,
+            today: .init(steps: HabitDayStatus(value: 0, goal: 8000, done: false),
+                         water: HabitDayStatus(value: 0, goal: 2000, done: false)),
+            now: date(2026, 12, 17, 8, 0))
+        XCTAssertTrue(plan.isEmpty)
+    }
+
+    func testWaterWindowAndPastTimes() {
+        var r = Defaults.reminder(.water)
+        r.isOn = true
+        let planner = ReminderPlanner(calendar: cal, daysAhead: 1)
+        XCTAssertEqual(planner.times(of: r), [540, 660, 780, 900, 1020, 1140])
+        let water = HabitDayStatus(value: 750, goal: 2000, done: false)
+        let plan = planner.plan(reminders: [r], today: .init(water: water, waterProgress: "3 of 8 glasses"),
+                                now: date(2026, 12, 17, 12, 30))
+        XCTAssertEqual(plan.map { cal.component(.hour, from: $0.date) }, [13, 15, 17, 19])
+        XCTAssertTrue(plan[0].body.contains("3 of 8 glasses"))
+        let met = HabitDayStatus(value: 2000, goal: 2000, done: true)
+        XCTAssertTrue(planner.plan(reminders: [r], today: .init(water: met), now: date(2026, 12, 17, 12, 30)).isEmpty)
+    }
+
+    func testWeekdaysAndCap() {
+        var move = Defaults.reminder(.moveBreak)   // Mon–Fri, 10:00–18:00 hourly
+        move.isOn = true
+        let planner = ReminderPlanner(calendar: cal, daysAhead: 3)
+        // Friday 2026-12-18 08:00 → Friday has 9, Sat/Sun none.
+        let plan = planner.plan(reminders: [move], today: .init(), now: date(2026, 12, 18, 8, 0))
+        XCTAssertEqual(plan.count, 9)
+        XCTAssertTrue(plan.allSatisfy { cal.component(.weekday, from: $0.date) == 6 })
+
+        var water = Defaults.reminder(.water)
+        water.isOn = true
+        water.intervalMinutes = 15
+        let many = ReminderPlanner(calendar: cal, daysAhead: 7).plan(
+            reminders: [water], today: .init(water: HabitDayStatus(value: 0, goal: 2000, done: false)),
+            now: date(2026, 12, 17, 0, 0))
+        XCTAssertEqual(many.count, ReminderPlanner.maxPending)
+        XCTAssertEqual(Set(many.map(\.id)).count, many.count, "ids are unique")
+    }
+
+    func testHabitAndWeeklyReminders() {
+        var data = Defaults.newData()
+        let h = data.addCustomHabit(name: "Read", icon: "book", color: .purple, input: .tick, goal: 1, unit: "")!
+        var r = data.reminders.first { $0.habitID == h.id }!
+        r.isOn = true
+        var weekly = Defaults.reminder(.weeklyReview)
+        weekly.isOn = true
+        let planner = ReminderPlanner(calendar: cal, daysAhead: 7)
+        let now = date(2026, 12, 17, 9, 0)   // Thursday
+        var plan = planner.plan(reminders: [r, weekly], today: .init(habits: [h.id: ("Read", true)]), now: now)
+        XCTAssertEqual(plan.count, 6, "today skipped because done; weekly needs Pro")
+        plan = planner.plan(reminders: [r, weekly], today: .init(habits: [h.id: ("Read", false)], proUnlocked: true), now: now)
+        XCTAssertEqual(plan.count, 8)
+        XCTAssertEqual(plan.filter { $0.kind == .weeklyReview }.count, 1)
+    }
+
+    // MARK: Store
+
+    func testStoreRoundTripAndUpdate() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = HabitFileStore(directory: dir)
+        var data = store.load()
+        data.settings.onboarded = true
+        data.logGlassOfWater(day: "2026-12-17", source: .app)
+        try store.save(data)
+        try store.update { $0.logGlassOfWater(day: "2026-12-17", source: .widget) }
+        let back = store.load()
+        XCTAssertTrue(back.settings.onboarded)
+        XCTAssertEqual(back.logs.count, 2)
+        XCTAssertEqual(back.habits.count, data.habits.count)
+
+        // Unknown or missing fields don't break loading.
+        let old = #"{"version":1,"habits":[],"settings":{"glassML":300}}"#
+        try Data(old.utf8).write(to: store.url)
+        let migrated = store.load()
+        XCTAssertEqual(migrated.settings.glassML, 300)
+        XCTAssertEqual(migrated.activeHabits.count, 4)
+
+        // A broken file is moved aside, not lost.
+        try Data("not json".utf8).write(to: store.url)
+        _ = store.load()
+        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+        XCTAssertTrue(files.contains { $0.hasPrefix("habits.json.broken-") })
+    }
+
+    func testDetailTexts() {
+        var data = Defaults.newData()
+        let water = data.habit(.water)!
+        let s = HabitDayStatus(value: 750, goal: 2000, done: false)
+        XCTAssertEqual(data.detail(for: water, s), "3 of 8 glasses")
+        data.settings.waterUnit = .millilitres
+        XCTAssertEqual(data.detail(for: water, s), "750 of 2,000 ml")
+        let steps = data.habit(.steps)!
+        XCTAssertEqual(data.detail(for: steps, HabitDayStatus(value: 5230, goal: 8000, done: false)),
+                       "5,230 of 8,000 steps")
+    }
+
+    func testFormat() {
+        XCTAssertEqual(Format.whole(8000), "8,000")
+        XCTAssertEqual(Format.whole(123), "123")
+        XCTAssertEqual(Format.whole(1234567), "1,234,567")
+        XCTAssertEqual(Format.compact(2), "2")
+        XCTAssertEqual(Format.compact(1.5), "1.5")
+    }
+}

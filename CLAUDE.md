@@ -1,0 +1,26 @@
+# Habit tracker iPhone app (working name "Habits")
+
+## Decisions log
+- Read DECISIONS.md before starting work.
+- Whenever we settle a design choice, library, scope change or trade-off, add one line to DECISIONS.md: date, the decision, and the reason.
+- Never delete old entries. If a decision changes, add a new line that says what it replaces and why.
+
+## The plan
+- The build plan is Sudip's doc "Habit tracker iPhone app: build plan" (Dec 16, 2026): 7 phases, Apple frameworks only, free core plus a one-time ₹499 Pro unlock, no ads, no subscription, no analytics, data stays on the phone.
+- Anything new goes through DECISIONS.md with a reason before it is built (the plan's guard against feature creep).
+
+## Code layout
+- `Packages/HabitCore`: models, day totals, streaks, reminder planning, the JSON store. Foundation only, so `swift test --package-path Packages/HabitCore` runs on Linux (the `swift:6.2-noble` Docker image works). Put logic here whenever it doesn't need an Apple-only framework, and test it.
+- `HabitTracker/`: SwiftUI app. `Services/AppModel.swift` holds the state and every action; screens call it, never the store directly.
+- `Shared/`: code the app and its future widgets both compile (App Group lookup).
+- Data is one JSON file in the App Group folder (`HabitFileStore`). Every change loads the newest copy first, so taps from widgets or Siri aren't lost.
+
+## Building
+- No Mac needed. GitHub Actions builds the app (`.github/workflows/build.yml`): HabitCore tests on Linux, then an unsigned IPA on a GitHub Mac, published as a Release. Install with Sideloadly (see README).
+- Mac minutes are scarce (private repo, 10x rate). Work on a branch (only Linux tests run there) and push to main when a phase is ready to build. Don't add Mac jobs that run on every push.
+- Ask Sudip first before TestFlight, App Store Connect, signing, changing the bundle ID, setting prices or in-app purchases, or anything else paid or public.
+- Never put keys, certificates or .p8 files in the repo or in chat.
+- The app's name lives in one setting, `APP_DISPLAY_NAME` in `project.yml`.
+
+## Health data
+- Read only, except water later if the user allows it. Never store Health-read values in iCloud (App Store Guideline 5.1.3(ii)); v1.1 sync covers settings and manual habits only.

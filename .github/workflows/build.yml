@@ -1,0 +1,136 @@
+name: Build iOS app
+
+# Runs on every push to main (except docs-only changes), or by hand from the
+# Actions tab ("Run workflow").
+#
+# Mac minutes cost ten times Linux minutes on a private repo and the free
+# monthly allowance is small, so:
+#  - the shared logic (Packages/HabitCore) is tested on a cheap Linux machine first,
+#    and the Mac build only starts if those tests pass
+#  - only one build runs at a time; a newer push cancels the older build
+#  - work in progress goes on other branches, where only the Linux tests run
+#    (core-tests.yml)
+#
+# The Mac job builds an unsigned .ipa and publishes it as a GitHub Release,
+# installed with Sideloadly. No TestFlight or App Store upload here.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # to publish the .ipa as a GitHub Release
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: HabitCore tests (Linux)
+        shell: bash
+        run: |
+          set -o pipefail
+          swift test --package-path Packages/HabitCore 2>&1 | grep -vE "^\[[0-9]+/[0-9]+\]"
+
+  build:
+    needs: core-tests
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest stable Xcode on the runner
+        run: |
+          LATEST=$(ls -d /Applications/Xcode_*.app | grep -viE "beta|rc|release_candidate" | sort -V | tail -1)
+          echo "Selecting $LATEST"
+          sudo xcode-select -s "$LATEST"
+          xcodebuild -version
+
+      # The release zip is quicker than Homebrew, which saves Mac minutes.
+      - name: Generate Xcode project
+        run: |
+          if curl -fsSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip \
+             && unzip -q xcodegen.zip -d xcodegen-dl; then
+            XG=$(find xcodegen-dl -type f -name xcodegen -perm -u+x | head -1)
+          fi
+          if [ -z "$XG" ]; then brew install xcodegen; XG=xcodegen; fi
+          "$XG" generate
+
+      # Builds a real-iPhone version without signing (no Apple account needed).
+      # If the code has errors, this step fails and the log shows them.
+      - name: Build unsigned IPA for iPhone
+        run: |
+          xcodebuild \
+            -project HabitTracker.xcodeproj \
+            -scheme HabitTracker \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build > build.log 2>&1 || {
+              echo "::group::Errors"; grep -E -B2 -A8 "error:" build.log | head -400; echo "::endgroup::"
+              tail -80 build.log; exit 1; }
+          echo "::group::Warnings in app code"
+          grep -E "warning:" build.log | grep -E "/HabitTracker/|/Shared/|/HabitCore/Sources" | sort -u | head -80 || true
+          echo "::endgroup::"
+
+      # Sideloading tools copy the entitlements already in the app, so put
+      # HealthKit and the App Group in with an ad-hoc signature.
+      - name: Add entitlements (ad-hoc signature)
+        run: |
+          APP=build/Build/Products/Release-iphoneos/HabitTracker.app
+          if [ -d "$APP/PlugIns" ]; then
+            for EXT in "$APP"/PlugIns/*.appex; do
+              NAME=$(basename "$EXT" .appex)
+              if [ -f "$NAME/$NAME.entitlements" ]; then
+                codesign --force --sign - --entitlements "$NAME/$NAME.entitlements" "$EXT"
+              else
+                codesign --force --sign - "$EXT"
+              fi
+            done
+          fi
+          codesign --force --sign - --entitlements HabitTracker/HabitTracker.entitlements "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | head -30 || true
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/HabitTracker.app Payload/
+          zip -qry HabitTracker-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: HabitTracker-unsigned-ipa
+          path: HabitTracker-unsigned.ipa
+          retention-days: 14
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 7
+
+      # Every successful build on main becomes a downloadable Release.
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Habits (build ${{ github.run_number }})
+          body: |
+            Unsigned iPhone app. Download **HabitTracker-unsigned.ipa** below and install it with
+            Sideloadly (Windows/Mac) using your Apple ID. See the README for step-by-step instructions.
+          files: HabitTracker-unsigned.ipa
+          make_latest: true

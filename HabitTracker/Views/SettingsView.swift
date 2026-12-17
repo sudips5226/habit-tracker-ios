@@ -1,0 +1,144 @@
+import SwiftUI
+import HabitCore
+
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+
+    private let glassSizes: [Double] = [200, 250, 300, 350, 400, 500]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                healthSection
+                goalsSection
+                habitsSection
+                aboutSection
+            }
+            .navigationTitle("Settings")
+        }
+    }
+
+    // MARK: Apple Health
+
+    private var healthSection: some View {
+        Section {
+            Toggle(isOn: Binding(get: { model.usesHealth },
+                                 set: { on in Task { await model.setUseHealth(on) } })) {
+                Label("Steps and exercise from Apple Health", systemImage: "heart.fill")
+            }
+            if model.usesHealth {
+                Button {
+                    Task { await model.refreshHealth() }
+                } label: {
+                    HStack {
+                        Text("Update from Apple Health now")
+                        if model.isRefreshingHealth {
+                            Spacer()
+                            ProgressView()
+                        }
+                    }
+                }
+            }
+            if let message = model.healthMessage {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+            }
+        } header: {
+            Text("Apple Health")
+        } footer: {
+            Text("The app only reads steps, exercise minutes and workouts. If you said no in Apple Health, steps stay at 0: allow them in the Health app under Sharing > Apps, or turn this off to log by hand.")
+        }
+    }
+
+    // MARK: Goals
+
+    private var goalsSection: some View {
+        let settings = model.data.settings
+        return Section("Goals and units") {
+            if let steps = model.data.habit(.steps) {
+                Stepper("Steps: \(Format.whole(steps.goal))",
+                        value: Binding(get: { steps.goal }, set: { model.setGoal(.steps, $0) }),
+                        in: 1000...50000, step: 500)
+            }
+            if let exercise = model.data.habit(.exercise) {
+                Stepper("Exercise: \(Format.whole(exercise.goal)) min",
+                        value: Binding(get: { exercise.goal }, set: { model.setGoal(.exercise, $0) }),
+                        in: 5...240, step: 5)
+            }
+            if let water = model.data.habit(.water) {
+                Stepper("Water: \(model.data.waterAmount(water.goal)) \(model.data.waterUnitName)",
+                        value: Binding(get: { water.goal },
+                                       set: { model.setGoal(.water, $0) }),
+                        in: 250...6000, step: settings.waterUnit == .glasses ? settings.glassML : 250)
+            }
+            Picker("Water in", selection: Binding(get: { settings.waterUnit },
+                                                  set: { unit in model.updateSettings { $0.waterUnit = unit } })) {
+                Text("Glasses").tag(WaterUnit.glasses)
+                Text("Millilitres").tag(WaterUnit.millilitres)
+            }
+            Picker("Glass size", selection: Binding(get: { settings.glassML },
+                                                    set: { ml in model.updateSettings { $0.glassML = ml } })) {
+                ForEach(glassSizes, id: \.self) { ml in
+                    Text("\(Format.whole(ml)) ml").tag(ml)
+                }
+            }
+        }
+    }
+
+    // MARK: Habits
+
+    private var habitsSection: some View {
+        Section {
+            ForEach([HabitKind.steps, .exercise, .diet, .water], id: \.self) { kind in
+                if let habit = model.data.habit(kind) {
+                    Toggle(isOn: Binding(get: { habit.enabled }, set: { model.setEnabled(kind, $0) })) {
+                        Label(habit.name, systemImage: habit.icon)
+                    }
+                }
+            }
+            ForEach(model.data.habits.filter { $0.kind == .custom && !$0.archived }) { habit in
+                Toggle(isOn: Binding(get: { habit.enabled }, set: { on in
+                    var h = habit
+                    h.enabled = on
+                    model.update(h)
+                })) {
+                    Label(habit.name, systemImage: habit.icon)
+                }
+            }
+            HStack {
+                Label("Sleep, dev time", systemImage: "lock")
+                Spacer()
+                Text("Pro, coming later").foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Habits on the Today screen")
+        } footer: {
+            Text("Free version: up to \(Defaults.freeCustomHabits) habits of your own. Add them with + on the Today screen; archive one from its History page.")
+        }
+    }
+
+    // MARK: About
+
+    private var aboutSection: some View {
+        Section {
+            LabeledContent("App", value: model.displayName)
+            LabeledContent("Version", value: version)
+            if !AppGroup.isShared {
+                Text("This build has no shared App Group, so widgets (coming later) won't see your data. That's expected for some sideloaded builds.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("About")
+        } footer: {
+            Text("Everything stays on this iPhone. No account, no ads, no tracking.")
+        }
+    }
+
+    private var version: String {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+}

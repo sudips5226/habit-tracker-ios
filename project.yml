@@ -1,0 +1,57 @@
+# Generate the Xcode project with:  xcodegen generate
+# (install XcodeGen with:  brew install xcodegen)
+#
+# The app's name is set in one place: APP_DISPLAY_NAME below. Changing it
+# renames the app on the Home Screen; targets and code can stay as they are.
+# "Habits" is a neutral placeholder until the real name is picked.
+name: HabitTracker
+options:
+  bundleIdPrefix: app
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+packages:
+  HabitCore:
+    path: Packages/HabitCore   # models, day totals, streaks, reminder planning; tested on Linux
+
+settingGroups:
+  common:
+    APP_DISPLAY_NAME: Habits
+    APP_GROUP_ID: group.app.habittracker
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    # Put your Apple Team ID here, or choose it in Xcode > Signing & Capabilities
+    DEVELOPMENT_TEAM: ""
+    GENERATE_INFOPLIST_FILE: NO
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+
+targets:
+  HabitTracker:
+    type: application
+    platform: iOS
+    scheme: {}          # shared scheme, so command-line / GitHub builds work
+    sources:
+      - path: PrivacyManifests/App/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: HabitTracker
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+      - path: Shared
+    dependencies:
+      - package: HabitCore
+    settings:
+      groups: [common]
+      base:
+        INFOPLIST_FILE: HabitTracker/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HabitTracker/HabitTracker.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: app.habittracker
+        PRODUCT_NAME: HabitTracker
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

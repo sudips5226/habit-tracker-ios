@@ -1,0 +1,239 @@
+import Foundation
+
+// MARK: - Habits
+
+/// The built-in habits and the user's own ones.
+public enum HabitKind: String, Codable, CaseIterable, Sendable {
+    case steps, exercise, diet, water, sleep, devTime, custom
+}
+
+/// How a habit is logged.
+public enum InputType: String, Codable, CaseIterable, Sendable {
+    /// Done or not done for the day.
+    case tick
+    /// A number that adds up during the day (glasses, ml, pages…).
+    case count
+    /// Minutes.
+    case duration
+}
+
+/// Where a habit's numbers come from.
+public enum HabitSource: String, Codable, Sendable {
+    case health, manual
+}
+
+public struct Habit: Codable, Identifiable, Hashable, Sendable {
+    public var id: UUID
+    public var kind: HabitKind
+    public var name: String
+    /// An SF Symbol name.
+    public var icon: String
+    /// One of `HabitColor`'s raw values.
+    public var color: String
+    /// The daily goal in `unit`. For a tick habit this is 1.
+    public var goal: Double
+    public var unit: String
+    public var input: InputType
+    public var source: HabitSource
+    public var order: Int
+    public var enabled: Bool
+    public var archived: Bool
+    public var created: Date
+
+    public init(id: UUID = UUID(), kind: HabitKind, name: String, icon: String, color: String,
+                goal: Double, unit: String, input: InputType, source: HabitSource = .manual,
+                order: Int, enabled: Bool = true, archived: Bool = false, created: Date = Date()) {
+        self.id = id
+        self.kind = kind
+        self.name = name
+        self.icon = icon
+        self.color = color
+        self.goal = goal
+        self.unit = unit
+        self.input = input
+        self.source = source
+        self.order = order
+        self.enabled = enabled
+        self.archived = archived
+        self.created = created
+    }
+}
+
+public enum HabitColor: String, Codable, CaseIterable, Sendable {
+    case green, blue, orange, teal, purple, pink, yellow, red, indigo, mint
+}
+
+// MARK: - Logs
+
+/// Where a log entry was made.
+public enum LogSource: String, Codable, Sendable {
+    case app, widget, watch, siri, health, control
+}
+
+/// One tap or one typed value. A day's total is the sum of its entries.
+public struct LogEntry: Codable, Identifiable, Hashable, Sendable {
+    public var id: UUID
+    public var habitID: UUID
+    /// Local calendar day, "yyyy-MM-dd". See `DayKey`.
+    public var day: String
+    public var value: Double
+    public var time: Date
+    public var source: LogSource
+    public var note: String?
+
+    public init(id: UUID = UUID(), habitID: UUID, day: String, value: Double, time: Date = Date(),
+                source: LogSource = .app, note: String? = nil) {
+        self.id = id
+        self.habitID = habitID
+        self.day = day
+        self.value = value
+        self.time = time
+        self.source = source
+        self.note = note
+    }
+}
+
+/// A day's value read from Apple Health, saved so history and widgets don't
+/// need to ask Health every time (and can show it while the phone is locked).
+public struct DaySnapshot: Codable, Hashable, Sendable {
+    public var day: String
+    public var habitID: UUID
+    /// Steps for the steps habit, exercise minutes for the exercise habit.
+    public var total: Double
+    /// True when Health shows a workout that day (exercise habit only).
+    public var workout: Bool
+    public var updated: Date
+
+    public init(day: String, habitID: UUID, total: Double, workout: Bool = false, updated: Date = Date()) {
+        self.day = day
+        self.habitID = habitID
+        self.total = total
+        self.workout = workout
+        self.updated = updated
+    }
+}
+
+// MARK: - Reminders
+
+public enum ReminderKind: String, Codable, CaseIterable, Sendable {
+    /// Evening reminder that fires only when today's steps are under the goal.
+    case stepsBehind
+    /// Every few hours inside a time window; skipped once the water goal is met.
+    case water
+    /// Every hour or so inside a work window.
+    case moveBreak
+    case bedtime
+    /// Sunday look-back (Pro).
+    case weeklyReview
+    /// One per custom habit; skipped once that habit is done for the day.
+    case habit
+}
+
+/// A time of day, minutes after midnight.
+public struct TimeOfDay: Codable, Hashable, Comparable, Sendable {
+    public var hour: Int
+    public var minute: Int
+    public init(_ hour: Int, _ minute: Int = 0) {
+        self.hour = hour
+        self.minute = minute
+    }
+    public var minutes: Int { hour * 60 + minute }
+    public init(minutes: Int) {
+        self.hour = minutes / 60
+        self.minute = minutes % 60
+    }
+    public static func < (a: TimeOfDay, b: TimeOfDay) -> Bool { a.minutes < b.minutes }
+}
+
+public struct Reminder: Codable, Identifiable, Hashable, Sendable {
+    public var id: UUID
+    public var kind: ReminderKind
+    /// For `.habit` reminders: the custom habit it belongs to.
+    public var habitID: UUID?
+    public var isOn: Bool
+    /// The time for fixed reminders.
+    public var time: TimeOfDay
+    /// Calendar weekdays it runs on: 1 = Sunday … 7 = Saturday.
+    public var weekdays: Set<Int>
+    /// For repeating reminders (water, move break): the window and the gap.
+    public var windowStart: TimeOfDay
+    public var windowEnd: TimeOfDay
+    public var intervalMinutes: Int
+
+    public init(id: UUID = UUID(), kind: ReminderKind, habitID: UUID? = nil, isOn: Bool = false,
+                time: TimeOfDay, weekdays: Set<Int> = Set(1...7),
+                windowStart: TimeOfDay = TimeOfDay(9), windowEnd: TimeOfDay = TimeOfDay(20),
+                intervalMinutes: Int = 120) {
+        self.id = id
+        self.kind = kind
+        self.habitID = habitID
+        self.isOn = isOn
+        self.time = time
+        self.weekdays = weekdays
+        self.windowStart = windowStart
+        self.windowEnd = windowEnd
+        self.intervalMinutes = intervalMinutes
+    }
+
+    /// Water and move-break reminders repeat inside a window; the rest fire once a day.
+    public var repeatsInWindow: Bool { kind == .water || kind == .moveBreak }
+}
+
+// MARK: - Settings
+
+public enum WaterUnit: String, Codable, CaseIterable, Sendable {
+    case glasses, millilitres
+}
+
+public struct AppSettings: Codable, Hashable, Sendable {
+    public var waterUnit: WaterUnit = .glasses
+    /// Size of one glass in ml.
+    public var glassML: Double = 250
+    /// 1 = Sunday, 2 = Monday.
+    public var weekStartsOn: Int = 2
+    /// True once the app has shown Apple Health's permission sheet.
+    public var healthAsked: Bool = false
+    /// Cached; StoreKit is the truth once the Pro unlock exists.
+    public var proUnlocked: Bool = false
+    /// True once the first-run welcome has been seen.
+    public var onboarded: Bool = false
+
+    public init() {}
+
+    // Decode field by field with defaults, so settings saved by an older
+    // build still load after new settings are added.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        waterUnit = try c.decodeIfPresent(WaterUnit.self, forKey: .waterUnit) ?? .glasses
+        glassML = try c.decodeIfPresent(Double.self, forKey: .glassML) ?? 250
+        weekStartsOn = try c.decodeIfPresent(Int.self, forKey: .weekStartsOn) ?? 2
+        healthAsked = try c.decodeIfPresent(Bool.self, forKey: .healthAsked) ?? false
+        proUnlocked = try c.decodeIfPresent(Bool.self, forKey: .proUnlocked) ?? false
+        onboarded = try c.decodeIfPresent(Bool.self, forKey: .onboarded) ?? false
+    }
+}
+
+// MARK: - Everything the app stores
+
+public struct AppData: Codable, Sendable {
+    public static let currentVersion = 1
+
+    public var version: Int = AppData.currentVersion
+    public var habits: [Habit] = []
+    public var logs: [LogEntry] = []
+    public var snapshots: [DaySnapshot] = []
+    public var reminders: [Reminder] = []
+    public var settings = AppSettings()
+
+    public init() {}
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        habits = try c.decodeIfPresent([Habit].self, forKey: .habits) ?? []
+        logs = try c.decodeIfPresent([LogEntry].self, forKey: .logs) ?? []
+        snapshots = try c.decodeIfPresent([DaySnapshot].self, forKey: .snapshots) ?? []
+        reminders = try c.decodeIfPresent([Reminder].self, forKey: .reminders) ?? []
+        settings = try c.decodeIfPresent(AppSettings.self, forKey: .settings) ?? AppSettings()
+    }
+}

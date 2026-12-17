@@ -1,0 +1,27 @@
+name: Core tests
+
+# Work-in-progress branches: only the shared logic's tests, on a cheap Linux
+# machine. The Mac build runs when the work reaches main (build.yml).
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["Packages/**", ".github/workflows/core-tests.yml"]
+  pull_request:
+    paths: ["Packages/**"]
+
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: HabitCore tests (Linux)
+        shell: bash
+        run: |
+          set -o pipefail
+          swift test --package-path Packages/HabitCore 2>&1 | grep -vE "^\[[0-9]+/[0-9]+\]"
