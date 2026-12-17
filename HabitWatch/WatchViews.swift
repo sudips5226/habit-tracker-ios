@@ -3,14 +3,15 @@ import HabitCore
 
 struct ContentView: View {
     @Environment(WatchModel.self) private var model
+    @State private var page = WatchModel.startsOnHabits ? 1 : 0
 
     var body: some View {
         NavigationStack {
             if let snapshot = model.snapshot {
                 if snapshot.pro {
-                    TabView {
-                        WaterPage()
-                        HabitsPage(snapshot: snapshot)
+                    TabView(selection: $page) {
+                        WaterPage().tag(0)
+                        HabitsPage(snapshot: snapshot).tag(1)
                     }
                     .tabViewStyle(.verticalPage)
                 } else {

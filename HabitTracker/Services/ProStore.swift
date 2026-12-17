@@ -36,7 +36,7 @@ final class ProStore {
     /// At launch: listen for purchases made elsewhere (another device, Ask to Buy,
     /// refunds), load the product and check what's owned.
     func start() {
-        guard updates == nil else { return }
+        guard updates == nil, !AppModel.isScreenshotMode else { return }
         updates = Task.detached {
             for await result in Transaction.updates {
                 if case .verified(let transaction) = result {

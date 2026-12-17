@@ -5,15 +5,25 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var showWelcome = false
+    @State private var tab: Int = {
+        switch AppModel.screenshotScreen {
+        case "reminders": return 1
+        case "settings": return 2
+        default: return 0
+        }
+    }()
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             TodayView()
                 .tabItem { Label("Today", systemImage: "checkmark.circle") }
+                .tag(0)
             RemindersView()
                 .tabItem { Label("Reminders", systemImage: "bell") }
+                .tag(1)
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(2)
         }
         .onAppear {
             showWelcome = !model.data.settings.onboarded

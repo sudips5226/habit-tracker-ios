@@ -27,14 +27,33 @@ final class AppModel {
     let health = HealthService()
     @ObservationIgnored private var rescheduleTask: Task<Void, Never>?
 
+    /// App Store screenshots: launched with `-screenshots` (and `-screen <name>`),
+    /// the app shows sample data from a temporary folder and asks for no permissions.
+    static let isScreenshotMode = ProcessInfo.processInfo.arguments.contains("-screenshots")
+    static let screenshotScreen: String? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard isScreenshotMode, let i = args.firstIndex(of: "-screen"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }()
+
     init() {
-        Self.moveDataIntoAppGroupIfNeeded()
-        let store = HabitFileStore(directory: AppGroup.dataDirectory)
-        let loaded = store.load()
+        let store: HabitFileStore
+        let loaded: AppData
+        if Self.isScreenshotMode {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Screenshots", isDirectory: true)
+            store = HabitFileStore(directory: folder)
+            loaded = Demo.data(today: DayKey.key(for: Date()))
+            try? store.save(loaded)
+        } else {
+            Self.moveDataIntoAppGroupIfNeeded()
+            store = HabitFileStore(directory: AppGroup.dataDirectory)
+            loaded = store.load()
+        }
         self.store = store
         self.data = loaded
         self.index = DayIndex(loaded)
         self.today = DayKey.key(for: Date())
+        self.showLookBack = Self.screenshotScreen == "lookback"
 
         // Siri and Shortcuts can log water inside this process; show it at once.
         NotificationCenter.default.addObserver(forName: .habitDataChanged, object: nil, queue: .main) { _ in
@@ -284,6 +303,7 @@ final class AppModel {
     /// Re-plans every pending notification from today's numbers.
     func reschedule() async {
         today = DayKey.key(for: Date())
+        guard !Self.isScreenshotMode else { return }
         let plan = ReminderPlanner().plan(reminders: data.reminders, today: todayState(), now: Date())
         await NotificationService.apply(plan)
         if data.reminders.contains(where: { $0.isOn }) {
@@ -386,6 +406,7 @@ final class AppModel {
 
     /// At every launch, background launches included.
     func startBackgroundWork() {
+        guard !Self.isScreenshotMode else { return }
         if usesHealth { startObservingSteps() }
     }
 

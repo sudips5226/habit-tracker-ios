@@ -30,10 +30,18 @@ final class WatchModel {
                 .appendingPathComponent("Watch", isDirectory: true)
         }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        if Self.isScreenshotMode {
+            snapshot = WatchSnapshot(Demo.data(today: today), day: today)
+            return
+        }
         snapshot = (try? Data(contentsOf: file("snapshot.json"))).flatMap(WatchSnapshot.decode)
         pending = (try? Data(contentsOf: file("pending.json")))
             .flatMap { try? JSONDecoder().decode([WatchTap].self, from: $0) } ?? []
     }
+
+    /// App Store screenshots: sample data, no iPhone and no Apple Health prompt.
+    static let isScreenshotMode = ProcessInfo.processInfo.arguments.contains("-screenshots")
+    static var startsOnHabits: Bool { ProcessInfo.processInfo.arguments.contains("habits") }
 
     var displayName: String {
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Habits"
@@ -48,12 +56,14 @@ final class WatchModel {
     // MARK: Actions
 
     func start() {
+        guard !Self.isScreenshotMode else { return }
         WatchSync.shared.start()
     }
 
     /// On launch and whenever the app comes to the front.
     func refresh() async {
         today = DayKey.key(for: Date())
+        guard !Self.isScreenshotMode else { return }
         await readSteps()
         saveGlance()
     }

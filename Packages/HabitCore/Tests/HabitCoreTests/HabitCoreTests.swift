@@ -416,4 +416,12 @@ final class HabitCoreTests: XCTestCase {
         XCTAssertEqual(snap.steps(on: "2026-12-17", health: 4200)?.text, "4,200 of 8,000 steps")
         XCTAssertEqual(snap.steps(on: "2026-12-17", health: nil)?.amount, "0")
     }
+
+    func testDemoData() {
+        let data = Demo.data(today: "2026-12-17")
+        XCTAssertEqual(data.activeHabits.count, 7)
+        let review = WeekReview(data, endingAt: "2026-12-17")
+        XCTAssertEqual(review.rows.count, 7)
+        XCTAssertEqual(Glance(data, day: "2026-12-17").water?.text, "5 of 8 glasses")
+    }
 }

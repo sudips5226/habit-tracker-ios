@@ -67,6 +67,12 @@ struct TodayView: View {
                     }
                 }
             }
+            .onAppear {
+                // Screenshot of a habit's history page.
+                if AppModel.screenshotScreen == "detail", path.isEmpty, let water = model.data.habit(.water) {
+                    path = [water.id]
+                }
+            }
             .navigationDestination(for: UUID.self) { id in
                 if let habit = model.habit(id) {
                     HabitDetailView(habitID: habit.id)
