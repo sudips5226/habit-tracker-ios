@@ -110,6 +110,9 @@ public struct CycleData: Codable, Hashable, Sendable {
     public var healthTemperatures: [String: Double] = [:]
     /// Days with a positive ovulation test in Apple Health.
     public var healthPositiveLH: [String] = []
+    /// Period days from Apple Health that were cleared here. Habits can't delete what another app
+    /// saved to Health, so it remembers them and doesn't bring them back on the next sync.
+    public var hiddenHealthDays: Set<String> = []
 
     public init() {}
 
@@ -126,14 +129,25 @@ public struct CycleData: Codable, Hashable, Sendable {
         days = try c.decodeIfPresent([CycleDay].self, forKey: .days) ?? []
         healthTemperatures = try c.decodeIfPresent([String: Double].self, forKey: .healthTemperatures) ?? [:]
         healthPositiveLH = try c.decodeIfPresent([String].self, forKey: .healthPositiveLH) ?? []
+        hiddenHealthDays = try c.decodeIfPresent(Set<String>.self, forKey: .hiddenHealthDays) ?? []
     }
 
     public func entry(_ day: String) -> CycleDay? {
         days.first { $0.day == day }
     }
 
-    /// Replaces a day's entry; an empty entry removes the day.
-    public mutating func set(_ entry: CycleDay) {
+    /// Replaces a day's entry; an empty entry removes the day. Clearing flow from a day that came
+    /// from Apple Health hides that day from later syncs; logging flow on it again shows it.
+    /// Sync itself passes `fromHealth: true` so it never hides anything.
+    public mutating func set(_ entry: CycleDay, fromHealth: Bool = false) {
+        if !fromHealth {
+            let old = self.entry(entry.day)
+            if entry.flow != nil {
+                hiddenHealthDays.remove(entry.day)
+            } else if old?.flow != nil, old?.source == .health {
+                hiddenHealthDays.insert(entry.day)
+            }
+        }
         days.removeAll { $0.day == entry.day }
         if !entry.isEmpty { days.append(entry) }
         days.sort { $0.day < $1.day }
@@ -141,16 +155,52 @@ public struct CycleData: Codable, Hashable, Sendable {
 
     /// Logs a period starting on `day`: the typical number of days with flow,
     /// medium for the first two and light after, without touching days already logged.
-    public mutating func startPeriod(on day: String, through today: String, calendar: Calendar = .current) {
+    /// Returns what it changed, so it can be undone.
+    @discardableResult
+    public mutating func startPeriod(on day: String, through today: String, calendar: Calendar = .current) -> CycleChange {
+        var change = CycleChange(hiddenBefore: hiddenHealthDays)
         for i in 0..<max(typicalPeriodLength, 1) {
             let d = DayKey.adding(i, to: day, calendar: calendar)
             guard d <= today else { break }
             if entry(d)?.flow != nil { continue }
+            change.record(d, entry(d))
             var e = entry(d) ?? CycleDay(day: d)
             e.flow = i < 2 ? .medium : .light
             e.source = .app
             set(e)
         }
+        return change
+    }
+
+    /// The logged period that includes `day`, if any.
+    public func period(containing day: String, calendar: Calendar = .current) -> Period? {
+        let latest = max(day, days.last?.day ?? day)
+        return CycleStats(self, today: latest, calendar: calendar).periods.first { $0.contains(day) }
+    }
+
+    /// Clears flow from every day of the period that includes `day`. Symptoms, notes,
+    /// tests and temperatures stay. Returns what it changed, or nil when `day` isn't in a period.
+    public mutating func removePeriod(containing day: String, calendar: Calendar = .current) -> CycleChange? {
+        guard let p = period(containing: day, calendar: calendar) else { return nil }
+        var change = CycleChange(hiddenBefore: hiddenHealthDays)
+        for e in days where e.day >= p.start && e.day <= p.end && e.flow != nil {
+            change.record(e.day, e)
+            var cleared = e
+            cleared.flow = nil
+            cleared.source = .app
+            if e.source == .health { hiddenHealthDays.insert(e.day) }
+            set(cleared, fromHealth: true)
+        }
+        return change.days.isEmpty ? nil : change
+    }
+
+    /// Puts back exactly the days a change touched, as they were before it.
+    public mutating func undo(_ change: CycleChange) {
+        let touched = Set(change.days)
+        days.removeAll { touched.contains($0.day) }
+        days.append(contentsOf: change.before)
+        days.sort { $0.day < $1.day }
+        hiddenHealthDays = change.hiddenBefore
     }
 
     /// Ends the period that's running on `day`: removes flow logged after it.
@@ -159,9 +209,29 @@ public struct CycleData: Codable, Hashable, Sendable {
         let stats = CycleStats(self, today: latest, calendar: calendar)
         guard let current = stats.periods.first(where: { $0.contains(day) }) else { return }
         for i in days.indices where days[i].day > day && days[i].day <= current.end && days[i].flow?.countsAsPeriod == true {
+            if days[i].source == .health { hiddenHealthDays.insert(days[i].day) }
             days[i].flow = nil
         }
         days.removeAll { $0.isEmpty }
+    }
+}
+
+/// What one action did to the cycle log, so it can be undone.
+public struct CycleChange: Hashable, Sendable {
+    /// Every day the action touched.
+    public var days: [String] = []
+    /// Those days as they were before; a day missing here had no entry.
+    public var before: [CycleDay] = []
+    public var hiddenBefore: Set<String> = []
+
+    public init(hiddenBefore: Set<String> = []) {
+        self.hiddenBefore = hiddenBefore
+    }
+
+    mutating func record(_ day: String, _ entry: CycleDay?) {
+        guard !days.contains(day) else { return }
+        days.append(day)
+        if let entry { before.append(entry) }
     }
 }
 

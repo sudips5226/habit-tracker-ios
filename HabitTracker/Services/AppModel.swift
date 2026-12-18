@@ -302,11 +302,50 @@ final class AppModel {
         if e.flow != before { pushCycleToHealth([e.day]) }
     }
 
+    /// Shown for a few seconds after a change to the period log, with an Undo button.
+    struct CycleUndoOffer: Identifiable {
+        let id = UUID()
+        let message: String
+        let change: CycleChange
+    }
+    var cycleUndo: CycleUndoOffer?
+
     func startPeriod(on day: String) {
-        let before = Set(data.cycle.days.filter { $0.flow != nil }.map(\.day))
-        change { $0.cycle.startPeriod(on: day, through: today) }
-        let after = Set(data.cycle.days.filter { $0.flow != nil }.map(\.day))
-        pushCycleToHealth(Array(after.subtracting(before)))
+        let change = editCycle { $0.startPeriod(on: day, through: today) }
+        if !change.days.isEmpty { offerUndo("Period start logged", change) }
+    }
+
+    /// Clears flow from the whole period that includes `day`, here and in Apple Health.
+    func removePeriod(containing day: String) {
+        if let change = editCycle({ $0.removePeriod(containing: day) }) {
+            offerUndo("Period removed", change)
+        }
+    }
+
+    func undoCycleChange() {
+        guard let offer = cycleUndo else { return }
+        cycleUndo = nil
+        _ = editCycle { $0.undo(offer.change) }
+    }
+
+    private func offerUndo(_ message: String, _ change: CycleChange) {
+        let offer = CycleUndoOffer(message: message, change: change)
+        cycleUndo = offer
+        Task {
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            if cycleUndo?.id == offer.id { cycleUndo = nil }
+        }
+    }
+
+    /// Applies a change to the cycle log and sends every day whose flow changed to Apple Health.
+    private func editCycle<T>(_ edit: (inout CycleData) -> T) -> T {
+        let before = Dictionary(data.cycle.days.map { ($0.day, $0.flow) }, uniquingKeysWith: { a, _ in a })
+        var result: T!
+        change { result = edit(&$0.cycle) }
+        let after = Dictionary(data.cycle.days.map { ($0.day, $0.flow) }, uniquingKeysWith: { a, _ in a })
+        let changed = Set(before.keys).union(after.keys).filter { (before[$0] ?? nil) != (after[$0] ?? nil) }
+        pushCycleToHealth(Array(changed))
+        return result
     }
 
     func endPeriod(on day: String) {
@@ -331,6 +370,7 @@ final class AppModel {
             $0.cycle.days = []
             $0.cycle.healthTemperatures = [:]
             $0.cycle.healthPositiveLH = []
+            $0.cycle.hiddenHealthDays = []
         }
     }
 
@@ -368,17 +408,18 @@ final class AppModel {
             change { data in
                 data.cycle.healthTemperatures = signs.temperatures
                 data.cycle.healthPositiveLH = signs.positiveTests
-                for (day, flow) in fromHealth {
+                // Days cleared here stay cleared: Habits can't delete what another app saved to Health.
+                for (day, flow) in fromHealth where !data.cycle.hiddenHealthDays.contains(day) {
                     var e = data.cycle.entry(day) ?? CycleDay(day: day, source: .health)
                     if e.flow == nil || e.source == .health {
                         e.flow = flow
                         e.source = .health
-                        data.cycle.set(e)
+                        data.cycle.set(e, fromHealth: true)
                     }
                 }
                 for var e in data.cycle.days where e.source == .health && e.flow != nil && fromHealth[e.day] == nil {
                     e.flow = nil
-                    data.cycle.set(e)
+                    data.cycle.set(e, fromHealth: true)
                 }
             }
         } catch {
@@ -392,7 +433,8 @@ final class AppModel {
         let latest = cycle.days.last?.day ?? today
         let starts = Set(CycleStats(cycle, today: max(latest, today)).periods.map(\.start))
         Task {
-            for day in days.sorted() {
+            // Days that came from Health are already there; writing them would make a second copy.
+            for day in days.sorted() where cycle.entry(day)?.source != .health {
                 let flow = cycle.entry(day)?.flow
                 do {
                     try await health.saveCycleDay(day, flow: flow, periodStart: starts.contains(day))

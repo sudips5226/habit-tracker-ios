@@ -41,6 +41,13 @@ struct CycleView: View {
                 }
             }
         }
+        .overlay(alignment: .bottom) {
+            if let offer = model.cycleUndo, !needsUnlock {
+                undoBar(offer)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: model.cycleUndo?.id)
         .sheet(item: Binding(get: { logDay.map(DayID.init) }, set: { logDay = $0?.day })) { id in
             DayLogSheet(day: id.day)
         }
@@ -55,6 +62,24 @@ struct CycleView: View {
     struct DayID: Identifiable {
         let day: String
         var id: String { day }
+    }
+
+    /// Shown for a few seconds after logging or removing a period, so a wrong tap is easy to take back.
+    private func undoBar(_ offer: AppModel.CycleUndoOffer) -> some View {
+        HStack {
+            Text(offer.message)
+                .font(.subheadline)
+            Spacer()
+            Button("Undo") { model.undoCycleChange() }
+                .font(.subheadline.weight(.semibold))
+                .tint(.pink)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(.regularMaterial, in: Capsule())
+        .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
     }
 
     // MARK: Lock
@@ -397,6 +422,7 @@ struct DayLogSheet: View {
     @State private var lhTest: LHTest?
     @State private var temperature = ""
     @State private var loaded = false
+    @State private var confirmRemove = false
 
     private func chip(_ s: CycleSymptom) -> some View {
         let on = symptoms.contains(s)
@@ -470,6 +496,25 @@ struct DayLogSheet: View {
                     TextField("Anything to remember", text: $note, axis: .vertical)
                         .lineLimit(2...5)
                 }
+                if let period = model.cycle.period(containing: day) {
+                    Section {
+                        Button("Remove this period", role: .destructive) { confirmRemove = true }
+                    } footer: {
+                        Text("For a period logged by mistake. Clears flow from \(Self.range(period)). Symptoms, notes, tests and temperatures stay.")
+                    }
+                    .confirmationDialog("Remove the period from \(Self.range(period))?",
+                                        isPresented: $confirmRemove, titleVisibility: .visible) {
+                        Button("Remove period", role: .destructive) {
+                            model.removePeriod(containing: day)
+                            dismiss()
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text((model.cycle.syncHealth
+                              ? "The days Habits saved to Apple Health are removed there too. Days added in Health another way stay in Health, but Habits won't use them. "
+                              : "") + "You can undo this for a few seconds after.")
+                    }
+                }
             }
             .navigationTitle(day == model.today ? "Today" : CycleView.shortDate(day))
             .navigationBarTitleDisplayMode(.inline)
@@ -502,6 +547,10 @@ struct DayLogSheet: View {
             }
         }
         .presentationDetents([.large])
+    }
+
+    static func range(_ p: Period) -> String {
+        p.start == p.end ? CycleView.shortDate(p.start) : "\(CycleView.shortDate(p.start)) to \(CycleView.shortDate(p.end))"
     }
 }
 

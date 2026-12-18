@@ -35,7 +35,9 @@ The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project
   cycles, recent ones weigh more, a missed period doesn't drag the average), show a date range that
   widens when cycles are irregular, and learn the gap between ovulation and the period from
   ovulation tests and waking temperatures logged in the app or read from Apple Health (including
-  Apple Watch wrist temperature). They're estimates, not birth control. Optional: a heads-up 1 to 7 days before, a Face ID
+  Apple Watch wrist temperature). They're estimates, not birth control. A period logged by mistake
+  can be undone for a few seconds after the tap, or removed later by tapping any of its days and
+  choosing "Remove this period" (flow is cleared; symptoms and notes stay). Optional: a heads-up 1 to 7 days before, a Face ID
   lock, and two-way sync of period days with Apple Health (off by default). Cycle data stays on the
   iPhone, isn't shown in widgets or on the watch, and is in the backup file.
 - **Widgets:** a water widget (small and medium) with a + button that adds a glass without opening

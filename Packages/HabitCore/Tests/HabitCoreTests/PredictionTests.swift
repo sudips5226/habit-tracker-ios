@@ -148,3 +148,4 @@ final class PredictionTests: XCTestCase {
         XCTAssertFalse(back.ringsAsAlarm)
     }
 }
+
