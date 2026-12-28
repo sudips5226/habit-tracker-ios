@@ -42,7 +42,7 @@
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>app.habittracker.refresh</string>
+		<string>app.tinystride.refresh</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

@@ -6,7 +6,7 @@ import Foundation
 /// the ID in Info.plist we also look at the groups the install was actually
 /// provisioned with (embedded.mobileprovision). Copied from UnboxR.
 enum AppGroup {
-    static let defaultIdentifier = "group.app.habittracker"
+    static let defaultIdentifier = "group.app.tinystride"
 
     static let identifier: String? = {
         var candidates: [String] = []

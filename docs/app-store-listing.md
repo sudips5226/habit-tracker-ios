@@ -5,7 +5,7 @@ Character limits are Apple's. The name is still a placeholder.
 
 ## Name and subtitle
 
-- **Name (30):** Habits _(placeholder; the real name has to be picked before the first upload)_
+- **Name (30):** Tinystride _(Sudip picked it on Dec 28; if App Store Connect says it's taken, try "Tinystride: Habit Tracker")_
 - **Subtitle (30):** Steps, water and daily habits
 
 ## Promotional text (170)
@@ -61,7 +61,7 @@ PRIVATE BY DESIGN
 Everything stays on your iPhone and Apple Watch. No account, no ads, no analytics, and health data
 is never stored in iCloud.
 
-Habits works with Apple Health. It reads steps, exercise minutes, workouts and sleep only with your
+Tinystride works with Apple Health. It reads steps, exercise minutes, workouts and sleep only with your
 permission, and syncs period days only if you turn that on.
 
 Period predictions are estimates. They aren't medical advice and can't be used as birth control.
@@ -78,9 +78,9 @@ habit,tracker,steps,water,hydration,period,cycle,streak,routine,reminder,daily,g
 ## In-app purchase
 
 - **Type:** Non-consumable
-- **Product ID:** app.habittracker.pro (must match the app; change both together if the bundle ID changes)
+- **Product ID:** app.tinystride.pro (must match the app; change both together if the bundle ID changes)
 - **Reference name:** Pro
-- **Display name (35):** Habits Pro
+- **Display name (35):** Tinystride Pro
 - **Description (55):** Look-back, sleep, dev time, Watch app and more
 - **Price:** ₹499 (the closest price point Apple offers in India, with matching prices elsewhere)
 - **Family Sharing:** on
@@ -101,7 +101,7 @@ time (check the wording when filling it in; it may raise the rating above 4+).
 
 ## Notes for App Review
 
-> Habits reads steps, exercise minutes, workouts and sleep from HealthKit to fill in daily habits.
+> Tinystride reads steps, exercise minutes, workouts and sleep from HealthKit to fill in daily habits.
 > The optional period tracker (Settings > Cycle) can also read and write menstrual flow, but only
 > after the user turns on "Sync with Apple Health" in cycle settings. All data stays on the device. Health access can be skipped; the habits then work
 > by hand. The Pro unlock is a single non-consumable purchase (Settings > Unlock Pro). No account

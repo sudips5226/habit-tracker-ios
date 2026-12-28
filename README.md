@@ -1,10 +1,10 @@
-# Habits (working name)
+# Tinystride
 
 A small health-habit app for iPhone: steps from Apple Health with an evening reminder when you're
 behind, exercise, an "ate well today" tick, water, and up to 3 habits of your own. Every reminder
 has its own switch and time. Everything stays on the phone: no account, no server, no ads, no tracking.
 
-The name is a placeholder. It's set in one place: `APP_DISPLAY_NAME` in `project.yml`.
+The name on the Home Screen is set in one place: `APP_DISPLAY_NAME` in `project.yml`.
 
 ## What's in this build
 
@@ -78,6 +78,10 @@ app's Settings shows a note. A signed TestFlight or App Store build always has i
 
 ## Install on your iPhone (no Mac needed)
 
+From build 11 the app is Tinystride (bundle ID `app.tinystride`), so it installs as a new app next to
+an older "Habits" copy. To keep your data: in the old app, Settings > Backup > save a backup; in
+Tinystride, Settings > Backup > Restore. Then delete the old app.
+
 1. Open the latest [Release](../../releases) and download **HabitTracker-unsigned.ipa**.
 2. On a Windows PC or Mac, install it with **Sideloadly** using your Apple ID.
 3. On the iPhone, turn on **Settings › Privacy & Security › Developer Mode**, then trust your Apple ID under
@@ -115,8 +119,8 @@ xcodegen generate
 open HabitTracker.xcodeproj
 ```
 
-Choose your Team under **Signing & Capabilities**. The App Group is `group.app.habittracker`;
-the bundle ID `app.habittracker` is a placeholder until the name is picked.
+Choose your Team under **Signing & Capabilities**. The App Group is `group.app.tinystride`;
+the bundle ID is `app.tinystride` (it can't change after the first TestFlight upload).
 
 ## Project layout
 

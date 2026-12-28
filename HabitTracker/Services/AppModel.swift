@@ -11,7 +11,7 @@ import WidgetKit
 @Observable
 final class AppModel {
     static let shared = AppModel()
-    static let refreshTaskID = "app.habittracker.refresh"
+    static let refreshTaskID = "app.tinystride.refresh"
 
     private(set) var data: AppData
     private(set) var index: DayIndex
@@ -109,7 +109,7 @@ final class AppModel {
     var isPro: Bool { data.settings.proUnlocked }
 
     var displayName: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Habits"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Tinystride"
     }
 
     // MARK: - Changing

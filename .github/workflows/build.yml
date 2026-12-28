@@ -136,7 +136,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Habits (build ${{ github.run_number }})
+          name: Tinystride (build ${{ github.run_number }})
           body: |
             Unsigned iPhone app. Download **HabitTracker-unsigned.ipa** below and install it with
             Sideloadly (Windows/Mac) using your Apple ID. See the README for step-by-step instructions.

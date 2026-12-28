@@ -16,8 +16,8 @@ touches Apple's systems, money or something public, so nothing there happens unt
 
 1. **The app's name.** It's needed for the listing, and the bundle ID should match before the first
    upload, because a bundle ID can't change once an app exists in App Store Connect. Today:
-   `app.habittracker` (app), `.widgets`, `.watchkitapp`, `.watchkitapp.widgets`, App Group
-   `group.app.habittracker`, product `app.habittracker.pro`. The display name lives in
+   `app.tinystride` (app), `.widgets`, `.watchkitapp`, `.watchkitapp.widgets`, App Group
+   `group.app.tinystride`, product `app.tinystride.pro`. The display name lives in
    `APP_DISPLAY_NAME` in `project.yml`.
 2. **Support email** for the privacy policy and the listing.
 3. **Where the privacy policy is hosted.** The repo is public, so the file's GitHub page works as a

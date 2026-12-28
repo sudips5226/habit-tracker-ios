@@ -66,8 +66,8 @@ jobs:
           mkdir -p shots
           n=1
           for screen in today lookback detail reminders settings cycle; do
-            xcrun simctl terminate "$PHONE" app.habittracker 2>/dev/null || true
-            xcrun simctl launch "$PHONE" app.habittracker -screenshots -screen "$screen"
+            xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
+            xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
             sleep 8
             xcrun simctl io "$PHONE" screenshot "shots/iphone-0$n-$screen.png"
             n=$((n+1))
@@ -92,8 +92,8 @@ jobs:
           xcrun simctl install "$WATCH" "$WATCHAPP"
           n=1
           for page in water habits; do
-            xcrun simctl terminate "$WATCH" app.habittracker.watchkitapp 2>/dev/null || true
-            xcrun simctl launch "$WATCH" app.habittracker.watchkitapp -screenshots -screen "$page"
+            xcrun simctl terminate "$WATCH" app.tinystride.watchkitapp 2>/dev/null || true
+            xcrun simctl launch "$WATCH" app.tinystride.watchkitapp -screenshots -screen "$page"
             sleep 10
             xcrun simctl io "$WATCH" screenshot "shots/watch-0$n-$page.png"
             n=$((n+1))

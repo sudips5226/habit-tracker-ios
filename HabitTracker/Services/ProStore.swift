@@ -19,7 +19,7 @@ import StoreKit
 @Observable
 final class ProStore {
     static let shared = ProStore()
-    static let productID = "app.habittracker.pro"
+    static let productID = "app.tinystride.pro"
 
     enum State: Equatable {
         case loading, ready, unavailable, purchasing, pending

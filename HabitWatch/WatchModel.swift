@@ -44,7 +44,7 @@ final class WatchModel {
     static var startsOnHabits: Bool { ProcessInfo.processInfo.arguments.contains("habits") }
 
     var displayName: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Habits"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Tinystride"
     }
 
     var water: Glance.Item? { snapshot?.water(on: today, pending: pending) }

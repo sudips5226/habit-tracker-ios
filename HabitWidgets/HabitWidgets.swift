@@ -223,7 +223,7 @@ struct StepsWidgetView: View {
 
 struct WaterControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "app.habittracker.water-control") {
+        StaticControlConfiguration(kind: "app.tinystride.water-control") {
             ControlWidgetButton(action: LogWaterFromControlIntent()) {
                 Label("Log Water", systemImage: "drop.fill")
             }

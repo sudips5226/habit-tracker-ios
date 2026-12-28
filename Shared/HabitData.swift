@@ -5,7 +5,7 @@ import HabitCore
 extension Notification.Name {
     /// Posted when something other than the app's screens changed the saved data
     /// (a Siri or Shortcuts action run inside the app's process).
-    static let habitDataChanged = Notification.Name("app.habittracker.dataChanged")
+    static let habitDataChanged = Notification.Name("app.tinystride.dataChanged")
 }
 
 /// Reading and writing the saved habits from places that aren't the app's screens:

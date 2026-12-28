@@ -19,8 +19,8 @@ packages:
 
 settingGroups:
   common:
-    APP_DISPLAY_NAME: Habits
-    APP_GROUP_ID: group.app.habittracker
+    APP_DISPLAY_NAME: Tinystride
+    APP_GROUP_ID: group.app.tinystride
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
@@ -56,7 +56,7 @@ targets:
       base:
         INFOPLIST_FILE: HabitTracker/Info.plist
         CODE_SIGN_ENTITLEMENTS: HabitTracker/HabitTracker.entitlements
-        PRODUCT_BUNDLE_IDENTIFIER: app.habittracker
+        PRODUCT_BUNDLE_IDENTIFIER: app.tinystride
         PRODUCT_NAME: HabitTracker
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -79,7 +79,7 @@ targets:
       base:
         INFOPLIST_FILE: HabitWidgets/Info.plist
         CODE_SIGN_ENTITLEMENTS: HabitWidgets/HabitWidgets.entitlements
-        PRODUCT_BUNDLE_IDENTIFIER: app.habittracker.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: app.tinystride.widgets
         PRODUCT_NAME: HabitWidgets
 
   # Apple Watch app (Pro): a big + water button, today's habits, steps from
@@ -101,7 +101,7 @@ targets:
       base:
         INFOPLIST_FILE: HabitWatch/Info.plist
         CODE_SIGN_ENTITLEMENTS: HabitWatch/HabitWatch.entitlements
-        PRODUCT_BUNDLE_IDENTIFIER: app.habittracker.watchkitapp
+        PRODUCT_BUNDLE_IDENTIFIER: app.tinystride.watchkitapp
         PRODUCT_NAME: HabitWatch
         TARGETED_DEVICE_FAMILY: "4"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -124,6 +124,6 @@ targets:
       base:
         INFOPLIST_FILE: HabitWatchWidgets/Info.plist
         CODE_SIGN_ENTITLEMENTS: HabitWatchWidgets/HabitWatchWidgets.entitlements
-        PRODUCT_BUNDLE_IDENTIFIER: app.habittracker.watchkitapp.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: app.tinystride.watchkitapp.widgets
         PRODUCT_NAME: HabitWatchWidgets
         TARGETED_DEVICE_FAMILY: "4"

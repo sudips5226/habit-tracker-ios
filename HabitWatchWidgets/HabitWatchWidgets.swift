@@ -48,7 +48,7 @@ struct WatchProvider: TimelineProvider {
 
 struct WaterComplication: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "app.habittracker.watch.water", provider: WatchProvider()) { entry in
+        StaticConfiguration(kind: "app.tinystride.watch.water", provider: WatchProvider()) { entry in
             ComplicationView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }

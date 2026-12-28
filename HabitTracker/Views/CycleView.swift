@@ -511,7 +511,7 @@ struct DayLogSheet: View {
                         Button("Cancel", role: .cancel) {}
                     } message: {
                         Text((model.cycle.syncHealth
-                              ? "The days Habits saved to Apple Health are removed there too. Days added in Health another way stay in Health, but Habits won't use them. "
+                              ? "The days \(model.displayName) saved to Apple Health are removed there too. Days added in Health another way stay in Health, but \(model.displayName) won't use them. "
                               : "") + "You can undo this for a few seconds after.")
                     }
                 }

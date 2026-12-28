@@ -31,9 +31,9 @@ public enum Backup {
         return try e.encode(File(format: format, version: AppData.currentVersion, exported: now, data: copy))
     }
 
-    /// "Habits backup 2026-12-17.json"
+    /// "Tinystride backup 2026-12-17.json"
     public static func fileName(day: String) -> String {
-        "Habits backup \(day).\(fileExtension)"
+        "Tinystride backup \(day).\(fileExtension)"
     }
 
     /// Reads a backup file. Throws `Problem` when it isn't one.

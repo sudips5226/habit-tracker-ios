@@ -4,34 +4,32 @@ Pushes to `main` still build only the unsigned copy for Sideloadly. A signed bui
 runs only when you start it: GitHub > Actions > **Upload to TestFlight** > Run workflow.
 Everything here can be done from a Windows PC and an iPhone. No Mac needed.
 
-In the examples below the bundle ID is `app.daystrong`. Use the one that matches the app's name.
+The app is **Tinystride**, and every value below is the real one.
 
 ## What TestFlight needs now (only you can do these, in this order)
 
-1. **Pick the app's name**, then set the bundle ID to match. The bundle ID can never change after
-   the first upload, and customers don't see it. Claude can do this, or run in Git Bash:
-   `sh scripts/set-bundle-id.sh app.daystrong`. The name on the Home Screen is `APP_DISPLAY_NAME`
-   in `project.yml`. The upload refuses to run while the bundle ID is still `app.habittracker`.
+1. **Name and bundle ID: done.** The name is Tinystride (picked Dec 28) and the bundle ID is
+   `app.tinystride`. It can never change after the first upload, and customers don't see it.
 
 2. **Register the IDs.** developer.apple.com > Certificates, Identifiers & Profiles > Identifiers > **+**.
    Make the App Group first, then the four App IDs (type App, Bundle ID "Explicit"):
 
    | Type | Identifier | Description | Capabilities to tick |
    |---|---|---|---|
-   | App Groups | `group.app.daystrong` | Daystrong group | |
-   | App ID | `app.daystrong` | Daystrong | **HealthKit**, **App Groups** (pick the group above) |
-   | App ID | `app.daystrong.widgets` | Daystrong widgets | **App Groups** |
-   | App ID | `app.daystrong.watchkitapp` | Daystrong watch | **HealthKit**, **App Groups** |
-   | App ID | `app.daystrong.watchkitapp.widgets` | Daystrong watch widgets | **App Groups** |
+   | App Groups | `group.app.tinystride` | Tinystride group | |
+   | App ID | `app.tinystride` | Tinystride | **HealthKit**, **App Groups** (pick the group above) |
+   | App ID | `app.tinystride.widgets` | Tinystride widgets | **App Groups** |
+   | App ID | `app.tinystride.watchkitapp` | Tinystride watch | **HealthKit**, **App Groups** |
+   | App ID | `app.tinystride.watchkitapp.widgets` | Tinystride watch widgets | **App Groups** |
 
-   For App Groups, after ticking it press **Configure** (or Edit) and select `group.app.daystrong`.
+   For App Groups, after ticking it press **Configure** (or Edit) and select `group.app.tinystride`.
    In-App Purchase is on for every App ID already. Nothing else is needed: alarms (AlarmKit),
    notifications, widgets, Siri shortcuts and the watch link don't need a capability.
 
 3. **Create the app record.** App Store Connect > Apps > **+** > New App.
-   - Platforms: iOS. Name: the app's name (it can change until the first App Store release; if
-     Apple says it's taken, add a subtitle-like part such as `Daystrong: Habit Tracker`).
-   - Primary language: English (U.S.). Bundle ID: `app.daystrong`. SKU: `HABITS001`.
+   - Platforms: iOS. Name: `Tinystride` (it can change until the first App Store release; if
+     Apple says it's taken, use `Tinystride: Habit Tracker`).
+   - Primary language: English (U.S.). Bundle ID: `app.tinystride`. SKU: `TINYSTRIDE001`.
      User access: Full Access.
 
 4. **API key.** The key from UnboxR's TestFlight setup works here too (same Apple team), if you
@@ -70,7 +68,7 @@ Export compliance: the app declares it uses no encryption of its own
 
 - Support email, and the privacy policy hosted at a public web address (`docs/privacy-policy.md`).
 - Paid Apps agreement, tax and banking in App Store Connect > Business, then the ₹499 Pro in-app
-  purchase (`app.daystrong.pro`, Non-Consumable, Family Sharing on). After that, Pro can be bought
+  purchase (`app.tinystride.pro`, Non-Consumable, Family Sharing on). After that, Pro can be bought
   in TestFlight with a sandbox account too.
 - The final icon (today's is a placeholder), screenshots, the age rating, the privacy label and
   the listing text from `docs/app-store-listing.md`.
