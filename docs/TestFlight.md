@@ -11,7 +11,9 @@ The app is **Tinystride**, and every value below is the real one.
 1. **Name and bundle ID: done.** The name is Tinystride (picked Dec 28) and the bundle ID is
    `app.tinystride`. It can never change after the first upload, and customers don't see it.
 
-2. **Register the IDs.** developer.apple.com > Certificates, Identifiers & Profiles > Identifiers > **+**.
+2. **Register the IDs: done Dec 28.** The group and all four App IDs below are registered, with
+   the capabilities shown and each App ID linked to `group.app.tinystride`. Kept for reference:
+   developer.apple.com > Certificates, Identifiers & Profiles > Identifiers > **+**.
    Make the App Group first, then the four App IDs (type App, Bundle ID "Explicit"):
 
    | Type | Identifier | Description | Capabilities to tick |
@@ -26,7 +28,7 @@ The app is **Tinystride**, and every value below is the real one.
    In-App Purchase is on for every App ID already. Nothing else is needed: alarms (AlarmKit),
    notifications, widgets, Siri shortcuts and the watch link don't need a capability.
 
-3. **Create the app record.** App Store Connect > Apps > **+** > New App.
+3. **Create the app record (yours: Claude's browser can't open App Store Connect).** App Store Connect > Apps > **+** > New App.
    - Platforms: iOS. Name: `Tinystride` (it can change until the first App Store release; if
      Apple says it's taken, use `Tinystride: Habit Tracker`).
    - Primary language: English (U.S.). Bundle ID: `app.tinystride`. SKU: `TINYSTRIDE001`.
@@ -61,6 +63,26 @@ The app is **Tinystride**, and every value below is the real one.
    - Pro: Settings > Pro has a **Pro for testing** switch in TestFlight builds, because the
      in-app purchase isn't created yet. It never shows in the App Store version.
 
+## Letting your wife test it
+
+Internal testing is the simpler way, because she gets each build as soon as it's processed, with
+no review. She has to be a user on your App Store Connect team first:
+
+1. App Store Connect > Users and Access > **+**. Enter her name and the email of her Apple Account
+   (the one she signs in to on her iPhone). Pick a small role such as **Marketing**, and under
+   Apps give her access to Tinystride only.
+2. She accepts the invitation email from Apple.
+3. TestFlight > Internal Testing > your group > **Invite Testers**, tick her, **Add**.
+4. She installs the **TestFlight** app on her iPhone and taps the invite to install Tinystride.
+
+The other way is External Testing: TestFlight > **+** next to External Testing, add her email.
+That needs no team account for her, but the first build waits for Apple's Beta App Review, and
+it needs the test information filled in first (a short beta description, what to test, and a
+feedback email). Up to 10,000 people can test this way, so it's the way for testers beyond family.
+
+Either way a build lasts 90 days, and her data stays on her phone. If she already uses the
+sideloaded copy, her habits move over with Backup and Restore, as in step 7.
+
 Export compliance: the app declares it uses no encryption of its own
 (`ITSAppUsesNonExemptEncryption` = NO), so App Store Connect doesn't ask about it for each build.
 
@@ -73,8 +95,6 @@ Export compliance: the app declares it uses no encryption of its own
 - The final icon (today's is a placeholder), screenshots, the age rating, the privacy label and
   the listing text from `docs/app-store-listing.md`.
 - The build sent to App Review: run the workflow with **Pro for testing unticked**.
-- Testers outside your developer team (External Testing) need a short Beta App Review and a
-  feedback email; internal testing with yourself doesn't.
 
 ## Notes
 
