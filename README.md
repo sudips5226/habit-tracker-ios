@@ -92,6 +92,11 @@ sideloading depends on Sideloadly and the Apple ID it signs with. If Apple Healt
 connected, the app says so and steps and exercise become habits you log by hand; everything
 else works. A signed build (TestFlight or App Store) always has them.
 
+## TestFlight
+
+A signed build for TestFlight is made only by hand (Actions > Upload to TestFlight). The one-time
+setup in App Store Connect and GitHub is in `docs/TestFlight.md`.
+
 ## How the build works
 
 Every push to `main` runs `.github/workflows/build.yml`:

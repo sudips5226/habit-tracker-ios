@@ -1,0 +1,212 @@
+name: Upload to TestFlight
+
+# Builds a signed App Store version and uploads it to App Store Connect (TestFlight).
+# Only started by hand: Actions tab > "Upload to TestFlight" > Run workflow. Step-by-step
+# setup is in docs/TestFlight.md. No Mac needed: Xcode signs with Apple's cloud-managed
+# certificate using an App Store Connect API key.
+#
+# This repo is public, so the workflow is locked down:
+#  - it has no push or pull_request trigger. Only people with write access to the repo
+#    (Sudip) can start it, and secrets are never given to pull requests from forks;
+#  - it runs only from the main branch;
+#  - the four secrets are passed only to the steps that need them, never to the step
+#    that downloads XcodeGen;
+#  - the key file lives in the runner's temp folder and is deleted at the end, and
+#    no logs or build files are uploaded as artifacts.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   APPLE_TEAM_ID     10-character Team ID (developer.apple.com > Membership details)
+#   ASC_KEY_ID        the App Store Connect API key's Key ID (Admin access)
+#   ASC_ISSUER_ID     the Issuer ID shown above the keys list
+#   ASC_PRIVATE_KEY   the full text of the AuthKey_XXXX.p8 file
+
+on:
+  workflow_dispatch:
+    inputs:
+      pro_test_switch:
+        description: "Include the Pro for testing switch (TestFlight only). Untick for the build sent to App Review."
+        type: boolean
+        default: true
+      check_only:
+        description: "Only check that the store build compiles, without signing or uploading (needs no secrets)."
+        type: boolean
+        default: false
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      # Every upload needs a new build number; this counts up with each run of this workflow.
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check the setup
+        env:
+          CHECK_ONLY: ${{ inputs.check_only }}
+          HAS_TEAM: ${{ secrets.APPLE_TEAM_ID != '' }}
+          HAS_KEY_ID: ${{ secrets.ASC_KEY_ID != '' }}
+          HAS_ISSUER: ${{ secrets.ASC_ISSUER_ID != '' }}
+          HAS_KEY: ${{ secrets.ASC_PRIVATE_KEY != '' }}
+        run: |
+          if [ "$CHECK_ONLY" = "true" ]; then echo "Check only: no signing, no upload."; exit 0; fi
+          missing=""
+          [ "$HAS_TEAM" = "true" ] || missing="$missing APPLE_TEAM_ID"
+          [ "$HAS_KEY_ID" = "true" ] || missing="$missing ASC_KEY_ID"
+          [ "$HAS_ISSUER" = "true" ] || missing="$missing ASC_ISSUER_ID"
+          [ "$HAS_KEY" = "true" ] || missing="$missing ASC_PRIVATE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. See docs/TestFlight.md."
+            exit 1
+          fi
+          if grep -qE "PRODUCT_BUNDLE_IDENTIFIER: app\.habittracker$" project.yml; then
+            echo "::error::The bundle ID is still the app.habittracker placeholder. Set the real one first: sh scripts/set-bundle-id.sh app.yourname (see docs/TestFlight.md)."
+            exit 1
+          fi
+
+      - name: Use the newest stable Xcode on the runner
+        run: |
+          LATEST=$(ls -d /Applications/Xcode_*.app | grep -viE "beta|rc|release_candidate" | sort -V | tail -1)
+          echo "Selecting $LATEST"
+          sudo xcode-select -s "$LATEST"
+          xcodebuild -version
+
+      - name: Generate Xcode project
+        run: |
+          if curl -fsSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip \
+             && unzip -q xcodegen.zip -d xcodegen-dl; then
+            XG=$(find xcodegen-dl -type f -name xcodegen -perm -u+x | head -1)
+          fi
+          if [ -z "$XG" ]; then brew install xcodegen; XG=xcodegen; fi
+          "$XG" generate
+          rm -rf xcodegen.zip xcodegen-dl
+
+      - name: Choose the Swift flags
+        env:
+          PRO_SWITCH: ${{ inputs.pro_test_switch }}
+        run: |
+          # Never SIDELOAD here. TESTFLIGHT_PRO_SWITCH only shows the switch when the app
+          # runs from TestFlight (see HabitTracker/Services/ProStore.swift).
+          if [ "$PRO_SWITCH" = "true" ]; then FLAGS='$(inherited) TESTFLIGHT_PRO_SWITCH'; else FLAGS='$(inherited)'; fi
+          echo "SWIFT_FLAGS=$FLAGS" >> "$GITHUB_ENV"
+          echo "Swift flags: $FLAGS"
+
+      - name: Compile the store build (check only)
+        if: inputs.check_only
+        run: |
+          xcodebuild archive \
+            -project HabitTracker.xcodeproj \
+            -scheme HabitTracker \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/HabitTracker.xcarchive" \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="$SWIFT_FLAGS" \
+            > archive.log 2>&1 || {
+              echo "::group::Errors"; grep -E -B2 -A8 "error:" archive.log | head -300; echo "::endgroup::"
+              tail -80 archive.log; exit 1; }
+          APP="$RUNNER_TEMP/HabitTracker.xcarchive/Products/Applications/HabitTracker.app"
+          echo "Store build compiles. Contents:"; ls "$APP/PlugIns" "$APP/Watch" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" \
+            -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+
+      - name: Save the API key
+        if: ${{ !inputs.check_only }}
+        env:
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/keys/AuthKey.p8"
+          echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: Remove old CI development certificates
+        # Xcode needs a development certificate to archive. Each run is a new machine, so the
+        # one made last time can't be used and blocks making a new one. See the script.
+        if: ${{ !inputs.check_only }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages pyjwt cryptography \
+            || python3 -m pip install --quiet pyjwt cryptography
+          python3 .github/scripts/revoke_ci_dev_certs.py
+
+      - name: Archive (signed)
+        if: ${{ !inputs.check_only }}
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild archive \
+            -project HabitTracker.xcodeproj \
+            -scheme HabitTracker \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/HabitTracker.xcarchive" \
+            -skipPackagePluginValidation -skipMacroValidation \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="$SWIFT_FLAGS" \
+            > archive.log 2>&1 || {
+              echo "::group::Errors"; grep -E -B2 -A8 "error:" archive.log | head -300; echo "::endgroup::"
+              tail -80 archive.log; exit 1; }
+          echo "Archived build $BUILD_NUMBER"
+
+      - name: Upload to App Store Connect
+        if: ${{ !inputs.check_only }}
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/HabitTracker.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > export.log 2>&1 || {
+              echo "::group::Errors"; grep -E -B2 -A8 "error" export.log | head -200; echo "::endgroup::"
+              tail -80 export.log; exit 1; }
+          tail -20 export.log
+          echo "Uploaded build $BUILD_NUMBER. It shows in App Store Connect > TestFlight after Apple processes it (usually 10 to 30 minutes)."
+
+      - name: Remove the API key and build files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys" "$RUNNER_TEMP/export" "$RUNNER_TEMP/ExportOptions.plist"

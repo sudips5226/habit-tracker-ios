@@ -23,6 +23,12 @@ touches Apple's systems, money or something public, so nothing there happens unt
 3. **Where the privacy policy is hosted.** The repo is public, so the file's GitHub page works as a
    URL; GitHub Pages (repo Settings > Pages, from `docs/`) gives a cleaner one.
 
+## TestFlight (Dec 28: Sudip asked to prepare it)
+
+The repo is ready: `.github/workflows/testflight.yml` makes a signed build and uploads it, and
+`docs/TestFlight.md` lists his steps in order with the exact values. Items 2, 5 and 6 below are
+covered there.
+
 ## Needs Sudip's yes (in this order)
 
 1. In App Store Connect: accept the Paid Apps agreement and fill in tax and banking (needed for the

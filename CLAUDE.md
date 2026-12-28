@@ -15,7 +15,7 @@
 - `HabitWidgets/`: widget extension (water and steps widgets, Lock Screen widgets, Control Center button). It reads `Glance` from HabitCore and never talks to Apple Health.
 - `Shared/`: compiled into both the app and the widgets: App Group lookup, `HabitData` (store access, logging water, reloading widgets) and the water App Intents. Anything here must be extension-safe.
 - `HabitTracker/Intents/`: Siri phrases and intents that need the app (steps reads Apple Health).
-- Pro: `HabitCore/Pro.swift` has the dev-time timer, sleep night rule, `WeekReview` and `CSVExport`; `Services/ProStore.swift` is the StoreKit 2 purchase (product `app.habittracker.pro`, not created in App Store Connect yet); `Views/ProViews.swift` has the paywall, look-back and export. Sideloaded builds are compiled with the `SIDELOAD` flag, which shows a Pro test switch; never ship a store build with it.
+- Pro: `HabitCore/Pro.swift` has the dev-time timer, sleep night rule, `WeekReview` and `CSVExport`; `Services/ProStore.swift` is the StoreKit 2 purchase (product `app.habittracker.pro`, not created in App Store Connect yet); `Views/ProViews.swift` has the paywall, look-back and export. Sideloaded builds are compiled with the `SIDELOAD` flag, which shows a Pro test switch; never ship a store build with it (see TestFlight below for its TestFlight-only switch).
 - `HabitWatch/` and `HabitWatchWidgets/`: Apple Watch app and its complication (watchOS 11). The watch has its own storage: the iPhone sends a `WatchSnapshot` (HabitCore/Watch.swift) as WatchConnectivity application context from `Services/WatchLink.swift` on every change; watch water taps come back as queued `WatchTap`s (transferUserInfo) and the phone logs them with source `.watch`, skipping ids it already applied. The watch shows unconfirmed taps on top of the phone's count.
 - Data is one JSON file in the App Group folder (`HabitFileStore`). Every change loads the newest copy first, so taps from widgets or Siri aren't lost.
 
@@ -23,6 +23,7 @@
 - No Mac needed. GitHub Actions builds the app (`.github/workflows/build.yml`): HabitCore tests on Linux, then an unsigned IPA on a GitHub Mac, published as a Release. Install with Sideloadly (see README).
 - The repo is public, so builds are free, but keep Mac runs few anyway. Work on a branch (only Linux tests run there) and push to main when a phase is ready to build. Don't add Mac jobs that run on every push.
 - Ask Sudip first before TestFlight, App Store Connect, signing, changing the bundle ID, setting prices or in-app purchases, or anything else paid or public.
+- TestFlight: `.github/workflows/testflight.yml`, started by hand only, with setup in `docs/TestFlight.md`. Store builds never get `SIDELOAD`; `TESTFLIGHT_PRO_SWITCH` shows the Pro test switch only when running from TestFlight, and the build for App Review is uploaded without it. Change bundle IDs only with `scripts/set-bundle-id.sh`.
 - Never put keys, certificates or .p8 files in the repo or in chat.
 - The app's name lives in one setting, `APP_DISPLAY_NAME` in `project.yml`.
 

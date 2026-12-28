@@ -49,11 +49,11 @@ struct PaywallView: View {
                 }
             }
 
-            if ProStore.isTestBuild {
+            if store.testSwitchAvailable {
                 Section {
                     Toggle("Pro for testing", isOn: Binding(get: { model.isPro }, set: { model.setPro($0) }))
                 } footer: {
-                    Text("This switch is only in sideloaded test builds, so the Pro features can be tried before the App Store purchase is set up.")
+                    Text("This switch is only in test builds (sideloaded or TestFlight), so the Pro features can be tried before the App Store purchase is set up. It never shows in the App Store version.")
                 }
             }
         }

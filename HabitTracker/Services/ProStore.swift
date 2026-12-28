@@ -6,9 +6,15 @@ import StoreKit
 ///
 /// The product has to be created in App Store Connect before it can be bought
 /// (a later step that waits for Sudip's yes). Until then `product` stays nil and
-/// the paywall says the purchase isn't set up. Sideloaded test builds are built
-/// with the SIDELOAD flag and get a test switch instead; StoreKit never turns Pro
-/// off in those builds, so the switch sticks.
+/// the paywall says the purchase isn't set up.
+///
+/// A "Pro for testing" switch shows in two kinds of test build, and StoreKit
+/// never turns Pro off while it shows, so the switch sticks:
+/// - sideloaded builds, compiled with the SIDELOAD flag;
+/// - TestFlight builds compiled with the TESTFLIGHT_PRO_SWITCH flag, and only
+///   while the app runs from TestFlight (StoreKit's sandbox). The build sent to
+///   App Review is uploaded without the flag, and even a flagged build never
+///   shows the switch when installed from the App Store.
 @MainActor
 @Observable
 final class ProStore {
@@ -23,13 +29,24 @@ final class ProStore {
     private(set) var product: Product?
     private(set) var state: State = .loading
 
-    static var isTestBuild: Bool {
+    static var isSideloadBuild: Bool {
         #if SIDELOAD
         return true
         #else
         return false
         #endif
     }
+
+    static var mayShowTestFlightSwitch: Bool {
+        #if TESTFLIGHT_PRO_SWITCH
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    /// Whether the "Pro for testing" switch shows. See the type's comment.
+    private(set) var testSwitchAvailable = ProStore.isSideloadBuild
 
     @ObservationIgnored private var updates: Task<Void, Never>?
 
@@ -46,8 +63,22 @@ final class ProStore {
             }
         }
         Task {
+            await checkForTestFlight()
             await load()
             await refreshEntitlement()
+        }
+    }
+
+    /// TestFlight installs run in StoreKit's sandbox; App Store installs run in production.
+    private func checkForTestFlight() async {
+        guard Self.mayShowTestFlightSwitch, !testSwitchAvailable else { return }
+        if let result = try? await AppTransaction.shared {
+            let environment: AppStore.Environment
+            switch result {
+            case .verified(let transaction): environment = transaction.environment
+            case .unverified(let transaction, _): environment = transaction.environment
+            }
+            testSwitchAvailable = environment == .sandbox
         }
     }
 
@@ -71,7 +102,7 @@ final class ProStore {
         }
         if owned {
             AppModel.shared.setPro(true)
-        } else if !Self.isTestBuild {
+        } else if !testSwitchAvailable {
             AppModel.shared.setPro(false)
         }
     }
