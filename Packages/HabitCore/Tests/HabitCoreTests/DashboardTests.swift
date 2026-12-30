@@ -12,8 +12,8 @@ final class DashboardTests: XCTestCase {
                                            day: day, slot: TimeOfDay(9), as: .taken))
         let progress = DashboardProgress(data, index: DayIndex(data), day: day)
         XCTAssertEqual(progress.done, 2)
-        XCTAssertEqual(progress.planned, 7)
-        XCTAssertEqual(progress.fraction, 2.0 / 7.0, accuracy: 0.0001)
+        XCTAssertEqual(progress.planned, 6)   // demo habits after Ate well and Dev time left (Dec 30)
+        XCTAssertEqual(progress.fraction, 2.0 / 6.0, accuracy: 0.0001)
         XCTAssertEqual(Glance(data, day: day).habitsDone, progress.done)
         XCTAssertEqual(Glance(data, day: day).habitsPlanned, progress.planned)
     }

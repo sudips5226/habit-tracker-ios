@@ -21,10 +21,13 @@ settingGroups:
   common:
     APP_DISPLAY_NAME: Tinystride
     APP_GROUP_ID: group.app.tinystride
-    # Buddy sharing through iCloud. Empty keeps it off. To turn it on, once the
-    # iCloud container is registered on the App ID: set iCloud.app.tinystride here
-    # and point the app's CODE_SIGN_ENTITLEMENTS at HabitTracker-iCloud.entitlements.
+    # Buddy sharing through iCloud. Empty keeps it off, as in the sideload build
+    # (a free signing account has no iCloud). The TestFlight workflow turns it on by
+    # passing TS_CLOUDKIT_CONTAINER=iCloud.app.tinystride and
+    # TS_APP_ENTITLEMENTS=HabitTracker-iCloud.entitlements. The container is
+    # registered on the app.tinystride App ID (Dec 30, 2026).
     TS_CLOUDKIT_CONTAINER: ""
+    TS_APP_ENTITLEMENTS: HabitTracker.entitlements
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
@@ -59,7 +62,7 @@ targets:
       groups: [common]
       base:
         INFOPLIST_FILE: HabitTracker/Info.plist
-        CODE_SIGN_ENTITLEMENTS: HabitTracker/HabitTracker.entitlements
+        CODE_SIGN_ENTITLEMENTS: HabitTracker/$(TS_APP_ENTITLEMENTS)
         PRODUCT_BUNDLE_IDENTIFIER: app.tinystride
         PRODUCT_NAME: HabitTracker
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

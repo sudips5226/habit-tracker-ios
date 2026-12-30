@@ -82,3 +82,23 @@ final class BuddyTests: XCTestCase {
         XCTAssertTrue(Backup.restore(backup, over: current).buddy.isSharing)
     }
 }
+
+final class BuddyPrivacyTests: XCTestCase {
+    func testNothingSharedByDefaultAndNoMedicineOrCycleEver() throws {
+        var data = Defaults.newData()
+        XCTAssertFalse(data.buddy.isSharing)
+        XCTAssertTrue(data.buddy.sharedHabits.isEmpty, "every habit starts unshared")
+        data.medicines.medicines = [Medicine(name: "Metformin", strength: "500 mg", times: [TimeOfDay(9)], startDay: "2026-12-28")]
+        data.cycle.enabled = true
+        data.cycle.set(CycleDay(day: "2026-12-29", flow: .heavy, symptoms: [.cramps], note: "secretnote"))
+        // Share every habit there is, the most a person can turn on.
+        for h in data.habits { data.buddy.sharedHabits.insert(h.id) }
+        data.buddy.isSharing = true
+        let card = Buddy.card(from: data, today: "2026-12-30")
+        let json = try card.encoded().lowercased()
+        for word in ["metformin", "500 mg", "medicine", "dose", "cycle", "period", "flow", "cramps", "secretnote", "heavy"] {
+            XCTAssertFalse(json.contains(word), "card must never hold \(word)")
+        }
+        XCTAssertFalse(card.habits.isEmpty)
+    }
+}

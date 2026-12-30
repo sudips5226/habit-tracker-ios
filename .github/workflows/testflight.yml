@@ -27,6 +27,10 @@ on:
         description: "Include the Pro for testing switch (TestFlight only). Untick for the build sent to App Review."
         type: boolean
         default: true
+      buddy_sharing:
+        description: "Turn on buddy sharing through iCloud (iCloud.app.tinystride). Its CloudKit schema must be deployed to production first."
+        type: boolean
+        default: true
       check_only:
         description: "Only check that the store build compiles, without signing or uploading (needs no secrets)."
         type: boolean
@@ -103,6 +107,21 @@ jobs:
           echo "SWIFT_FLAGS=$FLAGS" >> "$GITHUB_ENV"
           echo "Swift flags: $FLAGS"
 
+      - name: Choose buddy sharing
+        env:
+          BUDDY: ${{ inputs.buddy_sharing }}
+        run: |
+          # On: the app gets the iCloud entitlement (iCloud.app.tinystride, CloudKit) and
+          # Info.plist names the container. Off: the same app with no iCloud at all.
+          if [ "$BUDDY" = "true" ]; then
+            echo "BUDDY_CONTAINER=iCloud.app.tinystride" >> "$GITHUB_ENV"
+            echo "BUDDY_ENTITLEMENTS=HabitTracker-iCloud.entitlements" >> "$GITHUB_ENV"
+          else
+            echo "BUDDY_CONTAINER=" >> "$GITHUB_ENV"
+            echo "BUDDY_ENTITLEMENTS=HabitTracker.entitlements" >> "$GITHUB_ENV"
+          fi
+          echo "Buddy sharing: $BUDDY"
+
       - name: Compile the store build (check only)
         if: inputs.check_only
         run: |
@@ -116,6 +135,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS="$SWIFT_FLAGS" \
+            TS_CLOUDKIT_CONTAINER="$BUDDY_CONTAINER" \
+            TS_APP_ENTITLEMENTS="$BUDDY_ENTITLEMENTS" \
             > archive.log 2>&1 || {
               echo "::group::Errors"; grep -E -B2 -A8 "error:" archive.log | head -300; echo "::endgroup::"
               tail -80 archive.log; exit 1; }
@@ -168,6 +189,8 @@ jobs:
             CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS="$SWIFT_FLAGS" \
+            TS_CLOUDKIT_CONTAINER="$BUDDY_CONTAINER" \
+            TS_APP_ENTITLEMENTS="$BUDDY_ENTITLEMENTS" \
             > archive.log 2>&1 || {
               echo "::group::Errors"; grep -E -B2 -A8 "error:" archive.log | head -300; echo "::endgroup::"
               tail -80 archive.log; exit 1; }
