@@ -10,7 +10,7 @@ struct BuddyView: View {
     @State private var service = BuddyService.shared
     @State private var name = ""
     @State private var confirmStop = false
-    @State private var error: String?
+    @State private var problem: BuddyProblem?
 
     private var shareable: [Habit] { model.habits.filter { Buddy.blocked($0) == nil } }
     private var healthLinked: [Habit] { model.habits.filter { Buddy.blocked($0) == .health } }
@@ -96,7 +96,14 @@ struct BuddyView: View {
                 }
             }
 
-            if let text = error ?? service.message {
+            if let problem {
+                Section {
+                    Text(problem.message).foregroundStyle(.orange)
+                    DisclosureGroup("Details") {
+                        Text(problem.details).font(.footnote).foregroundStyle(.secondary).textSelection(.enabled)
+                    }
+                }
+            } else if let text = service.message {
                 Section { Text(text).foregroundStyle(.orange) }
             }
         }
@@ -116,7 +123,7 @@ struct BuddyView: View {
 
     private func openSharing() async {
         if name != model.data.buddy.displayName { model.setBuddyName(name) }
-        error = nil
+        problem = nil
         do {
             let share = try await service.prepareShare(card: model.buddyCard)
             model.setBuddySharing(true)
@@ -127,7 +134,7 @@ struct BuddyView: View {
                 }
             }
         } catch {
-            self.error = "Couldn't reach iCloud: \(error.localizedDescription)"
+            problem = BuddyProblem(error)
         }
     }
 }

@@ -186,6 +186,37 @@ final class BuddyService {
     var cloudContainer: CKContainer? { container }
 }
 
+/// A plain message for a failed invitation, with Apple's own text kept apart for "Details".
+struct BuddyProblem: Equatable {
+    let message: String
+    let details: String
+
+    init(_ error: Error) {
+        details = error.localizedDescription
+        var code = (error as? CKError)?.code
+        // A batch save reports the first record's real error inside a partial failure.
+        if code == .partialFailure, let inner = (error as? CKError)?.partialErrorsByItemID?.values.first as? CKError {
+            code = inner.code
+        }
+        let text = details.lowercased()
+        if error is BuddyError {
+            message = details
+        } else if text.contains("schema") || code == .serverRejectedRequest || code == .invalidArguments {
+            // iCloud answered, but Apple's side isn't set up for this yet (Dec 30: the share type was missing).
+            message = "iCloud isn't ready for buddy invitations yet. Nothing is wrong with your phone or your data. Try again in a day."
+        } else if code == .notAuthenticated {
+            message = "Sign in to iCloud in the Settings app to invite a buddy."
+        } else if code == .networkUnavailable || code == .networkFailure || code == .serviceUnavailable
+                    || code == .requestRateLimited || code == .zoneBusy {
+            message = "Couldn't reach iCloud just now. Check your connection and try again."
+        } else if code == .quotaExceeded {
+            message = "Your iCloud storage is full, so the invitation couldn't be saved."
+        } else {
+            message = "The invitation couldn't be made. Try again in a little while."
+        }
+    }
+}
+
 enum BuddyError: LocalizedError {
     case notInThisBuild
     var errorDescription: String? { "Buddy sharing needs iCloud, which this build doesn't have yet." }
