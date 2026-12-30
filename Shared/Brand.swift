@@ -36,7 +36,7 @@ extension View {
 }
 
 /// The gradient block that opens a screen: a title, one line under it and an icon.
-/// In a List or Form it sits as its own row with no inset or background.
+/// It sits right under the purple bar, full width, so the two read as one block, as on Today.
 struct BrandHeader: View {
     let title: String
     var subtitle: String?
@@ -44,9 +44,9 @@ struct BrandHeader: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.title.bold()).accessibilityAddTraits(.isHeader)
+                Text(title).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 if let subtitle {
                     Text(subtitle).font(.subheadline).opacity(0.9).fixedSize(horizontal: false, vertical: true)
                 }
@@ -54,25 +54,29 @@ struct BrandHeader: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let systemImage, !typeSize.isAccessibilitySize {
                 Image(systemName: systemImage)
-                    .font(.system(size: 30, weight: .semibold))
-                    .frame(width: 58, height: 58)
+                    .font(.system(size: 26, weight: .semibold))
+                    .frame(width: 54, height: 54)
                     .background(.white.opacity(0.16), in: Circle())
                     .accessibilityHidden(true)
             }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 18)
-        .padding(.vertical, 16)
+        .padding(.top, 4)
+        .padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.gradient, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Brand.gradient)
     }
+}
 
-    /// For the first row of a List or Form.
-    var asRow: some View {
+extension View {
+    /// The purple bar with no title and the header joined under it. The list scrolls below.
+    func brandHeader(_ title: String, subtitle: String? = nil, systemImage: String? = nil) -> some View {
         self
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                BrandHeader(title: title, subtitle: subtitle, systemImage: systemImage)
+            }
+            .brandRootBar()
     }
 }
 #endif

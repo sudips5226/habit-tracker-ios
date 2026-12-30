@@ -18,7 +18,6 @@ struct BuddyView: View {
 
     var body: some View {
         Form {
-            BrandHeader(title: "Buddy", subtitle: "See each other's ticks for the day.", systemImage: "person.2.fill").asRow
             Section {
                 Text("You and a buddy, say your partner, see whether the other ticked their habits today. Each of you picks what the other sees, and either of you can stop at any time.")
                     .font(.subheadline)
@@ -103,7 +102,7 @@ struct BuddyView: View {
         }
         .navigationTitle("Buddy")
         .navigationBarTitleDisplayMode(.inline)
-        .brandBar()
+        .brandHeader("Buddy", subtitle: "See each other's ticks for the day.", systemImage: "person.2.fill")
         .onAppear { name = model.data.buddy.displayName }
         .onDisappear { if name != model.data.buddy.displayName { model.setBuddyName(name) } }
         .task { await model.refreshBuddy() }

@@ -10,7 +10,7 @@ struct RootView: View {
     @State private var tab: Int = {
         switch AppModel.screenshotScreen {
         case "reminders": return 1
-        case "settings": return 2
+        case "settings", "medicines", "buddy": return 2
         case "cycle": return 3
         case "insights": return 4
         default: return 0

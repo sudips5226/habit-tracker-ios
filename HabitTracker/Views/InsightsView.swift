@@ -9,7 +9,6 @@ struct InsightsView: View {
         let days = DayKey.range(endingAt: model.today, count: 7)
         NavigationStack {
             List {
-                BrandHeader(title: "Insights", subtitle: "Your last seven days, and your month.", systemImage: "chart.bar.fill").asRow
                 Section {
                     if model.habits.isEmpty {
                         ContentUnavailableView("No habits yet", systemImage: "chart.bar",
@@ -43,7 +42,7 @@ struct InsightsView: View {
             }
             .navigationTitle("Insights")
             .navigationBarTitleDisplayMode(.inline)
-            .brandRootBar()
+            .brandHeader("Insights", subtitle: "Your last seven days, and your month.", systemImage: "chart.bar.fill")
             .sheet(isPresented: $showMonth) { MonthReportView() }
         }
     }

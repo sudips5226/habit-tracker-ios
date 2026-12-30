@@ -59,19 +59,20 @@ public enum ProgressNote {
 
         for habit in habits {
             // The streak up to yesterday; today not being done yet never counts.
+            // The text says "up to yesterday", because the habit card's streak counts today once it's done.
             let streak = index.streak(of: habit, today: yesterday, weekStartsOn: week, calendar: calendar)
             let name = habit.name
             if streak >= 3 {
                 let best = bestRun(habit, index: index, before: yesterday, calendar: calendar)
                 if habit.schedule.isDaily, streak > best, best >= 2 {
                     out.append(Candidate(key: "best-\(habit.id)",
-                                         text: "\(streak) days of \(name.lowercasedForSentence) in a row, your best yet."))
+                                         text: "\(streak) days of \(name.lowercasedForSentence) in a row up to yesterday, your best yet."))
                 } else if habit.schedule.isDaily {
                     out.append(Candidate(key: "streak-\(habit.id)",
-                                         text: "\(name): \(streak) days in a row."))
+                                         text: "\(name): \(streak) days in a row up to yesterday."))
                 } else {
                     out.append(Candidate(key: "streak-\(habit.id)",
-                                         text: "\(name): \(streak) planned days in a row."))
+                                         text: "\(name): \(streak) planned days in a row up to yesterday."))
                 }
             }
             // Most of the last 7 days (rest days left out of the count).

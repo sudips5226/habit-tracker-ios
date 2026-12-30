@@ -145,7 +145,6 @@ struct MedicinesView: View {
 
     var body: some View {
         List {
-            BrandHeader(title: "Medicines", subtitle: "A card for each dose on Today, with a Taken button.", systemImage: "pills.fill").asRow
             Section {
                 ForEach(model.medicines.active) { medicine in
                     Button { editing = medicine } label: {
@@ -178,7 +177,7 @@ struct MedicinesView: View {
         }
         .navigationTitle("Medicines")
         .navigationBarTitleDisplayMode(.inline)
-        .brandBar()
+        .brandHeader("Medicines", subtitle: "A card for each dose on Today, with a Taken button.", systemImage: "pills.fill")
         .sheet(item: $editing) { medicine in
             NavigationStack { MedicineEditor(medicine: medicine) }
         }

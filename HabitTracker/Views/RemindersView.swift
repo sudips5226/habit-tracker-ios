@@ -19,7 +19,6 @@ struct RemindersView: View {
     var body: some View {
         NavigationStack {
             List {
-                BrandHeader(title: "Reminders", subtitle: "Each one has its own switch and time.", systemImage: "bell.fill").asRow
                 if model.notificationsDenied {
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
@@ -62,7 +61,7 @@ struct RemindersView: View {
             }
             .navigationTitle("Reminders")
             .navigationBarTitleDisplayMode(.inline)
-            .brandRootBar()
+            .brandHeader("Reminders", subtitle: "Each one has its own switch and time.", systemImage: "bell.fill")
         }
     }
 }

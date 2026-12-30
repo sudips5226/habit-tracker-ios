@@ -66,7 +66,7 @@ jobs:
           xcrun simctl install "$PHONE" "$APP"
           mkdir -p shots
           n=1
-          for screen in today insights detail reminders settings cycle; do
+          for screen in today insights detail reminders settings cycle medicines buddy; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
             sleep 16
@@ -75,7 +75,7 @@ jobs:
           done
           # Dark mode, for checking the look (not for the store).
           xcrun simctl ui "$PHONE" appearance dark
-          for screen in today insights settings; do
+          for screen in today insights settings medicines; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
             sleep 16

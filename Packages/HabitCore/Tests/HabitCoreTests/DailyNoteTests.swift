@@ -41,7 +41,7 @@ final class DailyNoteTests: XCTestCase {
         _ = water(&data, days: 20...20)
         XCTAssertEqual(ProgressNote.note(for: data, today: "2026-12-20", calendar: cal), note)
         let all = ProgressNote.candidates(data, today: "2026-12-20", calendar: cal).map(\.text)
-        XCTAssertTrue(all.contains("Water: 10 days in a row."), "\(all)")
+        XCTAssertTrue(all.contains("Water: 10 days in a row up to yesterday."), "\(all)")
     }
 
     func testBestYet() {
@@ -49,7 +49,7 @@ final class DailyNoteTests: XCTestCase {
         _ = water(&data, days: 1...3)       // an earlier run of 3
         _ = water(&data, days: 6...15)      // now 10 in a row
         let all = ProgressNote.candidates(data, today: "2026-12-16", calendar: cal).map(\.text)
-        XCTAssertTrue(all.contains("10 days of water in a row, your best yet."), "\(all)")
+        XCTAssertTrue(all.contains("10 days of water in a row up to yesterday, your best yet."), "\(all)")
     }
 
     func testRestDaysAreNotMisses() {
@@ -60,7 +60,7 @@ final class DailyNoteTests: XCTestCase {
         data.habits[data.habits.firstIndex { $0.id == gym.id }!] = gym
         for d in [7, 9, 11, 14, 16] { data.toggleTick(gym.id, day: String(format: "2026-12-%02d", d)) }
         let all = ProgressNote.candidates(data, today: "2026-12-17", calendar: cal).map(\.text)
-        XCTAssertTrue(all.contains("Gym: 5 planned days in a row."), "\(all)")
+        XCTAssertTrue(all.contains("Gym: 5 planned days in a row up to yesterday."), "\(all)")
         for text in all { XCTAssertFalse(text.lowercased().contains("miss"), text) }
     }
 
@@ -84,9 +84,9 @@ final class DailyNoteTests: XCTestCase {
         let planner = ReminderPlanner(calendar: cal)
         let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 20, hour: 6))!
         var state = ReminderPlanner.TodayState()
-        state.dailyNotes = ["2026-12-20": "Water: 10 days in a row."]
+        state.dailyNotes = ["2026-12-20": "Water: 10 days in a row up to yesterday."]
         let plan = planner.plan(reminders: [reminder], today: state, now: now)
-        XCTAssertEqual(plan.map(\.body), ["Water: 10 days in a row."])
+        XCTAssertEqual(plan.map(\.body), ["Water: 10 days in a row up to yesterday."])
         XCTAssertFalse(Reminder(kind: .dailyNote, time: TimeOfDay(8)).canRingAsAlarm)
     }
 }

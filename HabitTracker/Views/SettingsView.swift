@@ -2,6 +2,12 @@ import SwiftUI
 import HabitCore
 
 struct SettingsView: View {
+    @State private var shotPage: String? = AppModel.screenshotScreen
+
+    private func shotBinding(_ name: String) -> Binding<Bool> {
+        Binding(get: { shotPage == name }, set: { if !$0 { shotPage = nil } })
+    }
+
     @Environment(AppModel.self) private var model
     @State private var pendingDelete: Habit?
 
@@ -10,7 +16,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                BrandHeader(title: "Settings", subtitle: "Habits, medicines, buddy and backups.", systemImage: "gearshape.fill").asRow
                 proSection
                 healthSection
                 goalsSection
@@ -24,7 +29,10 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .brandRootBar()
+            // Screenshots of the Medicines and Buddy pages.
+            .navigationDestination(isPresented: shotBinding("medicines")) { MedicinesView() }
+            .navigationDestination(isPresented: shotBinding("buddy")) { BuddyView() }
+            .brandHeader("Settings", subtitle: "Habits, medicines, buddy and backups.", systemImage: "gearshape.fill")
             .confirmationDialog("Delete \(pendingDelete?.name ?? "habit")?",
                                 isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
                                 titleVisibility: .visible) {
