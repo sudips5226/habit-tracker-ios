@@ -14,6 +14,7 @@ struct SettingsView: View {
                 healthSection
                 goalsSection
                 habitsSection
+                buddySection
                 cycleSection
                 BackupSection()
                 aboutSection
@@ -30,6 +31,24 @@ struct SettingsView: View {
             } message: {
                 Text("This removes the habit, everything logged for it and its reminder.")
             }
+        }
+    }
+
+    // MARK: Buddy
+
+    private var buddySection: some View {
+        Section {
+            NavigationLink {
+                BuddyView()
+            } label: {
+                LabeledContent {
+                    Text(model.data.buddy.isSharing ? "Sharing" : "Off")
+                } label: {
+                    Label("Buddy", systemImage: "person.2")
+                }
+            }
+        } footer: {
+            Text("Share whether you ticked chosen habits with someone, and see theirs.")
         }
     }
 

@@ -276,6 +276,8 @@ public struct AppData: Codable, Sendable {
     public var timers: [RunningTimer] = []
     /// Period tracking, off until turned on.
     public var cycle = CycleData()
+    /// What this person shares with a buddy. Nothing until they turn it on.
+    public var buddy = BuddySettings()
 
     public init() {}
 
@@ -289,6 +291,7 @@ public struct AppData: Codable, Sendable {
         settings = try c.decodeIfPresent(AppSettings.self, forKey: .settings) ?? AppSettings()
         timers = try c.decodeIfPresent([RunningTimer].self, forKey: .timers) ?? []
         cycle = try c.decodeIfPresent(CycleData.self, forKey: .cycle) ?? CycleData()
+        buddy = try c.decodeIfPresent(BuddySettings.self, forKey: .buddy) ?? BuddySettings()
     }
 }
 

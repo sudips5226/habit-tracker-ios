@@ -128,6 +128,7 @@ final class AppModel {
         }
         set(fresh)
         scheduleReschedule()
+        BuddyService.shared.pushSoon(fresh, today: today)
     }
 
     func reload() {
@@ -670,6 +671,34 @@ final class AppModel {
         }
     }
 
+    // MARK: - Buddy
+
+    /// Turn sharing on or off for one habit. Off for every habit until its owner turns it on.
+    func setShared(_ habit: Habit, _ on: Bool) {
+        change { data in
+            if on, Buddy.blocked(habit) == nil { data.buddy.sharedHabits.insert(habit.id) }
+            else { data.buddy.sharedHabits.remove(habit.id) }
+        }
+    }
+
+    func setBuddyName(_ name: String) {
+        change { $0.buddy.displayName = String(name.prefix(40)) }
+    }
+
+    func setBuddySharing(_ on: Bool) {
+        change { $0.buddy.isSharing = on }
+    }
+
+    var buddyCard: BuddyCard { Buddy.card(from: data, today: today) }
+
+    func refreshBuddy() async {
+        let service = BuddyService.shared
+        guard service.isAvailable, !Self.isScreenshotMode else { return }
+        await service.checkAccount()
+        await service.refreshBuddies()
+        service.pushSoon(data, today: today)
+    }
+
     // MARK: - App life cycle
 
     /// At every launch, background launches included.
@@ -683,6 +712,7 @@ final class AppModel {
         await refreshHealth()
         await syncCycleFromHealth()
         await reschedule()
+        await refreshBuddy()
     }
 
     /// Apple Health background delivery and the app-refresh task both end up here.

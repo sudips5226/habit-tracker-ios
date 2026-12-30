@@ -55,6 +55,8 @@ struct TodayView: View {
                                                systemImage: "checklist",
                                                description: Text("Turn habits on in Settings, or add your own."))
                     }
+
+                    BuddyTodaySection()
                 }
                 .padding()
             }
@@ -65,6 +67,7 @@ struct TodayView: View {
                 model.reload()
                 await model.refreshHealth()
                 await model.reschedule()
+                await model.refreshBuddy()
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

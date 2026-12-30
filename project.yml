@@ -21,6 +21,10 @@ settingGroups:
   common:
     APP_DISPLAY_NAME: Tinystride
     APP_GROUP_ID: group.app.tinystride
+    # Buddy sharing through iCloud. Empty keeps it off. To turn it on, once the
+    # iCloud container is registered on the App ID: set iCloud.app.tinystride here
+    # and point the app's CODE_SIGN_ENTITLEMENTS at HabitTracker-iCloud.entitlements.
+    TS_CLOUDKIT_CONTAINER: ""
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"

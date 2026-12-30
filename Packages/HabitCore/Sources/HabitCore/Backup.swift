@@ -54,6 +54,8 @@ public enum Backup {
         out.settings.proUnlocked = current.settings.proUnlocked
         out.settings.healthAsked = current.settings.healthAsked
         out.settings.onboarded = true
+        // Whether a share is open is this phone's iCloud state, not the file's.
+        out.buddy.isSharing = current.buddy.isSharing
         out.timers = current.timers.filter { t in out.habits.contains { $0.id == t.habitID } }
         return out
     }
