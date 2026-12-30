@@ -53,4 +53,19 @@ final class ReportTests: XCTestCase {
         let withCycle = DoctorReport(data, options: options, today: "2026-12-30", now: at(30, 8), calendar: cal)
         XCTAssertEqual(withCycle.tables.last?.title, "Cycle")
     }
+
+    func testWidgetHidesMedicineNamesUntilTurnedOn() {
+        var (data, _) = data()
+        var g = Glance(data, day: "2026-12-30", now: at(30, 8), calendar: cal)
+        XCTAssertEqual(g.nextDose?.name, "Medicine")
+        XCTAssertEqual(g.nextDose?.time, "9:00 AM")
+        data.settings.widgetMedicineNames = true
+        g = Glance(data, day: "2026-12-30", now: at(30, 10), calendar: cal)
+        XCTAssertEqual(g.nextDose?.name, "Iron")
+        XCTAssertEqual(g.nextDose?.overdue, true)
+        data.medicines.medicines[0].hideName = true
+        g = Glance(data, day: "2026-12-30", now: at(30, 10), calendar: cal)
+        XCTAssertEqual(g.nextDose?.name, "Medicine")
+        XCTAssertGreaterThan(g.habitsPlanned, 0)
+    }
 }

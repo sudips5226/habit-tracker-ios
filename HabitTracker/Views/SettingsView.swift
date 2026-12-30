@@ -68,13 +68,17 @@ struct SettingsView: View {
                     Label("Medicines", systemImage: "pills")
                 }
             }
+            Toggle(isOn: Binding(get: { model.data.settings.widgetMedicineNames },
+                                 set: { on in model.updateSettings { $0.widgetMedicineNames = on } })) {
+                Label("Medicine names in widgets", systemImage: "lock.rectangle")
+            }
             NavigationLink {
                 DoctorReportView()
             } label: {
                 Label("Doctor summary (PDF)", systemImage: "doc.richtext")
             }
         } footer: {
-            Text("Each dose shows on Today as a card with a Taken button. The doctor summary is a PDF of what you logged, with only the parts you pick.")
+            Text("Each dose shows on Today as a card with a Taken button. Widgets and the lock screen say \"Medicine\" unless you turn names on, and a medicine with a hidden name always stays hidden. The doctor summary is a PDF of what you logged, with only the parts you pick.")
         }
     }
 

@@ -28,7 +28,7 @@ enum HabitData {
     static var canReachData: Bool { !inExtension || AppGroup.isShared }
 
     static func glance(at date: Date = Date()) -> Glance {
-        Glance(store.load(), day: DayKey.key(for: date))
+        Glance(store.load(), day: DayKey.key(for: date), now: date)
     }
 
     /// Adds one glass to today, refreshes the widgets and tells the app.

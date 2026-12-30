@@ -255,6 +255,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
     public var dailyLineStart: String?
     /// The one-line progress note on Today.
     public var showProgressNote: Bool = true
+    /// Show medicine names in widgets and on the lock screen. Off: widgets say "Medicine".
+    public var widgetMedicineNames: Bool = false
 
     public init() {}
 
@@ -271,6 +273,7 @@ public struct AppSettings: Codable, Hashable, Sendable {
         showDailyLine = try c.decodeIfPresent(Bool.self, forKey: .showDailyLine) ?? true
         dailyLineStart = try c.decodeIfPresent(String.self, forKey: .dailyLineStart)
         showProgressNote = try c.decodeIfPresent(Bool.self, forKey: .showProgressNote) ?? true
+        widgetMedicineNames = try c.decodeIfPresent(Bool.self, forKey: .widgetMedicineNames) ?? false
     }
 }
 

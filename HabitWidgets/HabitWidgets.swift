@@ -10,6 +10,7 @@ struct HabitWidgetsBundle: WidgetBundle {
     var body: some Widget {
         WaterWidget()
         StepsWidget()
+        TodayWidget()
         DailyLineWidget()
         WaterControl()
     }
@@ -93,7 +94,8 @@ struct WaterWidgetView: View {
                 .widgetAccentable()
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
-                    Label("Water", systemImage: "drop.fill").font(.headline).widgetAccentable()
+                    Label(water.done ? "Water, goal reached" : "Water", systemImage: water.done ? "checkmark.circle.fill" : "drop.fill")
+                        .font(.headline).widgetAccentable()
                     Text(water.text).font(.caption)
                     ProgressView(value: water.fraction)
                 }
@@ -182,7 +184,8 @@ struct StepsWidgetView: View {
                 .widgetAccentable()
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
-                    Label("Steps", systemImage: "figure.walk").font(.headline).widgetAccentable()
+                    Label(steps.done ? "Steps, goal reached" : "Steps", systemImage: steps.done ? "checkmark.circle.fill" : "figure.walk")
+                        .font(.headline).widgetAccentable()
                     Text(steps.text).font(.caption)
                     ProgressView(value: steps.fraction)
                 }
@@ -270,6 +273,137 @@ struct NoticeView: View {
                 Text(text).font(.caption).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+// MARK: - Today
+
+/// Habits done today and the next dose. Medicine names show only when the
+/// person turns them on for widgets; cycle details never show here.
+struct TodayProvider: TimelineProvider {
+    func placeholder(in context: Context) -> GlanceEntry { .sample }
+
+    func getSnapshot(in context: Context, completion: @escaping (GlanceEntry) -> Void) {
+        completion(context.isPreview ? .sample : entry(at: Date()))
+    }
+
+    /// An entry now, at each dose time left today (so a dose turns overdue on time), and at midnight.
+    func getTimeline(in context: Context, completion: @escaping (Timeline<GlanceEntry>) -> Void) {
+        let now = Date()
+        let calendar = Calendar.current
+        let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
+            ?? now.addingTimeInterval(6 * 3600)
+        var dates = [now]
+        if HabitData.canReachData {
+            let data = HabitData.store.load()
+            let today = DayKey.key(for: now)
+            for dose in data.medicines.doses(on: today, now: now) {
+                guard let at = calendar.date(bySettingHour: dose.slot.hour, minute: dose.slot.minute, second: 1, of: now),
+                      at > now else { continue }
+                dates.append(at)
+            }
+        }
+        dates.append(midnight)
+        let entries = Array(Set(dates)).sorted().map { entry(at: $0) }
+        completion(Timeline(entries: entries, policy: .after(midnight.addingTimeInterval(60))))
+    }
+
+    private func entry(at date: Date) -> GlanceEntry {
+        guard HabitData.canReachData else {
+            return GlanceEntry(date: date, glance: Glance(Defaults.newData(), day: DayKey.key(for: date)),
+                               canReachData: false)
+        }
+        return GlanceEntry(date: date, glance: HabitData.glance(at: date), canReachData: true)
+    }
+}
+
+struct TodayWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "TodayWidget", provider: TodayProvider()) { entry in
+            TodayWidgetView(entry: entry)
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .configurationDisplayName("Today")
+        .description("How many habits you've done today, and your next dose if you track medicines.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct TodayWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: GlanceEntry
+    private var g: Glance { entry.glance }
+    private var fraction: Double { g.habitsPlanned > 0 ? Double(g.habitsDone) / Double(g.habitsPlanned) : 0 }
+
+    var body: some View {
+        if !entry.canReachData {
+            NoticeView(icon: "checkmark.circle", text: "Open Tinystride to see today. This install can't share data with widgets.")
+        } else {
+            switch family {
+            case .accessoryCircular:
+                Gauge(value: fraction) {
+                    Image(systemName: "checkmark")
+                } currentValueLabel: {
+                    Text("\(g.habitsDone)/\(g.habitsPlanned)")
+                }
+                .gaugeStyle(.accessoryCircularCapacity)
+                .widgetAccentable()
+            case .accessoryInline:
+                if let dose = g.nextDose {
+                    Label("\(dose.name) \(dose.time)", systemImage: "pills")
+                } else {
+                    Label(g.habitsText, systemImage: "checkmark.circle")
+                }
+            case .accessoryRectangular:
+                VStack(alignment: .leading, spacing: 2) {
+                    Label(g.habitsText, systemImage: "checkmark.circle").font(.headline).widgetAccentable()
+                    if let dose = g.nextDose {
+                        Text(dose.overdue ? "\(dose.name) at \(dose.time) isn't marked" : "\(dose.name) at \(dose.time)")
+                            .font(.caption)
+                    } else {
+                        ProgressView(value: fraction)
+                    }
+                }
+            case .systemMedium:
+                HStack(spacing: 16) {
+                    ZStack {
+                        Ring(fraction: fraction, color: .accentColor, icon: nil)
+                        Text("\(g.habitsDone)/\(g.habitsPlanned)")
+                            .font(.system(size: 20, weight: .bold, design: .rounded))
+                            .contentTransition(.numericText())
+                    }
+                    .frame(width: 84, height: 84)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Today").font(.headline)
+                        Text(g.habitsText).font(.subheadline).foregroundStyle(.secondary)
+                        if let dose = g.nextDose { DoseLine(dose: dose) }
+                        Spacer(minLength: 0)
+                    }
+                    Spacer(minLength: 0)
+                }
+            default:
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Today").font(.caption.bold()).foregroundStyle(.secondary)
+                    Text("\(g.habitsDone) of \(g.habitsPlanned)")
+                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .contentTransition(.numericText())
+                    Text("habits done").font(.caption).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    if let dose = g.nextDose { DoseLine(dose: dose) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+struct DoseLine: View {
+    let dose: Glance.NextDose
+    var body: some View {
+        Label("\(dose.name) \(dose.time)", systemImage: "pills.fill")
+            .font(.caption.bold())
+            .foregroundStyle(dose.overdue ? .orange : .secondary)
+            .lineLimit(1)
     }
 }
 
