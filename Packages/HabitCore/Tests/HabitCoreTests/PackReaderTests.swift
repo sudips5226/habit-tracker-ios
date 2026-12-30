@@ -71,4 +71,34 @@ final class PackReaderTests: XCTestCase {
         let m = try JSONDecoder().decode(Medicine.self, from: Data(json.utf8))
         XCTAssertEqual(m.expiry, "")
     }
+
+    // Patterns seen when reading made-up pack pictures with tilt, glare and blur.
+    func testNoisyReadingPatterns() {
+        // A form line is never the name; the ingredient line after "contains" is a choice.
+        var r = PackReader.read([
+            .init("Gastro-resistant Tablets Ip", height: 0.07),
+            .init("Each enteric Coated tablet contains: Pantoprazole Sodium jp", height: 0.05),
+            .init("eq. to Pantoprazole 40mg", height: 0.05),
+            .init("15 Tablets", height: 0.04),
+        ], year: 2026)
+        XCTAssertNotEqual(r.name, "Gastro-resistant")
+        XCTAssertEqual(r.strength, "40 mg")
+        XCTAssertEqual(r.packCount, 15)
+        // Ingredients that wrap onto the next line, and a bottle size that isn't a strength.
+        r = PackReader.read([
+            .init("Shelcal 500", height: 0.1),
+            .init("Each film coated tablet contains: Calcium Carbonate 1250 mg", height: 0.03),
+            .init("Vitamin D3 250 IU", height: 0.03),
+        ], year: 2026)
+        XCTAssertEqual(r.strength, "1250 mg + 250 IU")
+        r = PackReader.read([
+            .init("Calpol", height: 0.1),
+            .init("Each 5 ml contains: Paracetamol IP 250 mg", height: 0.03),
+            .init("60 ml", height: 0.03),
+        ], year: 2026)
+        XCTAssertEqual(r.strength, "250 mg")
+        // A misread year far in the past is dropped rather than shown.
+        r = PackReader.read([.init("Telma 40", height: 0.1), .init("MFG 09/26 EXP 08/22", height: 0.03)], year: 2026)
+        XCTAssertNil(r.expiry)
+    }
 }

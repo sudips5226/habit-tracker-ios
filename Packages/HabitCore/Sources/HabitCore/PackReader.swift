@@ -35,7 +35,7 @@ public enum PackReader {
         public var isEmpty: Bool { name == nil && strength == nil && unit == nil && packCount == nil && expiry == nil }
     }
 
-    public static func read(_ lines: [Line]) -> Reading {
+    public static func read(_ lines: [Line], year: Int = Calendar(identifier: .gregorian).component(.year, from: Date())) -> Reading {
         let clean = lines
             .map { Line($0.text.trimmingCharacters(in: .whitespacesAndNewlines)
                          .replacingOccurrences(of: "  ", with: " "), height: $0.height) }
@@ -43,7 +43,20 @@ public enum PackReader {
 
         // Strength: from a "contains" line first, else from any line, skipping prices.
         let containsLines = clean.filter { $0.text.lowercased().contains("contain") }
-        var strengths = containsLines.flatMap { strengthMatches(in: $0.text) }
+        // The ingredients often wrap onto the next line or two.
+        var strengthLines: [String] = []
+        for (i, line) in clean.enumerated() where line.text.lowercased().contains("contain") {
+            strengthLines.append(line.text)
+            for next in clean.dropFirst(i + 1).prefix(2) where !isPriceOrBatch(next.text) && !next.text.lowercased().contains("contain") {
+                // Only a line that names an ingredient ("Vitamin D3 250 IU"), not a bare pack size ("60 ml").
+                let words = removingStrengths(next.text).lowercased().split(separator: " ")
+                    .map { String($0).trimmingCharacters(in: .punctuationCharacters) }
+                    .filter { $0.count >= 3 && !formWords.contains($0) && $0.rangeOfCharacter(from: .letters) != nil }
+                if !continuesIngredients(next.text) && (strengthMatches(in: next.text).isEmpty || words.isEmpty) { break }
+                strengthLines.append(next.text)
+            }
+        }
+        var strengths = strengthLines.flatMap { strengthMatches(in: $0) }
         if strengths.isEmpty {
             for line in clean.sorted(by: { $0.height > $1.height }) where !isPriceOrBatch(line.text) {
                 strengths += strengthMatches(in: line.text)
@@ -72,7 +85,10 @@ public enum PackReader {
         let all = clean.map(\.text).joined(separator: "\n").lowercased()
         return Reading(name: names.first, otherNames: Array(names.dropFirst().prefix(4)),
                        strength: strength, unit: unit(in: all), packCount: packCount(in: all),
-                       expiry: expiry(in: clean.map(\.text)), linesRead: clean.count)
+                       expiry: expiry(in: clean.map(\.text)).flatMap { e in
+                           // A misread year far in the past isn't a believable expiry date.
+                           (Int(e.suffix(4)) ?? 0) >= year - 1 ? e : nil
+                       }, linesRead: clean.count)
     }
 
     // MARK: Expiry
@@ -142,6 +158,12 @@ public enum PackReader {
         return out
     }
 
+    /// A wrapped line of an ingredients list: "eq. to Pantoprazole 40 mg", "Vitamin D3 250 IU".
+    static func continuesIngredients(_ text: String) -> Bool {
+        let l = text.lowercased().trimmingCharacters(in: .whitespaces)
+        return l.hasPrefix("eq") || l.hasPrefix("to ") || l.hasPrefix("equivalent") || l.hasPrefix("and ") || l.hasPrefix("+")
+    }
+
     static func removingStrengths(_ text: String) -> String {
         let ns = text as NSString
         let out = strengthPattern.stringByReplacingMatches(in: text, range: NSRange(location: 0, length: ns.length), withTemplate: "")
@@ -162,16 +184,22 @@ public enum PackReader {
                             "physician", "doctor", "protect", "light", "moisture", "temperature",
                             "film coated", "uncoated", "strip", "blister", "made in", "india", "customer"]
 
+    static let formWords: Set<String> = ["tablet", "tablets", "capsule", "capsules", "syrup", "suspension", "ip", "bp", "usp",
+                                         "tabs", "gastro-resistant", "gastro", "resistant", "enteric", "coated", "prolonged",
+                                         "release", "sustained", "extended", "modified", "oral", "solution", "drops", "sr", "er",
+                                         "xr", "dispersible", "chewable", "soft", "gelatin", "and", "&"]
+
     static func isNameLike(_ text: String) -> Bool {
         let l = text.lowercased()
         if skipWords.contains(where: { l.contains($0) }) { return false }
+        if continuesIngredients(text) || l.hasPrefix("‘eq") || l.hasPrefix("'eq") { return false }
+        let words = l.split(whereSeparator: { $0 == " " }).map { String($0).trimmingCharacters(in: .punctuationCharacters) }
+        if !words.isEmpty, words.allSatisfy({ formWords.contains($0) }) { return false }
         let letters = text.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
         let total = text.unicodeScalars.filter { !CharacterSet.whitespaces.contains($0) }.count
         guard total > 0, letters >= 3 else { return false }
         if Double(letters) / Double(total) < 0.45 { return false }
         if text.count > 32 { return false }
-        let formOnly = ["tablet", "tablets", "capsule", "capsules", "syrup", "suspension", "ip", "bp", "usp", "tabs"]
-        if formOnly.contains(l.trimmingCharacters(in: .punctuationCharacters)) { return false }
         return true
     }
 
