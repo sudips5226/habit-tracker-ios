@@ -43,7 +43,7 @@ struct InsightsView: View {
             }
             .navigationTitle("Insights")
             .navigationBarTitleDisplayMode(.inline)
-            .brandBar()
+            .brandRootBar()
             .sheet(isPresented: $showMonth) { MonthReportView() }
         }
     }

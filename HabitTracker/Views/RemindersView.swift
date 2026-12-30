@@ -62,7 +62,7 @@ struct RemindersView: View {
             }
             .navigationTitle("Reminders")
             .navigationBarTitleDisplayMode(.inline)
-            .brandBar()
+            .brandRootBar()
         }
     }
 }

@@ -24,7 +24,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .brandBar()
+            .brandRootBar()
             .confirmationDialog("Delete \(pendingDelete?.name ?? "habit")?",
                                 isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
                                 titleVisibility: .visible) {

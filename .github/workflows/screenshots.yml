@@ -66,10 +66,10 @@ jobs:
           xcrun simctl install "$PHONE" "$APP"
           mkdir -p shots
           n=1
-          for screen in today insights lookback detail reminders settings cycle; do
+          for screen in today insights detail reminders settings cycle; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
-            sleep 8
+            sleep 16
             xcrun simctl io "$PHONE" screenshot "shots/iphone-0$n-$screen.png"
             n=$((n+1))
           done
@@ -78,7 +78,7 @@ jobs:
           for screen in today insights settings; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
-            sleep 8
+            sleep 16
             xcrun simctl io "$PHONE" screenshot "shots/dark-$screen.png"
           done
           xcrun simctl ui "$PHONE" appearance light

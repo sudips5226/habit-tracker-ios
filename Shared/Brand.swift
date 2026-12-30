@@ -23,6 +23,16 @@ extension View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
     }
+
+    /// For a tab's first screen that opens with a BrandHeader: the bar stays purple
+    /// but shows no title, so the name isn't written twice.
+    func brandRootBar() -> some View {
+        self
+            .brandBar()
+            .toolbar {
+                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+            }
+    }
 }
 
 /// The gradient block that opens a screen: a title, one line under it and an icon.
