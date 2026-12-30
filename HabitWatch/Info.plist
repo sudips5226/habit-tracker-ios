@@ -30,5 +30,7 @@
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Reads today's steps on your watch so the count is up to date. Nothing leaves your devices.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>The watch app saves nothing to Apple Health. Period days are saved to Apple Health only from your iPhone, if you turn that on in cycle settings.</string>
 </dict>
 </plist>
