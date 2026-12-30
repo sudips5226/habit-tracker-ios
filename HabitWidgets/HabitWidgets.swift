@@ -66,7 +66,7 @@ struct WaterWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "WaterWidget", provider: GlanceProvider()) { entry in
             WaterWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) { PastelBackground(color: .blue) }
         }
         .configurationDisplayName("Water")
         .description("Today's water, with a button to add a glass.")
@@ -157,7 +157,7 @@ struct StepsWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "StepsWidget", provider: GlanceProvider()) { entry in
             StepsWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) { PastelBackground(color: .green) }
         }
         .configurationDisplayName("Steps")
         .description("Today's steps against your goal, as last read from Apple Health.")
@@ -237,6 +237,18 @@ struct WaterControl: ControlWidget {
 }
 
 // MARK: - Pieces
+
+/// A soft wash of a habit's colour over the normal widget background (Bright look).
+struct PastelBackground: View {
+    let color: Color
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        ZStack {
+            Color(.systemBackground)
+            Brand.wash(color, dark: scheme == .dark)
+        }
+    }
+}
 
 struct Ring: View {
     let fraction: Double
@@ -321,7 +333,7 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "TodayWidget", provider: TodayProvider()) { entry in
             TodayWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) { Brand.gradient }
         }
         .configurationDisplayName("Today")
         .description("How many habits you've done today, and your next dose if you track medicines.")
@@ -367,7 +379,7 @@ struct TodayWidgetView: View {
             case .systemMedium:
                 HStack(spacing: 16) {
                     ZStack {
-                        Ring(fraction: fraction, color: .accentColor, icon: nil)
+                        Ring(fraction: fraction, color: .white, icon: nil)
                         Text("\(g.habitsDone)/\(g.habitsPlanned)")
                             .font(.system(size: 20, weight: .bold, design: .rounded))
                             .contentTransition(.numericText())
@@ -381,6 +393,7 @@ struct TodayWidgetView: View {
                     }
                     Spacer(minLength: 0)
                 }
+                .foregroundStyle(.white)
             default:
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Today").font(.caption.bold()).foregroundStyle(.secondary)
@@ -392,6 +405,7 @@ struct TodayWidgetView: View {
                     if let dose = g.nextDose { DoseLine(dose: dose) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(.white)
             }
         }
     }
@@ -402,7 +416,7 @@ struct DoseLine: View {
     var body: some View {
         Label("\(dose.name) \(dose.time)", systemImage: "pills.fill")
             .font(.caption.bold())
-            .foregroundStyle(dose.overdue ? .orange : .secondary)
+            .foregroundStyle(dose.overdue ? AnyShapeStyle(Color.yellow) : AnyShapeStyle(.secondary))
             .lineLimit(1)
     }
 }
@@ -451,7 +465,7 @@ struct DailyLineWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DailyLineWidget", provider: DailyLineProvider()) { entry in
             DailyLineView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) { Brand.gradient }
         }
         .configurationDisplayName("Daily line")
         .description("A short line that changes each day, the same one as on Today.")
@@ -487,6 +501,7 @@ struct DailyLineView: View {
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(.white)
         }
     }
 }

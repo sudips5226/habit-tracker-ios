@@ -55,6 +55,7 @@ struct MonthReportView: View {
                 }
             }
             .navigationTitle("Your month")
+            .brandBar()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
@@ -152,6 +153,7 @@ struct DoctorReportView: View {
             }
         }
         .navigationTitle("Doctor summary")
+        .brandBar()
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         .onChange(of: options) { _, _ in file = nil }
         .onChange(of: from) { _, _ in file = nil }

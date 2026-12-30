@@ -93,6 +93,7 @@ struct HabitDetailView: View {
             }
         }
         .navigationTitle(habit.name)
+        .brandBar()
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Archive \(habit.name)?", isPresented: $confirmArchive, titleVisibility: .visible) {
             Button("Archive") {

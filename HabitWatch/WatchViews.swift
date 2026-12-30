@@ -12,11 +12,15 @@ struct ContentView: View {
                     TabView(selection: $page) {
                         if !model.doses.isEmpty {
                             DosesPage().tag(2)
+                                .containerBackground(Brand.violet.gradient, for: .tabView)
                         }
                         WaterPage().tag(0)
+                            .containerBackground(Color.blue.gradient, for: .tabView)
                         HabitsPage(snapshot: snapshot).tag(1)
+                            .containerBackground(Brand.indigo.gradient, for: .tabView)
                     }
                     .tabViewStyle(.verticalPage)
+                    .tint(.white)
                 } else {
                     ContentUnavailableView {
                         Label("Comes with Pro", systemImage: "star.fill")
@@ -47,10 +51,10 @@ struct WaterPage: View {
                 } label: {
                     ZStack {
                         Circle()
-                            .stroke(Color.blue.opacity(0.25), lineWidth: 10)
+                            .stroke(Color.white.opacity(0.3), lineWidth: 10)
                         Circle()
                             .trim(from: 0, to: water.fraction)
-                            .stroke(Color.blue, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                            .stroke(Color.white, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                         VStack(spacing: 0) {
                             Image(systemName: "plus")
@@ -59,7 +63,7 @@ struct WaterPage: View {
                                 .font(.system(.title, design: .rounded).bold())
                                 .monospacedDigit()
                         }
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(.white)
                     }
                     .padding(8)
                 }

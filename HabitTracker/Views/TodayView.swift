@@ -121,7 +121,7 @@ private struct DayHeader: View {
     let progress: DashboardProgress
     let line: String?
     let note: String?
-    static let indigo = Color(red: 0.255, green: 0.18, blue: 0.69)
+    static let indigo = Brand.indigo
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -159,8 +159,7 @@ private struct DayHeader: View {
         .padding(.horizontal, 18)
         .padding(.top, 4)
         .padding(.bottom, 24)
-        .background(LinearGradient(colors: [Self.indigo, Color(red: 0.46, green: 0.22, blue: 0.83)],
-                                   startPoint: .top, endPoint: .bottomTrailing))
+        .background(Brand.gradient)
     }
 
     @ViewBuilder private var ring: some View {

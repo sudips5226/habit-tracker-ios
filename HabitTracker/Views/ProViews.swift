@@ -57,6 +57,7 @@ struct PaywallView: View {
             }
         }
         .navigationTitle("Pro")
+        .brandBar()
         .navigationBarTitleDisplayMode(.inline)
         .task { if store.product == nil { await store.load() } }
     }
@@ -116,6 +117,7 @@ struct LookBackView: View {
                 }
             }
             .navigationTitle("Your week")
+            .brandBar()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

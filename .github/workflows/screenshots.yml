@@ -15,7 +15,8 @@ permissions:
 
 jobs:
   screenshots:
-    runs-on: macos-15
+    # Intel Mac, like build.yml: the Apple-chip Macs didn't pick jobs up on Dec 28.
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -65,13 +66,22 @@ jobs:
           xcrun simctl install "$PHONE" "$APP"
           mkdir -p shots
           n=1
-          for screen in today lookback detail reminders settings cycle; do
+          for screen in today insights lookback detail reminders settings cycle; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
             sleep 8
             xcrun simctl io "$PHONE" screenshot "shots/iphone-0$n-$screen.png"
             n=$((n+1))
           done
+          # Dark mode, for checking the look (not for the store).
+          xcrun simctl ui "$PHONE" appearance dark
+          for screen in today insights settings; do
+            xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
+            xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
+            sleep 8
+            xcrun simctl io "$PHONE" screenshot "shots/dark-$screen.png"
+          done
+          xcrun simctl ui "$PHONE" appearance light
           ls -la shots
 
       - name: Apple Watch screenshots

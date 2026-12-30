@@ -7,7 +7,7 @@ final class DashboardTests: XCTestCase {
     func testRingMatchesCardsAndGlanceEvenWithDoses() throws {
         var data = Demo.data(today: day)
         data.medicines.medicines.append(Medicine(name: "Sample", times: [TimeOfDay(9)], startDay: day))
-        let id = try XCTUnwrap(data.medicines.medicines.first?.id)
+        let id = try XCTUnwrap(data.medicines.medicines.last?.id)
         XCTAssertTrue(data.medicines.mark(id,
                                            day: day, slot: TimeOfDay(9), as: .taken))
         let progress = DashboardProgress(data, index: DayIndex(data), day: day)

@@ -26,6 +26,7 @@ struct CycleView: View {
                 }
             }
             .navigationTitle("Cycle")
+            .brandBar()
             // A fixed small title: the large one kept switching size while the list measured itself.
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

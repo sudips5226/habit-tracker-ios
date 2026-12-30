@@ -100,6 +100,7 @@ targets:
       - path: HabitWatch
         excludes: [Info.plist, "*.entitlements"]
       - path: Shared/AppGroup.swift
+      - path: Shared/Brand.swift
     dependencies:
       - package: HabitCore
       - target: HabitWatchWidgets
@@ -124,6 +125,7 @@ targets:
       - path: HabitWatchWidgets
         excludes: [Info.plist, "*.entitlements"]
       - path: Shared/AppGroup.swift
+      - path: Shared/Brand.swift
     dependencies:
       - package: HabitCore
     settings:

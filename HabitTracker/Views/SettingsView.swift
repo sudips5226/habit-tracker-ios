@@ -10,6 +10,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                BrandHeader(title: "Settings", subtitle: "Habits, medicines, buddy and backups.", systemImage: "gearshape.fill").asRow
                 proSection
                 healthSection
                 goalsSection
@@ -22,6 +23,8 @@ struct SettingsView: View {
                 aboutSection
             }
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .brandBar()
             .confirmationDialog("Delete \(pendingDelete?.name ?? "habit")?",
                                 isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
                                 titleVisibility: .visible) {
@@ -323,6 +326,7 @@ struct ArchivedHabitsView: View {
             }
         }
         .navigationTitle("Archived habits")
+        .brandBar()
         .confirmationDialog("Delete \(pendingDelete?.name ?? "habit")?",
                             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
                             titleVisibility: .visible) {
