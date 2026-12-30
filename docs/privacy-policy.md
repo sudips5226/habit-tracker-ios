@@ -16,10 +16,17 @@ There's no account, no server, no ads and no analytics.
 - **Your habits and logs** (steps, exercise, eating well, water, sleep, dev time, your own habits,
   notes, goals and reminder settings) are saved in a file on your iPhone. They're included in your
   normal iPhone backup and nowhere else.
-- **Apple Watch:** the iPhone sends today's habits to your paired Apple Watch, and the watch sends
-  water you log there back to your iPhone. This goes directly between your own devices through
+- **Medicines (optional):** the medicines you add, their times, stock count and the doses you mark
+  are saved in the same file on your iPhone and never sent anywhere by Tinystride. Dose reminders are
+  scheduled on your iPhone. You can hide a medicine's name, and it then shows as "Medicine" in
+  notifications, widgets and on the Apple Watch. Widgets say "Medicine" for every medicine unless you
+  turn names on in Settings. Tinystride gives no medical or dosage advice.
+- **Apple Watch:** the iPhone sends today's habits and doses to your paired Apple Watch, and the
+  watch sends back what you log or tick there. This goes directly between your own devices through
   Apple's Watch Connectivity.
 - **Widgets** read the same file on your iPhone.
+- **Daily line and progress note:** both are worked out on your iPhone from a list built into the
+  app and from your own logs.
 - **Period tracker (optional, off until you turn it on):** period days, flow, symptoms and notes are
   saved in the same file on your iPhone. They're never sent anywhere by Tinystride. They aren't shown in
   widgets or on the Apple Watch, and the "period coming" notification only says "Cycle" on the lock
@@ -38,6 +45,12 @@ ever writes to Health, and it's off unless you turn it on. Turning it off stops 
 already in Health stays there until you delete it in the Health app. It isn't shared with anyone, it isn't used
 for advertising or marketing, and it isn't stored in iCloud. You can turn access off at any time in
 the Health app under Sharing > Apps.
+
+## Doctor summary and monthly report
+
+The monthly report and the doctor summary PDF are made on your iPhone. The PDF holds only the parts
+you pick (cycle data is left out unless you tick it) and leaves your iPhone only when you share or
+save it yourself.
 
 ## Purchases
 
