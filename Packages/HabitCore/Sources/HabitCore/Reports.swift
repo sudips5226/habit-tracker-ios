@@ -176,7 +176,7 @@ public struct DoctorReport: Sendable {
             var rows: [[String]] = []
             for day in days {
                 for dose in data.medicines.doses(on: day, now: now, calendar: calendar) {
-                    let what = [dose.medicine.name, dose.medicine.strength].filter { !$0.isEmpty }.joined(separator: " ")
+                    let what = dose.medicine.name
                     let state: String
                     switch dose.state {
                     case .taken(let at): state = "Taken \(Self.time(at, calendar))"

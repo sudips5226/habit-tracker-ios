@@ -46,9 +46,7 @@ private struct DoseCard: View {
     private var time: String { dose.due.formatted(date: .omitted, time: .shortened) }
     private var isOverdue: Bool { dose.state == .overdue }
     private var low: Bool { model.medicines.isRunningLow(dose.medicine) }
-    private var title: String {
-        [dose.medicine.name, dose.medicine.strength].filter { !$0.isEmpty }.joined(separator: " ")
-    }
+    private var title: String { dose.medicine.name }
 
     var body: some View {
         let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
@@ -89,7 +87,7 @@ private struct DoseCard: View {
 
     private var subtitle: String {
         guard !low, let count = dose.medicine.stock else { return time }
-        return "\(time) · \(Format.compact(count)) \(dose.medicine.unit) left"
+        return "\(time) · \(dose.medicine.amount(count.rounded(.down))) left"
     }
 
     @ViewBuilder private var stateLabel: some View {
@@ -201,6 +199,10 @@ struct MedicineEditor: View {
     /// Nil until the person picks one for a new medicine. Never taken from the pack.
     @State private var dose: Double?
     @State private var expiryNote: String?
+    /// Names from the photo that are ticked, in the order ticked; they make up the name.
+    @State private var pickedNames: [String]
+    /// The unit list's choice; "" means Other, typed into `medicine.unit`.
+    @State private var unitChoice: String
     let reading: PackReader.Reading?
     let photo: UIImage?
     /// Called after saving, so a flow that opened the editor can close too.
@@ -211,6 +213,9 @@ struct MedicineEditor: View {
         _medicine = State(initialValue: medicine)
         _tracksStock = State(initialValue: medicine.stock != nil)
         _dose = State(initialValue: isNew || reading != nil ? nil : medicine.perDose)
+        _pickedNames = State(initialValue: reading?.name.map { [$0] } ?? [])
+        // A unit typed before the list existed shows as Other, as it was typed.
+        _unitChoice = State(initialValue: MedicineUnit.choices.contains(medicine.unit) ? medicine.unit : "")
         self.reading = reading
         self.photo = photo
         self.onSaved = onSaved
@@ -224,21 +229,19 @@ struct MedicineEditor: View {
             if let reading { readSection(reading) }
 
             Section {
-                TextField("Name", text: $medicine.name)
-                TextField("Strength, as on the box (optional)", text: $medicine.strength)
+                TextField("Name, and strength if you like", text: $medicine.name)
                 TextField("Expiry date, MM/YYYY (optional)", text: $medicine.expiry)
                     .keyboardType(.numbersAndPunctuation)
                 if reading != nil {
                     ExpiryPhotoButton { found in
                         if let expiry = found.expiry { medicine.expiry = expiry; expiryNote = nil }
                         else { expiryNote = "I couldn't find an expiry date in that photo. You can type it in." }
-                        if medicine.strength.isEmpty, let strength = found.strength { medicine.strength = strength }
                     }
                     if let expiryNote { Text(expiryNote).font(.footnote).foregroundStyle(.secondary) }
                 }
             } footer: {
                 if reading != nil {
-                    Text("Only the name is needed. Leave the strength or expiry empty if they're not right. The expiry is taken only from a date marked Exp or Expiry, never the made-on date.")
+                    Text("Only the name is needed. Leave the expiry empty if it's not right. The expiry is taken only from a date marked Exp or Expiry, never the made-on date.")
                 }
             }
 
@@ -246,10 +249,20 @@ struct MedicineEditor: View {
                 Picker("Each dose", selection: $dose) {
                     Text("Choose").tag(Double?.none)
                     ForEach(Self.doseChoices, id: \.self) { amount in
-                        Text("\(Format.compact(amount)) \(medicine.unit)").tag(Double?.some(amount))
+                        Text(medicine.amount(amount)).tag(Double?.some(amount))
                     }
                 }
-                TextField("Counted in (tablets, capsules, ml…)", text: $medicine.unit)
+                Picker("Counted in", selection: $unitChoice) {
+                    ForEach(MedicineUnit.choices, id: \.self) { Text(MedicineUnit.label($0)).tag($0) }
+                    Text("Other").tag("")
+                }
+                .onChange(of: unitChoice) { _, choice in
+                    if !choice.isEmpty { medicine.unit = choice }
+                    else if MedicineUnit.choices.contains(medicine.unit) { medicine.unit = "" }
+                }
+                if unitChoice.isEmpty {
+                    TextField("Unit, such as scoops", text: $medicine.unit)
+                }
             } header: {
                 Text("Dose")
             } footer: {
@@ -279,7 +292,7 @@ struct MedicineEditor: View {
             Section {
                 Toggle("Count what's left", isOn: $tracksStock)
                 if tracksStock {
-                    Stepper("\(Format.whole(medicine.stock ?? Double(reading?.packCount ?? 0))) \(medicine.unit) left",
+                    Stepper("\(medicine.amount((medicine.stock ?? Double(reading?.packCount ?? 0)).rounded())) left",
                             value: Binding(get: { medicine.stock ?? Double(reading?.packCount ?? 0) }, set: { medicine.stock = max($0, 0) }),
                             in: 0...9999)
                     Stepper("Warn at \(medicine.warnDaysLeft) days left", value: $medicine.warnDaysLeft, in: 1...30)
@@ -290,7 +303,7 @@ struct MedicineEditor: View {
                 if tracksStock {
                     Text("Each Taken takes one dose off the count, and Undo puts it back. Swipe a medicine in the list to add a new box.")
                 } else if let count = reading?.packCount {
-                    Text("The pack says \(count) \(medicine.unit). Turn this on to count them.")
+                    Text("The pack says \(medicine.amount(Double(count))). Turn this on to count them.")
                 }
             }
 
@@ -321,7 +334,6 @@ struct MedicineEditor: View {
                 Button("Save") {
                     var m = medicine
                     m.name = m.name.trimmingCharacters(in: .whitespacesAndNewlines)
-                    m.strength = m.strength.trimmingCharacters(in: .whitespacesAndNewlines)
                     m.expiry = m.expiry.trimmingCharacters(in: .whitespacesAndNewlines)
                     if m.unit.trimmingCharacters(in: .whitespaces).isEmpty { m.unit = "tablets" }
                     if let dose { m.perDose = dose }
@@ -362,15 +374,26 @@ extension MedicineEditor {
                      : "This is what I read from your photo. Check it, and fix anything that's wrong, before you save.")
                     .font(.subheadline)
             }
-            if !reading.otherNames.isEmpty {
+            let names = ([reading.name].compactMap { $0 } + reading.otherNames)
+                .reduce(into: [String]()) { list, n in if !list.contains(n) { list.append(n) } }
+            if names.count > 1 {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Other names on the pack").font(.footnote).foregroundStyle(.secondary)
+                    Text("Names on the pack. Tick one or more; they join in the order you tick them.")
+                        .font(.footnote).foregroundStyle(.secondary)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
-                            ForEach(reading.otherNames, id: \.self) { name in
-                                Button(name) { medicine.name = name }
-                                    .buttonStyle(.bordered)
-                                    .font(.subheadline)
+                            ForEach(names, id: \.self) { name in
+                                let picked = pickedNames.contains(name)
+                                Button {
+                                    if picked { pickedNames.removeAll { $0 == name } } else { pickedNames.append(name) }
+                                    medicine.name = pickedNames.joined(separator: " ")
+                                } label: {
+                                    Label(name, systemImage: picked ? "checkmark.circle.fill" : "circle")
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(picked ? .accentColor : .secondary)
+                                .font(.subheadline)
+                                .accessibilityAddTraits(picked ? .isSelected : [])
                             }
                         }
                     }
@@ -443,8 +466,9 @@ struct PackPhotoFlow: View {
         reading_ = false
         photo = image
         reading = result
-        var m = Medicine(name: result.name ?? "", strength: result.strength ?? "", times: [],
-                         startDay: model.today, unit: result.unit ?? "tablets")
+        // The unit read from the pack picks its entry in the list; the person checks it before saving.
+        var m = Medicine(name: result.name ?? "", times: [], startDay: model.today,
+                         unit: result.unit.flatMap(MedicineUnit.choice(for:)) ?? "tablets")
         m.stock = nil
         m.expiry = result.expiry ?? ""
         draft = m

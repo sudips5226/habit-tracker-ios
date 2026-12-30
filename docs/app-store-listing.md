@@ -40,7 +40,7 @@ QUICK LOGGING
 • Siri: "Log water" and "How many steps today"
 
 MEDICINES
-• Add one from a photo of the strip or box: it reads the name and strength on your iPhone, and you set the dose and times
+• Add one from a photo of the strip or box: it reads the names on the pack on your iPhone, you pick the right one, and you set the dose and times
 • A big card for each dose with a Taken button
 • It turns orange when a dose time passes without a mark
 • A stock count that warns you before you run out
@@ -128,7 +128,7 @@ Suggested answers (check the wording when filling it in):
 > The optional period tracker (Settings > Cycle) can also read and write menstrual flow, but only
 > after the user turns on "Sync with Apple Health" in cycle settings. The medicine screen only records
 > doses the user marks and reminds at the times they set; it gives no dosage advice. "Add from a photo"
-> reads the pack's text on the device (Vision) to suggest a name and strength; the user sets the dose and times. All data stays on the device. Health access can be skipped; the habits then work
+> reads the pack's text on the device (Vision) to suggest names; the user picks the name and sets the dose and times. All data stays on the device. Health access can be skipped; the habits then work
 > by hand. The Pro unlock is a single non-consumable purchase (Settings > Unlock Pro). No account
 > or login is needed.
 

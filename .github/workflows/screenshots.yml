@@ -17,7 +17,7 @@ jobs:
   screenshots:
     # Intel Mac, like build.yml: the Apple-chip Macs didn't pick jobs up on Dec 28.
     runs-on: macos-15-intel
-    timeout-minutes: 40
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
 

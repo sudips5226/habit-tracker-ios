@@ -8,9 +8,9 @@ import Foundation
 
 public struct Medicine: Codable, Identifiable, Hashable, Sendable {
     public var id: UUID
+    /// The name as the person wants it, strength included if they typed one ("Dolo 650").
+    /// There is no separate strength field since Dec 30, 2026: an older strength is joined onto the name.
     public var name: String
-    /// What the person typed, such as "500 mg" or "1 tablet". Shown as is.
-    public var strength: String
     /// Dose times, earliest first.
     public var times: [TimeOfDay]
     /// Calendar weekdays it's taken on: 1 = Sunday … 7 = Saturday.
@@ -19,7 +19,8 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
     public var startDay: String
     /// How many come out of the stock for one dose, such as 1 tablet.
     public var perDose: Double
-    /// What the stock is counted in, such as "tablets".
+    /// What doses and stock are counted in: one of `MedicineUnit.choices` ("tablets"),
+    /// or what the person typed under Other. Older typed units are kept as they were.
     public var unit: String
     /// How many are left; nil when the stock isn't tracked.
     public var stock: Double?
@@ -39,13 +40,12 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
     /// Shown only; nothing is reminded or worked out from it.
     public var expiry: String = ""
 
-    public init(id: UUID = UUID(), name: String, strength: String = "", times: [TimeOfDay],
+    public init(id: UUID = UUID(), name: String, times: [TimeOfDay],
                 weekdays: Set<Int> = Set(1...7), startDay: String, perDose: Double = 1, unit: String = "tablets",
                 stock: Double? = nil, warnDaysLeft: Int = 5, remind: Bool = true, hideName: Bool = false,
                 followUpMinutes: Int = Medicine.defaultFollowUp, archived: Bool = false, created: Date = Date()) {
         self.id = id
         self.name = name
-        self.strength = strength
         self.times = times.sorted()
         self.weekdays = weekdays
         self.startDay = startDay
@@ -66,8 +66,9 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
-        name = try c.decode(String.self, forKey: .name)
-        strength = try c.decodeIfPresent(String.self, forKey: .strength) ?? ""
+        let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+        name = Medicine.joined(name: try c.decode(String.self, forKey: .name),
+                               strength: try legacy.decodeIfPresent(String.self, forKey: .strength) ?? "")
         times = (try c.decodeIfPresent([TimeOfDay].self, forKey: .times) ?? []).sorted()
         weekdays = try c.decodeIfPresent(Set<Int>.self, forKey: .weekdays) ?? Set(1...7)
         startDay = try c.decode(String.self, forKey: .startDay)
@@ -82,6 +83,22 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
         created = try c.decodeIfPresent(Date.self, forKey: .created) ?? Date(timeIntervalSince1970: 0)
         expiry = try c.decodeIfPresent(String.self, forKey: .expiry) ?? ""
     }
+
+    private enum LegacyKeys: String, CodingKey { case strength }
+
+    /// An older medicine's name with its strength joined on, once: "Dolo" + "650 mg" is
+    /// "Dolo 650 mg", and "Dolo 650 mg" + "650 mg" stays as it is.
+    static func joined(name: String, strength: String) -> String {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let st = strength.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !st.isEmpty else { return n }
+        guard !n.isEmpty else { return st }
+        let squash = { (t: String) in t.lowercased().filter { !$0.isWhitespace } }
+        return squash(n).contains(squash(st)) ? n : "\(n) \(st)"
+    }
+
+    /// "1 tablet", "2 tablets", "5 ml" in this medicine's unit.
+    public func amount(_ count: Double) -> String { MedicineUnit.amount(count, unit) }
 
     /// The name to show outside the app's own screens.
     public var publicName: String { hideName ? "Medicine" : name }
@@ -254,12 +271,12 @@ public extension MedicineData {
     /// "About 4 days left", "Less than a day left", or "Out of stock".
     func stockText(_ medicine: Medicine) -> String? {
         guard let stock = medicine.stock else { return nil }
-        let count = Format.whole(max(stock, 0))
-        guard let days = daysLeft(medicine) else { return "\(count) \(medicine.unit) left" }
+        let left = medicine.amount(max(stock, 0).rounded(.down))
+        guard let days = daysLeft(medicine) else { return "\(left) left" }
         if stock <= 0 { return "Out of stock" }
-        if days < 1 { return "\(count) \(medicine.unit) left, less than a day" }
+        if days < 1 { return "\(left) left, less than a day" }
         let whole = Int(days.rounded(.down))
-        return "\(count) \(medicine.unit) left, about \(whole) day\(whole == 1 ? "" : "s")"
+        return "\(left) left, about \(whole) day\(whole == 1 ? "" : "s")"
     }
 }
 
@@ -299,5 +316,51 @@ public extension MedicineData {
     static func clock(_ t: TimeOfDay) -> String {
         let h = t.hour % 12 == 0 ? 12 : t.hour % 12
         return String(format: "%d:%02d %@", h, t.minute, t.hour < 12 ? "AM" : "PM")
+    }
+}
+
+// MARK: - Units
+
+/// The units offered in the medicine form (Sudip's list, Dec 30, 2026: tablets, capsules,
+/// ml, each; drops, puffs, sachets and units added so no pack is left out), plus Other.
+public enum MedicineUnit {
+    public static let choices = ["tablets", "capsules", "ml", "each", "drops", "puffs", "sachets", "units"]
+
+    /// The name in the list.
+    public static func label(_ unit: String) -> String {
+        switch unit {
+        case "ml": return "ml"
+        case "each": return "Each (ea)"
+        default: return unit.prefix(1).uppercased() + unit.dropFirst()
+        }
+    }
+
+    /// The list entry for a unit read from a pack or typed before, or nil for Other.
+    public static func choice(for text: String) -> String? {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch t {
+        case "tablets", "tablet", "tabs", "tab", "tablets.": return "tablets"
+        case "capsules", "capsule", "caps", "cap", "softgels", "softgel": return "capsules"
+        case "ml", "mls", "millilitre", "millilitres", "milliliter", "milliliters": return "ml"
+        case "each", "ea", "pieces", "piece", "pcs", "pc": return "each"
+        case "drops", "drop": return "drops"
+        case "puffs", "puff", "inhalations": return "puffs"
+        case "sachets", "sachet": return "sachets"
+        case "units", "unit", "iu": return "units"
+        default: return nil
+        }
+    }
+
+    private static let singular = ["tablets": "tablet", "capsules": "capsule", "drops": "drop",
+                                   "puffs": "puff", "sachets": "sachet", "units": "unit"]
+
+    /// "1 tablet", "2 tablets", "0.5 tablets", "5 ml", "2 each". A typed unit is used as typed.
+    public static func amount(_ count: Double, _ unit: String) -> String {
+        var number = count == count.rounded() ? String(Int(count)) : String(format: "%.2f", count)
+        if number.contains(".") { while number.hasSuffix("0") { number.removeLast() } }
+        let u = unit.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !u.isEmpty else { return number }
+        if count == 1, let one = singular[u] { return "\(number) \(one)" }
+        return "\(number) \(u)"
     }
 }

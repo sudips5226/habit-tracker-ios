@@ -88,7 +88,7 @@ final class BuddyPrivacyTests: XCTestCase {
         var data = Defaults.newData()
         XCTAssertFalse(data.buddy.isSharing)
         XCTAssertTrue(data.buddy.sharedHabits.isEmpty, "every habit starts unshared")
-        data.medicines.medicines = [Medicine(name: "Metformin", strength: "500 mg", times: [TimeOfDay(9)], startDay: "2026-12-28")]
+        data.medicines.medicines = [Medicine(name: "Metformin 500 mg", times: [TimeOfDay(9)], startDay: "2026-12-28")]
         data.cycle.enabled = true
         data.cycle.set(CycleDay(day: "2026-12-29", flow: .heavy, symptoms: [.cramps], note: "secretnote"))
         // Share every habit there is, the most a person can turn on.

@@ -14,7 +14,7 @@ final class MedicineTests: XCTestCase {
 
     func make(stock: Double? = 10) -> (MedicineData, Medicine) {
         var data = MedicineData()
-        let med = Medicine(name: "Metformin", strength: "500 mg", times: [TimeOfDay(21), TimeOfDay(8)],
+        let med = Medicine(name: "Metformin 500 mg", times: [TimeOfDay(21), TimeOfDay(8)],
                            startDay: "2026-12-01", stock: stock)
         data.medicines = [med]
         return (data, med)

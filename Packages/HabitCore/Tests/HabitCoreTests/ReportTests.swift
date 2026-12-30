@@ -17,7 +17,7 @@ final class ReportTests: XCTestCase {
         gym.created = cal.date(from: DateComponents(year: 2026, month: 12, day: 7))!
         data.habits[data.habits.firstIndex { $0.id == gym.id }!] = gym
         for d in [7, 9, 14] { data.toggleTick(gym.id, day: String(format: "2026-12-%02d", d)) }
-        data.medicines.medicines = [Medicine(name: "Iron", strength: "65 mg", times: [TimeOfDay(9)], startDay: "2026-12-28")]
+        data.medicines.medicines = [Medicine(name: "Iron 65 mg", times: [TimeOfDay(9)], startDay: "2026-12-28")]
         data.medicines.mark(data.medicines.medicines[0].id, day: "2026-12-28", slot: TimeOfDay(9), as: .taken, at: at(28, 9))
         return (data, gym)
     }
@@ -61,7 +61,7 @@ final class ReportTests: XCTestCase {
         XCTAssertEqual(g.nextDose?.time, "9:00 AM")
         data.settings.widgetMedicineNames = true
         g = Glance(data, day: "2026-12-30", now: at(30, 10), calendar: cal)
-        XCTAssertEqual(g.nextDose?.name, "Iron")
+        XCTAssertEqual(g.nextDose?.name, "Iron 65 mg")
         XCTAssertEqual(g.nextDose?.overdue, true)
         data.medicines.medicines[0].hideName = true
         g = Glance(data, day: "2026-12-30", now: at(30, 10), calendar: cal)

@@ -50,7 +50,7 @@ public enum Demo {
         data.setTotal(sleep, day: today, value: 7.4)
         if let read { data.setNote(read.id, day: today, note: "Two chapters left in this book") }
         // One medicine, so Today shows a dose card.
-        data.medicines.medicines.append(Medicine(name: "Vitamin D3", strength: "1000 IU", times: [TimeOfDay(21)],
+        data.medicines.medicines.append(Medicine(name: "Vitamin D3 1000 IU", times: [TimeOfDay(21)],
                                                  startDay: DayKey.adding(-30, to: today, calendar: calendar),
                                                  stock: 24))
         // A few past periods so the Cycle screen has a history and a prediction.
