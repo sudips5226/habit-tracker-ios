@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import HabitCore
 
 // MARK: - Today: one big card per dose
@@ -103,6 +104,7 @@ struct MedicinesView: View {
     @Environment(AppModel.self) private var model
     @State private var editing: Medicine?
     @State private var refilling: Medicine?
+    @State private var addingByPhoto = false
 
     var body: some View {
         List {
@@ -125,7 +127,8 @@ struct MedicinesView: View {
                         }
                     }
                 }
-                Button("Add a medicine", systemImage: "plus") {
+                Button("Add from a photo of the pack", systemImage: "camera") { addingByPhoto = true }
+                Button("Type it in", systemImage: "plus") {
                     editing = Medicine(name: "", times: [TimeOfDay(8)], startDay: model.today)
                 }
             } footer: {
@@ -135,6 +138,9 @@ struct MedicinesView: View {
         .navigationTitle("Medicines")
         .sheet(item: $editing) { medicine in
             NavigationStack { MedicineEditor(medicine: medicine) }
+        }
+        .sheet(isPresented: $addingByPhoto) {
+            NavigationStack { PackPhotoFlow() }
         }
         .sheet(item: $refilling) { medicine in
             AmountSheet(title: "Add to \(medicine.name)", unit: medicine.unit, initial: 0) { amount in
@@ -150,19 +156,49 @@ struct MedicineEditor: View {
     @State var medicine: Medicine
     @State private var tracksStock: Bool
     @State private var confirmDelete = false
+    /// Nil until the person picks one for a new medicine. Never taken from the pack.
+    @State private var dose: Double?
+    let reading: PackReader.Reading?
+    let photo: UIImage?
+    /// Called after saving, so a flow that opened the editor can close too.
+    var onSaved: (() -> Void)?
 
-    init(medicine: Medicine) {
+    init(medicine: Medicine, isNew: Bool = false, reading: PackReader.Reading? = nil, photo: UIImage? = nil,
+         onSaved: (() -> Void)? = nil) {
         _medicine = State(initialValue: medicine)
         _tracksStock = State(initialValue: medicine.stock != nil)
+        _dose = State(initialValue: isNew || reading != nil ? nil : medicine.perDose)
+        self.reading = reading
+        self.photo = photo
+        self.onSaved = onSaved
     }
 
     private var isNew: Bool { !model.medicines.medicines.contains { $0.id == medicine.id } }
+    static let doseChoices: [Double] = [0.25, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 7.5, 10, 15, 20]
 
     var body: some View {
         Form {
+            if let reading { readSection(reading) }
+
             Section {
                 TextField("Name", text: $medicine.name)
                 TextField("Strength, as on the box (optional)", text: $medicine.strength)
+            } footer: {
+                if reading != nil { Text("Only the name is needed. Leave the strength empty if it's not right.") }
+            }
+
+            Section {
+                Picker("Each dose", selection: $dose) {
+                    Text("Choose").tag(Double?.none)
+                    ForEach(Self.doseChoices, id: \.self) { amount in
+                        Text("\(Format.compact(amount)) \(medicine.unit)").tag(Double?.some(amount))
+                    }
+                }
+                TextField("Counted in (tablets, capsules, ml…)", text: $medicine.unit)
+            } header: {
+                Text("Dose")
+            } footer: {
+                Text("Set the dose your doctor or the label gives you. Tinystride doesn't suggest one.")
             }
 
             Section {
@@ -172,32 +208,34 @@ struct MedicineEditor: View {
                                displayedComponents: .hourAndMinute)
                 }
                 .onDelete { offsets in
-                    if medicine.times.count > offsets.count { medicine.times.remove(atOffsets: offsets) }
+                    medicine.times.remove(atOffsets: offsets)
                 }
                 Button("Add a time", systemImage: "plus") {
-                    medicine.times.append(TimeOfDay((medicine.times.last?.hour ?? 8) + 4 > 23 ? 21 : (medicine.times.last?.hour ?? 8) + 4))
+                    let next = (medicine.times.last?.hour ?? 4) + 4
+                    medicine.times.append(TimeOfDay(next > 23 ? 21 : next))
                 }
                 WeekdayPicker(selection: $medicine.weekdays)
             } header: {
                 Text("When")
+            } footer: {
+                if medicine.times.isEmpty { Text("Add at least one time.") }
             }
 
             Section {
                 Toggle("Count what's left", isOn: $tracksStock)
                 if tracksStock {
-                    Stepper("\(Format.whole(medicine.stock ?? 0)) \(medicine.unit) left",
-                            value: Binding(get: { medicine.stock ?? 0 }, set: { medicine.stock = max($0, 0) }),
+                    Stepper("\(Format.whole(medicine.stock ?? Double(reading?.packCount ?? 0))) \(medicine.unit) left",
+                            value: Binding(get: { medicine.stock ?? Double(reading?.packCount ?? 0) }, set: { medicine.stock = max($0, 0) }),
                             in: 0...9999)
-                    Stepper("\(Format.whole(medicine.perDose)) per dose",
-                            value: $medicine.perDose, in: 0.5...20, step: 0.5)
-                    TextField("Counted in (tablets, capsules, ml…)", text: $medicine.unit)
                     Stepper("Warn at \(medicine.warnDaysLeft) days left", value: $medicine.warnDaysLeft, in: 1...30)
                 }
             } header: {
                 Text("Stock")
             } footer: {
                 if tracksStock {
-                    Text("Each Taken takes \(Format.whole(medicine.perDose)) off the count, and Undo puts it back. Swipe a medicine in the list to add a new box.")
+                    Text("Each Taken takes one dose off the count, and Undo puts it back. Swipe a medicine in the list to add a new box.")
+                } else if let count = reading?.packCount {
+                    Text("The pack says \(count) \(medicine.unit). Turn this on to count them.")
                 }
             }
 
@@ -228,12 +266,16 @@ struct MedicineEditor: View {
                 Button("Save") {
                     var m = medicine
                     m.name = m.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    m.strength = m.strength.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if m.unit.trimmingCharacters(in: .whitespaces).isEmpty { m.unit = "tablets" }
+                    if let dose { m.perDose = dose }
                     m.times = Array(Set(m.times)).sorted()
-                    if !tracksStock { m.stock = nil } else if m.stock == nil { m.stock = 0 }
+                    if !tracksStock { m.stock = nil } else if m.stock == nil { m.stock = Double(reading?.packCount ?? 0) }
                     model.save(m)
                     dismiss()
+                    onSaved?()
                 }
-                .disabled(medicine.name.trimmingCharacters(in: .whitespaces).isEmpty || medicine.times.isEmpty)
+                .disabled(medicine.name.trimmingCharacters(in: .whitespaces).isEmpty || medicine.times.isEmpty || dose == nil)
             }
         }
         .confirmationDialog("Delete \(medicine.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -244,5 +286,136 @@ struct MedicineEditor: View {
         } message: {
             Text("This removes the medicine and every dose you marked for it.")
         }
+    }
+}
+
+extension MedicineEditor {
+    @ViewBuilder
+    func readSection(_ reading: PackReader.Reading) -> some View {
+        Section {
+            HStack(alignment: .top, spacing: 12) {
+                if let photo {
+                    Image(uiImage: photo)
+                        .resizable().scaledToFill()
+                        .frame(width: 72, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .accessibilityHidden(true)
+                }
+                Text(reading.isEmpty
+                     ? "I couldn't read the pack. Type the name below, or try another photo in better light."
+                     : "This is what I read from your photo. Check it, and fix anything that's wrong, before you save.")
+                    .font(.subheadline)
+            }
+            if !reading.otherNames.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Other names on the pack").font(.footnote).foregroundStyle(.secondary)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            ForEach(reading.otherNames, id: \.self) { name in
+                                Button(name) { medicine.name = name }
+                                    .buttonStyle(.bordered)
+                                    .font(.subheadline)
+                            }
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text("From the photo")
+        }
+    }
+}
+
+// MARK: - Add from a photo
+
+/// Take or pick a photo of the strip or box, read it on the phone, then open
+/// the editor with what was read. The person sets the dose and times and saves.
+struct PackPhotoFlow: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var showCamera = false
+    @State private var pick: PhotosPickerItem?
+    @State private var photo: UIImage?
+    @State private var reading: PackReader.Reading?
+    @State private var reading_ = false
+    @State private var showEditor = false
+    @State private var draft = Medicine(name: "", times: [], startDay: "")
+
+    var body: some View {
+        List {
+            Section {
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button("Take a photo", systemImage: "camera") { showCamera = true }
+                }
+                PhotosPicker(selection: $pick, matching: .images) {
+                    Label("Choose a photo", systemImage: "photo.on.rectangle")
+                }
+            } footer: {
+                Text("Hold the strip or box flat, with the name in view and no glare. Shiny foil can be hard to read, so you'll check everything before it's saved. The photo is read on this iPhone and isn't kept.")
+            }
+            if reading_ {
+                Section { HStack { ProgressView(); Text("Reading the pack…") } }
+            }
+        }
+        .navigationTitle("Add from a photo")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraPicker { image in
+                showCamera = false
+                if let image { Task { await read(image) } }
+            }
+            .ignoresSafeArea()
+        }
+        .onChange(of: pick) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    await read(image)
+                }
+                pick = nil
+            }
+        }
+        .navigationDestination(isPresented: $showEditor) {
+            MedicineEditor(medicine: draft, isNew: true, reading: reading, photo: photo) { dismiss() }
+        }
+    }
+
+    private func read(_ image: UIImage) async {
+        reading_ = true
+        let result = await PackScanner.read(image)
+        reading_ = false
+        photo = image
+        reading = result
+        var m = Medicine(name: result.name ?? "", strength: result.strength ?? "", times: [],
+                         startDay: model.today, unit: result.unit ?? "tablets")
+        m.stock = nil
+        draft = m
+        showEditor = true
+    }
+}
+
+/// The system camera, for one photo.
+struct CameraPicker: UIViewControllerRepresentable {
+    let done: (UIImage?) -> Void
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = .camera
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
+    func makeCoordinator() -> Coordinator { Coordinator(done: done) }
+
+    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let done: (UIImage?) -> Void
+        init(done: @escaping (UIImage?) -> Void) { self.done = done }
+        func imagePickerController(_ picker: UIImagePickerController,
+                                   didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            done(info[.originalImage] as? UIImage)
+        }
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { done(nil) }
     }
 }

@@ -21,6 +21,10 @@ There's no account, no server, no ads and no analytics.
   scheduled on your iPhone. You can hide a medicine's name, and it then shows as "Medicine" in
   notifications, widgets and on the Apple Watch. Widgets say "Medicine" for every medicine unless you
   turn names on in Settings. Tinystride gives no medical or dosage advice.
+- **Adding a medicine from a photo (optional):** if you take or pick a photo of a medicine pack, the
+  text on it is read on your iPhone with Apple's built-in text recognition, to suggest the name and
+  strength. The photo isn't saved or sent anywhere, and nothing is added until you check it and save.
+  The camera is only used when you tap Take a photo.
 - **Apple Watch:** the iPhone sends today's habits and doses to your paired Apple Watch, and the
   watch sends back what you log or tick there. This goes directly between your own devices through
   Apple's Watch Connectivity.
