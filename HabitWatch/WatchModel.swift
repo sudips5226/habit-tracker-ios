@@ -16,6 +16,7 @@ final class WatchModel {
 
     private(set) var snapshot: WatchSnapshot?
     private(set) var pending: [WatchTap] = []
+    private(set) var pendingActions: [WatchAction] = []
     private(set) var healthSteps: Double?
     private(set) var today = DayKey.key(for: Date())
 
@@ -37,6 +38,8 @@ final class WatchModel {
         snapshot = (try? Data(contentsOf: file("snapshot.json"))).flatMap(WatchSnapshot.decode)
         pending = (try? Data(contentsOf: file("pending.json")))
             .flatMap { try? JSONDecoder().decode([WatchTap].self, from: $0) } ?? []
+        pendingActions = (try? Data(contentsOf: file("actions.json")))
+            .flatMap { try? JSONDecoder().decode([WatchAction].self, from: $0) } ?? []
     }
 
     /// App Store screenshots: sample data, no iPhone and no Apple Health prompt.
@@ -52,6 +55,37 @@ final class WatchModel {
 
     /// Taps not yet sent through or confirmed by the iPhone.
     var waitingForPhone: Int { snapshot?.unconfirmed(pending).count ?? pending.count }
+
+    /// Ticks and dose marks the iPhone hasn't confirmed yet.
+    var actionsWaiting: Int { snapshot?.unconfirmed(pendingActions).count ?? pendingActions.count }
+
+    var doses: [WatchDose] { snapshot?.doses(today: today, pending: pendingActions) ?? [] }
+
+    func isDone(_ item: WatchSnapshot.Item) -> Bool {
+        snapshot?.isDone(item, today: today, pending: pendingActions) ?? false
+    }
+
+    /// Ticks or unticks a habit here at once and sends it to the iPhone.
+    func toggle(_ item: WatchSnapshot.Item) {
+        today = DayKey.key(for: Date())
+        let done = isDone(item)
+        send(WatchAction(kind: done ? .untick : .tick, target: item.id, day: today))
+        WKInterfaceDevice.current().play(done ? .click : .success)
+    }
+
+    func mark(_ dose: WatchDose, _ kind: WatchAction.Kind) {
+        send(WatchAction(kind: kind, target: dose.medicineID, day: dose.day, slot: dose.slot))
+        WKInterfaceDevice.current().play(kind == .taken ? .success : .click)
+    }
+
+    private func send(_ action: WatchAction) {
+        pendingActions.append(action)
+        saveActions()
+        WatchSync.shared.send(action)
+    }
+
+    /// Whether the iPhone can be reached right now (otherwise marks wait in a queue).
+    var phoneReachable: Bool { WCSession.isSupported() && WCSession.default.isReachable }
 
     // MARK: Actions
 
@@ -85,6 +119,8 @@ final class WatchModel {
         if let data = new.encoded() { try? data.write(to: file("snapshot.json"), options: .atomic) }
         pending = new.unconfirmed(pending)
         savePending()
+        pendingActions = new.unconfirmed(pendingActions)
+        saveActions()
         saveGlance()
     }
 
@@ -108,6 +144,12 @@ final class WatchModel {
     // MARK: Files
 
     private func file(_ name: String) -> URL { folder.appendingPathComponent(name) }
+
+    private func saveActions() {
+        if let data = try? JSONEncoder().encode(pendingActions) {
+            try? data.write(to: file("actions.json"), options: .atomic)
+        }
+    }
 
     private func savePending() {
         if let data = try? JSONEncoder().encode(pending) { try? data.write(to: file("pending.json"), options: .atomic) }
@@ -137,6 +179,11 @@ final class WatchSync: NSObject, WCSessionDelegate, @unchecked Sendable {
     func send(_ tap: WatchTap) {
         guard WCSession.isSupported(), let payload = tap.encoded() else { return }
         WCSession.default.transferUserInfo(["tap": payload])
+    }
+
+    func send(_ action: WatchAction) {
+        guard WCSession.isSupported(), let payload = action.encoded() else { return }
+        WCSession.default.transferUserInfo(["action": payload])
     }
 
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {

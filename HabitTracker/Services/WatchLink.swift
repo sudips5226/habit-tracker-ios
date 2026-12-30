@@ -30,12 +30,26 @@ final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
         UserDefaults.standard.set(Array(ids.suffix(50)), forKey: appliedKey)
     }
 
+    private let appliedActionsKey = "watch.appliedActions"
+
+    /// The last 100 watch ticks and dose marks this phone has applied.
+    var appliedActions: [UUID] {
+        (UserDefaults.standard.stringArray(forKey: appliedActionsKey) ?? []).compactMap(UUID.init(uuidString:))
+    }
+
+    private func markActionApplied(_ id: UUID) {
+        var ids = appliedActions.map(\.uuidString)
+        ids.append(id.uuidString)
+        UserDefaults.standard.set(Array(ids.suffix(100)), forKey: appliedActionsKey)
+    }
+
     /// Sends today's snapshot. Cheap: the watch only ever keeps the newest one.
     @MainActor
     func push(_ data: AppData) {
         guard let session, session.activationState == .activated,
               session.isPaired, session.isWatchAppInstalled else { return }
-        let snapshot = WatchSnapshot(data, day: DayKey.key(for: Date()), appliedTaps: appliedTaps)
+        let snapshot = WatchSnapshot(data, day: DayKey.key(for: Date()), appliedTaps: appliedTaps,
+                                     appliedActions: appliedActions)
         guard let payload = snapshot.encoded() else { return }
         try? session.updateApplicationContext(["snapshot": payload])
     }
@@ -59,6 +73,17 @@ final class WatchLink: NSObject, WCSessionDelegate, @unchecked Sendable {
     }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        if let payload = userInfo["action"] as? Data, let action = WatchAction.decode(payload) {
+            Task { @MainActor in
+                if !self.appliedActions.contains(action.id) {
+                    self.markActionApplied(action.id)
+                    AppModel.shared.applyWatchAction(action)
+                } else {
+                    self.push(AppModel.shared.data)
+                }
+            }
+            return
+        }
         guard let payload = userInfo["tap"] as? Data, let tap = WatchTap.decode(payload) else { return }
         Task { @MainActor in
             if !self.appliedTaps.contains(tap.id) {

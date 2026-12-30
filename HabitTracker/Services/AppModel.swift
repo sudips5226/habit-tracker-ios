@@ -147,6 +147,11 @@ final class AppModel {
         change { $0.applyWatchTap(tap) }
     }
 
+    /// A tick or dose mark made on the Apple Watch.
+    func applyWatchAction(_ action: WatchAction) {
+        change { $0.applyWatchAction(action) }
+    }
+
     /// What a tap on a habit's card does.
     enum TapAction { case toggle, addWater, addOne, setAmount, timer, none }
 

@@ -94,3 +94,52 @@ final class MedicineTests: XCTestCase {
         XCTAssertTrue(data.buddy.sharedHabits.isEmpty)
     }
 }
+
+final class WatchActionTests: XCTestCase {
+    func testTickIsIdempotentAndUndoable() {
+        var data = Defaults.newData()
+        let diet = data.habit(.diet)!
+        let tick = WatchAction(kind: .tick, target: diet.id, day: "2026-12-30")
+        data.applyWatchAction(tick)
+        data.applyWatchAction(tick)          // delivered twice
+        XCTAssertTrue(DayIndex(data).status(of: diet, on: "2026-12-30").done)
+        data.applyWatchAction(WatchAction(kind: .untick, target: diet.id, day: "2026-12-30"))
+        XCTAssertFalse(DayIndex(data).status(of: diet, on: "2026-12-30").done)
+        // Water and Health-read habits can't be ticked from the watch.
+        let water = data.habit(.water)!
+        data.applyWatchAction(WatchAction(kind: .tick, target: water.id, day: "2026-12-30"))
+        XCTAssertEqual(DayIndex(data).status(of: water, on: "2026-12-30").value, 0)
+    }
+
+    func testDoseFromWatchAndPhoneCountsOnce() {
+        var data = Defaults.newData()
+        let med = Medicine(name: "Iron", times: [TimeOfDay(9)], startDay: "2026-12-01", stock: 20, hideName: true)
+        data.medicines.medicines = [med]
+        data.medicines.mark(med.id, day: "2026-12-30", slot: TimeOfDay(9), as: .taken, source: .app)
+        data.applyWatchAction(WatchAction(kind: .taken, target: med.id, day: "2026-12-30", slot: 540))
+        XCTAssertEqual(data.medicines.doses.count, 1)
+        XCTAssertEqual(data.medicines.medicines[0].stock, 19)
+        data.applyWatchAction(WatchAction(kind: .undoDose, target: med.id, day: "2026-12-30", slot: 540))
+        XCTAssertEqual(data.medicines.medicines[0].stock, 20)
+
+        // The watch sees "Medicine", not the name, and no cycle data.
+        data.cycle.enabled = true
+        let snap = WatchSnapshot(data, day: "2026-12-30")
+        XCTAssertEqual(snap.doses?.first?.name, "Medicine")
+        let text = String(decoding: snap.encoded()!, as: UTF8.self)
+        XCTAssertFalse(text.contains("Iron"))
+        XCTAssertFalse(text.lowercased().contains("cycle"))
+    }
+
+    func testWatchShowsItsOwnMarkUntilConfirmed() {
+        var data = Defaults.newData()
+        let med = Medicine(name: "Iron", times: [TimeOfDay(9)], startDay: "2026-12-01")
+        data.medicines.medicines = [med]
+        let snap = WatchSnapshot(data, day: "2026-12-30", now: Date.distantPast)
+        let action = WatchAction(kind: .taken, target: med.id, day: "2026-12-30", slot: 540, at: Date())
+        XCTAssertEqual(snap.doses(today: "2026-12-30", pending: [action]).first?.state, .taken)
+        var confirmed = snap
+        confirmed.appliedActions = [action.id]
+        XCTAssertTrue(confirmed.unconfirmed([action]).isEmpty)
+    }
+}

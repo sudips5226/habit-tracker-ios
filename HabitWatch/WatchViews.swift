@@ -10,6 +10,9 @@ struct ContentView: View {
             if let snapshot = model.snapshot {
                 if snapshot.pro {
                     TabView(selection: $page) {
+                        if !model.doses.isEmpty {
+                            DosesPage().tag(2)
+                        }
                         WaterPage().tag(0)
                         HabitsPage(snapshot: snapshot).tag(1)
                     }
@@ -87,22 +90,37 @@ struct HabitsPage: View {
     let snapshot: WatchSnapshot
 
     var body: some View {
-        List(snapshot.items) { item in
-            HStack(spacing: 10) {
-                Image(systemName: done(item) ? "checkmark.circle.fill" : item.icon)
-                    .foregroundStyle(tint(item))
-                    .frame(width: 22)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name)
-                        .font(.headline)
-                    Text(detail(item))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+        List {
+            ForEach(snapshot.items) { item in
+                if item.canTick == true {
+                    Button { model.toggle(item) } label: { row(item) }
+                        .accessibilityHint(done(item) ? "Double-tap to untick" : "Double-tap to tick")
+                } else {
+                    row(item)
                 }
             }
-            .accessibilityElement(children: .combine)
+            if model.actionsWaiting > 0, !model.phoneReachable {
+                Text("Saved on the watch. Your iPhone gets it when it's nearby.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
         }
         .navigationTitle("Today")
+    }
+
+    private func row(_ item: WatchSnapshot.Item) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: done(item) ? "checkmark.circle.fill" : (item.canTick == true ? "circle" : item.icon))
+                .foregroundStyle(tint(item))
+                .frame(width: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.headline)
+                Text(done(item) && item.canTick == true ? "Done" : detail(item))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func detail(_ item: WatchSnapshot.Item) -> String {
@@ -120,7 +138,7 @@ struct HabitsPage: View {
         switch item.kind {
         case .water: return model.water?.done ?? false
         case .steps: return model.steps?.done ?? false
-        default: return snapshot.day == model.today && item.done
+        default: return model.isDone(item)
         }
     }
 
@@ -138,5 +156,52 @@ struct HabitsPage: View {
         case "yellow": return .yellow
         default: return .accentColor
         }
+    }
+}
+
+/// Today's medicine doses: a big Taken button each, with Undo.
+struct DosesPage: View {
+    @Environment(WatchModel.self) private var model
+
+    var body: some View {
+        List {
+            ForEach(model.doses) { dose in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(dose.name).font(.headline)
+                    Text(dose.due.formatted(date: .omitted, time: .shortened))
+                        .font(.footnote)
+                        .foregroundStyle(dose.state == .overdue ? .orange : .secondary)
+                    switch dose.state {
+                    case .taken:
+                        HStack {
+                            Label("Taken", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                            Spacer()
+                            Button("Undo") { model.mark(dose, .undoDose) }.font(.footnote)
+                        }
+                    case .skipped:
+                        HStack {
+                            Text("Skipped").foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Undo") { model.mark(dose, .undoDose) }.font(.footnote)
+                        }
+                    case .upcoming, .overdue:
+                        Button {
+                            model.mark(dose, .taken)
+                        } label: {
+                            Text("Taken").font(.headline).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(dose.state == .overdue ? .orange : .accentColor)
+                        .accessibilityLabel("Mark \(dose.name) as taken")
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            if model.actionsWaiting > 0, !model.phoneReachable {
+                Text("Saved on the watch. Your iPhone gets it when it's nearby.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Medicines")
     }
 }
