@@ -84,9 +84,16 @@ final class BuddyService {
         share[CKShare.SystemFieldKey.title] = title as CKRecordValue
         share.publicPermission = .none          // only people who are invited
         let record = makeRecord(card)
-        let (results, _) = try await db.modifyRecords(saving: [record, share], deleting: [],
-                                                      savePolicy: .allKeys, atomically: true)
-        for (_, result) in results { _ = try result.get() }
+        do {
+            // Atomic in a custom zone: the card and the share are saved together or not at all.
+            let (results, _) = try await db.modifyRecords(saving: [record, share], deleting: [],
+                                                          savePolicy: .allKeys, atomically: true)
+            try Self.check(results)
+        } catch {
+            // Nothing was shared, so take the empty zone away too; the next try starts clean.
+            _ = try? await db.modifyRecordZones(saving: [], deleting: [zoneID])
+            throw error
+        }
         return share
     }
 
@@ -135,7 +142,18 @@ final class BuddyService {
     private func save(_ card: BuddyCard, in db: CKDatabase) async throws {
         let (results, _) = try await db.modifyRecords(saving: [makeRecord(card)], deleting: [],
                                                       savePolicy: .allKeys, atomically: true)
-        for (_, result) in results { _ = try result.get() }
+        try Self.check(results)
+    }
+
+    /// Throws the error that says why a batch failed. In an atomic batch the other records
+    /// only report "batch request failed", so that one is passed over when there's a real cause.
+    private static func check(_ results: [CKRecord.ID: Result<CKRecord, Error>]) throws {
+        let errors = results.values.compactMap { r -> Error? in
+            if case .failure(let e) = r { return e } else { return nil }
+        }
+        if let real = errors.first(where: { ($0 as? CKError)?.code != .batchRequestFailed }) ?? errors.first {
+            throw real
+        }
     }
 
     // MARK: - Buddies' cards
@@ -193,27 +211,40 @@ struct BuddyProblem: Equatable {
 
     init(_ error: Error) {
         details = error.localizedDescription
-        var code = (error as? CKError)?.code
-        // A batch save reports the first record's real error inside a partial failure.
-        if code == .partialFailure, let inner = (error as? CKError)?.partialErrorsByItemID?.values.first as? CKError {
-            code = inner.code
+        if error is BuddyError { message = details; return }
+        message = Self.message(for: Self.codes(error), text: details.lowercased())
+    }
+
+    /// The error's code, and the codes inside it when it's a partial failure.
+    static func codes(_ error: Error) -> [CKError.Code] {
+        guard let ck = error as? CKError else { return [] }
+        let inner = (ck.partialErrorsByItemID?.values.compactMap { ($0 as? CKError)?.code } ?? [])
+            .filter { $0 != .batchRequestFailed }
+        return inner + [ck.code]
+    }
+
+    static func message(for codes: [CKError.Code], text: String) -> String {
+        func has(_ c: CKError.Code...) -> Bool { codes.contains { c.contains($0) } }
+        if has(.quotaExceeded) {
+            return "Your iCloud storage is full. Free some space in Settings > your name > iCloud, then try again."
         }
-        let text = details.lowercased()
-        if error is BuddyError {
-            message = details
-        } else if text.contains("schema") || code == .serverRejectedRequest || code == .invalidArguments {
-            // iCloud answered, but Apple's side isn't set up for this yet (Dec 30: the share type was missing).
-            message = "iCloud isn't ready for buddy invitations yet. Nothing is wrong with your phone or your data. Try again in a day."
-        } else if code == .notAuthenticated {
-            message = "Sign in to iCloud in the Settings app to invite a buddy."
-        } else if code == .networkUnavailable || code == .networkFailure || code == .serviceUnavailable
-                    || code == .requestRateLimited || code == .zoneBusy {
-            message = "Couldn't reach iCloud just now. Check your connection and try again."
-        } else if code == .quotaExceeded {
-            message = "Your iCloud storage is full, so the invitation couldn't be saved."
-        } else {
-            message = "The invitation couldn't be made. Try again in a little while."
+        if has(.notAuthenticated) {
+            return "This iPhone isn't signed in to iCloud. Sign in in Settings, then try again."
         }
+        if has(.networkUnavailable, .networkFailure) {
+            return "Your iPhone isn't online right now. Connect to Wi-Fi or mobile data, then try again."
+        }
+        if has(.managedAccountRestricted, .permissionFailure) {
+            return "iCloud is restricted on this iPhone, for example by Screen Time or a work profile, so a buddy can't be invited."
+        }
+        if has(.serviceUnavailable, .requestRateLimited, .zoneBusy) {
+            return "iCloud is busy right now. Try again in a few minutes."
+        }
+        if text.contains("schema") || has(.serverRejectedRequest, .invalidArguments) {
+            // iCloud answered, but Apple's side isn't set up for this yet.
+            return "iCloud isn't ready for buddy invitations yet. Nothing is wrong with your phone or your data. Try again in a day."
+        }
+        return "The invitation couldn't be made. Try again in a little while."
     }
 }
 
