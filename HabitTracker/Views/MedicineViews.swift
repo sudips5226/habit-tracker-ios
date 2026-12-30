@@ -45,7 +45,7 @@ private struct DoseCard: View {
     let dose: Dose
     private var time: String { dose.due.formatted(date: .omitted, time: .shortened) }
     private var isOverdue: Bool { dose.state == .overdue }
-    private var low: Bool { model.medicines.isRunningLow(dose.medicine) }
+    private var low: Bool { model.medicines.isRunningLow(dose.medicine, today: model.today) }
     private var title: String { dose.medicine.name }
 
     var body: some View {
@@ -86,8 +86,10 @@ private struct DoseCard: View {
     }
 
     private var subtitle: String {
-        guard !low, let count = dose.medicine.stock else { return time }
-        return "\(time) · \(dose.medicine.amount(count.rounded(.down))) left"
+        var parts = [time]
+        if let course = dose.medicine.courseText(on: dose.day) { parts.append(course) }
+        if low, let count = dose.medicine.stock { parts.append("\(dose.medicine.amount(count.rounded(.down))) left") }
+        return parts.joined(separator: " · ")
     }
 
     @ViewBuilder private var stateLabel: some View {
@@ -144,10 +146,17 @@ struct MedicinesView: View {
     var body: some View {
         List {
             Section {
-                ForEach(model.medicines.active) { medicine in
+                ForEach(model.medicines.current(today: model.today)) { medicine in
                     Button { editing = medicine } label: {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(medicine.name).font(.headline).foregroundStyle(.primary)
+                            if let course = medicine.courseText(on: model.today) {
+                                Text(course).font(.subheadline.weight(.medium)).foregroundStyle(Color.accentColor)
+                            } else if medicine.courseDays != nil, medicine.startDay > model.today,
+                                      let date = DayKey.date(for: medicine.startDay) {
+                                Text("Starts \(date.formatted(.dateTime.day().month(.abbreviated)))")
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
                             Text(medicine.times.map { MedicineData.clock($0) }.joined(separator: ", "))
                                 .font(.subheadline).foregroundStyle(.secondary)
                             if !medicine.expiry.isEmpty {
@@ -155,7 +164,7 @@ struct MedicinesView: View {
                             }
                             if let stock = model.medicines.stockText(medicine) {
                                 Text(stock).font(.footnote)
-                                    .foregroundStyle(model.medicines.isRunningLow(medicine) ? .orange : .secondary)
+                                    .foregroundStyle(model.medicines.isRunningLow(medicine, today: model.today) ? .orange : .secondary)
                             }
                         }
                     }
@@ -171,6 +180,37 @@ struct MedicinesView: View {
                 }
             } footer: {
                 Text("Tinystride records what you enter and when you mark a dose. It doesn't give dose advice. If you miss a dose or aren't sure what to do, ask your doctor or pharmacist.")
+            }
+
+            let finished = model.medicines.finished(today: model.today)
+            if !finished.isEmpty {
+                Section("Finished") {
+                    ForEach(finished) { medicine in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(medicine.name).font(.headline)
+                            if let last = medicine.lastDay(), let date = DayKey.date(for: last) {
+                                Text("\(medicine.courseDays ?? 0)-day course, ended \(date.formatted(.dateTime.day().month(.abbreviated)))")
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }
+                        .swipeActions {
+                            Button("Start again") {
+                                var copy = medicine
+                                copy.id = UUID(); copy.startDay = model.today; copy.created = Date()
+                                editing = copy
+                            }.tint(.accentColor)
+                            Button("Extend") { editing = medicine }.tint(.blue)
+                        }
+                        .contextMenu {
+                            Button("Extend the course", systemImage: "calendar.badge.plus") { editing = medicine }
+                            Button("Start a new course", systemImage: "arrow.clockwise") {
+                                var copy = medicine
+                                copy.id = UUID(); copy.startDay = model.today; copy.created = Date()
+                                editing = copy
+                            }
+                        }
+                    }
+                }
             }
         }
         .navigationTitle("Medicines")
@@ -287,6 +327,28 @@ struct MedicineEditor: View {
                 Text("When")
             } footer: {
                 if medicine.times.isEmpty { Text("Add at least one time.") }
+            }
+
+            Section {
+                Picker("Course", selection: Binding(get: { medicine.courseDays != nil },
+                                                    set: { medicine.courseDays = $0 ? (medicine.courseDays ?? 5) : nil })) {
+                    Text("Ongoing").tag(false)
+                    Text("Set number of days").tag(true)
+                }
+                if let days = medicine.courseDays {
+                    Stepper("\(days) day\(days == 1 ? "" : "s")",
+                            value: Binding(get: { medicine.courseDays ?? days }, set: { medicine.courseDays = $0 }),
+                            in: 1...365)
+                    if let last = medicine.lastDay(), let date = DayKey.date(for: last) {
+                        LabeledContent("Last day", value: date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                    }
+                }
+            } header: {
+                Text("Prescribed course")
+            } footer: {
+                if medicine.courseDays != nil {
+                    Text("Day 1 is the day you add it, even if some of today's times have passed. Doses and reminders stop after the last day, and the medicine moves to Finished with its history kept. A missed dose doesn't add a day.")
+                }
             }
 
             Section {

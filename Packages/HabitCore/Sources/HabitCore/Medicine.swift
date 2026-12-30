@@ -39,6 +39,10 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
     /// The expiry date as "MM/YYYY", read from the pack or typed; empty when not given.
     /// Shown only; nothing is reminded or worked out from it.
     public var expiry: String = ""
+    /// How many calendar days the prescribed course runs, counting the start day as day 1;
+    /// nil when it's ongoing. Chosen weekdays still apply inside it: a 7-day course on
+    /// Mondays and Thursdays has two or three dose days. A missed dose never adds a day.
+    public var courseDays: Int?
 
     public init(id: UUID = UUID(), name: String, times: [TimeOfDay],
                 weekdays: Set<Int> = Set(1...7), startDay: String, perDose: Double = 1, unit: String = "tablets",
@@ -82,6 +86,7 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         created = try c.decodeIfPresent(Date.self, forKey: .created) ?? Date(timeIntervalSince1970: 0)
         expiry = try c.decodeIfPresent(String.self, forKey: .expiry) ?? ""
+        courseDays = try c.decodeIfPresent(Int.self, forKey: .courseDays).flatMap { $0 > 0 ? $0 : nil }
     }
 
     private enum LegacyKeys: String, CodingKey { case strength }
@@ -103,8 +108,33 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
     /// The name to show outside the app's own screens.
     public var publicName: String { hideName ? "Medicine" : name }
 
+    /// The course's last day, or nil when it's ongoing.
+    public func lastDay(calendar: Calendar = .current) -> String? {
+        courseDays.map { DayKey.adding($0 - 1, to: startDay, calendar: calendar) }
+    }
+
+    /// "Day 3 of 7" numbering for `day` inside the course; nil when ongoing or outside it.
+    public func courseDay(on day: String, calendar: Calendar = .current) -> Int? {
+        guard let total = courseDays, day >= startDay, let a = DayKey.date(for: startDay, calendar: calendar),
+              let b = DayKey.date(for: day, calendar: calendar) else { return nil }
+        let n = (calendar.dateComponents([.day], from: a, to: b).day ?? 0) + 1
+        return n <= total ? n : nil
+    }
+
+    public func courseText(on day: String, calendar: Calendar = .current) -> String? {
+        guard let total = courseDays, let n = courseDay(on: day, calendar: calendar) else { return nil }
+        return "Day \(n) of \(total)"
+    }
+
+    /// The course has ended: its last day is before `today`.
+    public func isFinished(today: String, calendar: Calendar = .current) -> Bool {
+        guard let last = lastDay(calendar: calendar) else { return false }
+        return last < today
+    }
+
     public func isPlanned(on day: String, calendar: Calendar = .current) -> Bool {
         guard !archived, day >= startDay, let date = DayKey.date(for: day, calendar: calendar) else { return false }
+        if let last = lastDay(calendar: calendar), day > last { return false }
         return weekdays.contains(calendar.component(.weekday, from: date))
     }
 
@@ -157,6 +187,31 @@ public struct MedicineData: Codable, Hashable, Sendable {
     }
 
     public var active: [Medicine] { medicines.filter { !$0.archived } }
+
+    /// Medicines still being taken on `today`: not archived and their course hasn't ended.
+    public func current(today: String, calendar: Calendar = .current) -> [Medicine] {
+        active.filter { !$0.isFinished(today: today, calendar: calendar) }
+    }
+
+    /// Medicines whose course has ended, most recent first. Their history stays.
+    public func finished(today: String, calendar: Calendar = .current) -> [Medicine] {
+        active.filter { $0.isFinished(today: today, calendar: calendar) }
+            .sorted { ($0.lastDay(calendar: calendar) ?? "") > ($1.lastDay(calendar: calendar) ?? "") }
+    }
+
+    /// Doses still planned from `today` (all of today's times) to the course's last day.
+    /// Nil when the course is ongoing.
+    public func dosesLeftInCourse(_ medicine: Medicine, today: String, calendar: Calendar = .current) -> Int? {
+        guard let last = medicine.lastDay(calendar: calendar) else { return nil }
+        var day = max(today, medicine.startDay), count = 0
+        while day <= last {
+            if medicine.isPlanned(on: day, calendar: calendar) {
+                count += medicine.times.filter { log(medicine.id, day: day, slot: $0) == nil }.count
+            }
+            day = DayKey.adding(1, to: day, calendar: calendar)
+        }
+        return count
+    }
 
     public func medicine(_ id: UUID) -> Medicine? { medicines.first { $0.id == id } }
 
@@ -263,8 +318,14 @@ public extension MedicineData {
     }
 
     /// True when the stock is down to the warning level.
-    func isRunningLow(_ medicine: Medicine) -> Bool {
+    func isRunningLow(_ medicine: Medicine, today: String? = nil, calendar: Calendar = .current) -> Bool {
         guard let days = daysLeft(medicine) else { return false }
+        // A course with enough left in the pack to finish it needs no warning.
+        if let today, let stock = medicine.stock,
+           let left = dosesLeftInCourse(medicine, today: today, calendar: calendar),
+           stock >= Double(left) * medicine.perDose {
+            return false
+        }
         return days <= Double(medicine.warnDaysLeft)
     }
 
