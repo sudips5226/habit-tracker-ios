@@ -3,6 +3,9 @@ import HabitCore
 
 struct SettingsView: View {
     @State private var shotPage: String? = AppModel.screenshotScreen
+    /// Opened from the gear at the top right, as a sheet with a Done button.
+    var asSheet = false
+    @Environment(\.dismiss) private var dismiss
 
     private func shotBinding(_ name: String) -> Binding<Bool> {
         Binding(get: { shotPage == name }, set: { if !$0 { shotPage = nil } })
@@ -30,8 +33,14 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             // Screenshots of the Medicines and Buddy pages.
-            .navigationDestination(isPresented: shotBinding("medicines")) { MedicinesView() }
             .navigationDestination(isPresented: shotBinding("buddy")) { BuddyView() }
+            .toolbar {
+                if asSheet {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }.foregroundStyle(.white)
+                    }
+                }
+            }
             .brandHeader("Settings", subtitle: "Habits, medicines, buddy and backups.", systemImage: "gearshape.fill")
             .confirmationDialog("Delete \(pendingDelete?.name ?? "habit")?",
                                 isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),

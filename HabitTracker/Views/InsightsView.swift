@@ -42,6 +42,7 @@ struct InsightsView: View {
             }
             .navigationTitle("Insights")
             .navigationBarTitleDisplayMode(.inline)
+            .settingsButton()
             .brandHeader("Insights", subtitle: "Your last seven days, and your month.", systemImage: "chart.bar.fill")
             .sheet(isPresented: $showMonth) { MonthReportView() }
         }

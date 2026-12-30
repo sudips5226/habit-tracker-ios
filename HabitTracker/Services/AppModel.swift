@@ -23,6 +23,23 @@ final class AppModel {
     var saveError: String?
     /// Set when the Sunday look-back reminder is tapped; RootView shows it as a sheet.
     var showLookBack = false
+    /// The open tab: 0 Today, 4 Insights, 5 Medicines, 3 Cycle, 1 Reminders.
+    var tab: Int = {
+        switch AppModel.screenshotScreen {
+        case "reminders": return 1
+        case "cycle": return 3
+        case "insights": return 4
+        case "medicines": return 5
+        default: return 0
+        }
+    }()
+    /// Settings opens as a sheet from the gear at the top right of each tab.
+    var showSettings = ["settings", "buddy"].contains(AppModel.screenshotScreen ?? "")
+    /// The + menu's "Medicine" choice: the photo or typed entry, as on the Medicines tab.
+    var showAddMedicine = false
+
+    /// The Medicines tab shows once any medicine has been added, the way Cycle shows once it's on.
+    var showsMedicinesTab: Bool { !data.medicines.active.isEmpty }
 
     let store: HabitFileStore
     let health = HealthService()

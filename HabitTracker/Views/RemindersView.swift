@@ -61,6 +61,7 @@ struct RemindersView: View {
             }
             .navigationTitle("Reminders")
             .navigationBarTitleDisplayMode(.inline)
+            .settingsButton()
             .brandHeader("Reminders", subtitle: "Each one has its own switch and time.", systemImage: "bell.fill")
         }
     }

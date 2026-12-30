@@ -51,13 +51,17 @@ struct TodayView: View {
                 ToolbarItem(placement: .principal) {
                     Text(dateTitle).font(.subheadline.weight(.medium)).foregroundStyle(.white)
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        if model.data.canAddCustomHabit { showAddHabit = true } else { showLimit = true }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Habit", systemImage: "checkmark.circle") {
+                            if model.data.canAddCustomHabit { showAddHabit = true } else { showLimit = true }
+                        }
+                        Button("Medicine", systemImage: "pills") { model.showAddMedicine = true }
                     } label: {
                         Image(systemName: "plus").foregroundStyle(.white)
                     }
-                    .accessibilityLabel("Add habit")
+                    .accessibilityLabel("Add a habit or a medicine")
+                    SettingsButton()
                 }
             }
             .onAppear {

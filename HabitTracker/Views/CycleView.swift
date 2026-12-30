@@ -29,9 +29,10 @@ struct CycleView: View {
             .brandBar()
             // A fixed small title: the large one kept switching size while the list measured itself.
             .navigationBarTitleDisplayMode(.inline)
+            .settingsButton()
             .toolbar {
                 if !needsUnlock {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .topBarLeading) {
                         NavigationLink {
                             CycleSettingsView()
                         } label: {

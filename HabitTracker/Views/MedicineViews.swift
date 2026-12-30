@@ -6,28 +6,45 @@ import HabitCore
 struct TodayDosesSection: View {
     @Environment(AppModel.self) private var model
 
+    /// Today shows doses that are past their time and not marked, and (the main chat's
+    /// suggestion, Dec 30, 2026) one due within this many minutes, so it can be ticked there.
+    /// Set to nil to show missed doses only. Everything else is on the Medicines tab.
+    static let dueSoonMinutes: Int? = 30
+
     var body: some View {
-        if !model.medicines.active.isEmpty {
+        if !model.medicines.current(today: model.today).isEmpty {
             TimelineView(.everyMinute) { context in
                 let doses = model.medicines.doses(on: model.today, now: context.date)
-                let pending = doses.filter { !recorded($0) }
-                let logged = doses.filter { recorded($0) }
-                if !doses.isEmpty {
-                    VStack(spacing: 8) {
-                        ForEach(pending) { dose in DoseCard(dose: dose) }
-                        if logged.count == 1 && pending.isEmpty {
-                            ForEach(logged) { dose in DoseCard(dose: dose) }
-                        } else if !logged.isEmpty {
-                            DisclosureGroup("Recorded doses (\(logged.count))") {
-                                ForEach(logged) { dose in DoseCard(dose: dose) }
+                let shown = doses.filter { show($0, now: context.date) }
+                let marked = doses.filter { recorded($0) }.count
+                VStack(spacing: 8) {
+                    ForEach(shown) { dose in DoseCard(dose: dose) }
+                    if !doses.isEmpty {
+                        Button { model.tab = 5 } label: {
+                            HStack {
+                                Label("\(marked) of \(doses.count) doses marked today", systemImage: "pills")
+                                    .font(.subheadline.weight(.medium))
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
                             }
-                            .font(.subheadline.weight(.medium))
                             .padding(12)
                             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Opens the Medicines tab")
                     }
                 }
             }
+        }
+    }
+
+    private func show(_ dose: Dose, now: Date) -> Bool {
+        switch dose.state {
+        case .overdue: return true
+        case .upcoming:
+            guard let window = Self.dueSoonMinutes else { return false }
+            return dose.due.timeIntervalSince(now) <= Double(window * 60)
+        default: return false
         }
     }
 
@@ -142,9 +159,28 @@ struct MedicinesView: View {
     @State private var editing: Medicine?
     @State private var refilling: Medicine?
     @State private var addingByPhoto = false
+    /// On the Medicines tab, today's doses come first.
+    var showsToday = false
 
     var body: some View {
         List {
+            if showsToday {
+                TimelineView(.everyMinute) { context in
+                    let doses = model.medicines.doses(on: model.today, now: context.date)
+                    Section("Today") {
+                        if doses.isEmpty {
+                            Text("No doses planned today.").foregroundStyle(.secondary)
+                        }
+                        ForEach(doses) { dose in
+                            DoseCard(dose: dose)
+                                .buttonStyle(.borderless)
+                                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
+                    }
+                }
+            }
             Section {
                 ForEach(model.medicines.current(today: model.today)) { medicine in
                     Button { editing = medicine } label: {
@@ -215,7 +251,7 @@ struct MedicinesView: View {
         }
         .navigationTitle("Medicines")
         .navigationBarTitleDisplayMode(.inline)
-        .brandHeader("Medicines", subtitle: "A card for each dose on Today, with a Taken button.", systemImage: "pills.fill")
+        .brandHeader("Medicines", subtitle: "Today's doses, and everything you take.", systemImage: "pills.fill")
         .sheet(item: $editing) { medicine in
             NavigationStack { MedicineEditor(medicine: medicine) }
         }
@@ -226,6 +262,26 @@ struct MedicinesView: View {
             AmountSheet(title: "Add to \(medicine.name)", unit: medicine.unit, initial: 0) { amount in
                 model.refill(medicine, adding: amount)
             }
+        }
+    }
+}
+
+/// The Medicines tab: all of today's doses, then the list. Shown once a medicine is added.
+struct MedicinesTab: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        NavigationStack {
+            MedicinesView(showsToday: true)
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        Button { model.showAddMedicine = true } label: {
+                            Image(systemName: "plus").foregroundStyle(.white)
+                        }
+                        .accessibilityLabel("Add a medicine")
+                        SettingsButton()
+                    }
+                }
         }
     }
 }

@@ -7,24 +7,20 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var showWelcome = false
-    @State private var tab: Int = {
-        switch AppModel.screenshotScreen {
-        case "reminders": return 1
-        case "settings", "medicines", "buddy": return 2
-        case "cycle": return 3
-        case "insights": return 4
-        default: return 0
-        }
-    }()
-
     var body: some View {
-        TabView(selection: $tab) {
+        @Bindable var model = model
+        TabView(selection: $model.tab) {
             TodayView()
                 .tabItem { Label("Today", systemImage: "checkmark.circle") }
                 .tag(0)
             InsightsView()
                 .tabItem { Label("Insights", systemImage: "chart.bar") }
                 .tag(4)
+            if model.showsMedicinesTab {
+                MedicinesTab()
+                    .tabItem { Label("Medicines", systemImage: "pills") }
+                    .tag(5)
+            }
             if model.cycle.enabled {
                 CycleView()
                     .tabItem { Label("Cycle", systemImage: "drop") }
@@ -33,9 +29,15 @@ struct RootView: View {
             RemindersView()
                 .tabItem { Label("Reminders", systemImage: "bell") }
                 .tag(1)
-            SettingsView()
-                .tabItem { Label("Settings", systemImage: "gearshape") }
-                .tag(2)
+        }
+        .sheet(isPresented: $model.showSettings) {
+            SettingsView(asSheet: true)
+        }
+        .sheet(isPresented: $model.showAddMedicine) {
+            AddMedicineSheet()
+        }
+        .onChange(of: model.showsMedicinesTab) { _, shows in
+            if !shows && model.tab == 5 { model.tab = 0 }
         }
         .onAppear {
             showWelcome = !model.data.settings.onboarded
