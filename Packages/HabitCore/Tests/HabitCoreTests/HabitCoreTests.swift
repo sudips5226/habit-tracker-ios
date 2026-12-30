@@ -30,7 +30,7 @@ final class HabitCoreTests: XCTestCase {
         XCTAssertEqual(data.activeHabits.map(\.kind), [.steps, .exercise, .diet, .water])
         XCTAssertNotNil(data.habit(.sleep))
         XCTAssertFalse(data.habit(.sleep)!.enabled)
-        XCTAssertEqual(data.reminders.count, 5)
+        XCTAssertEqual(data.reminders.count, 6)   // the morning progress note added Dec 30
         XCTAssertTrue(data.reminders.allSatisfy { !$0.isOn })
         var again = data
         XCTAssertFalse(Defaults.ensureBuiltIns(&again))

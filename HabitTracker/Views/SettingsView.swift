@@ -14,6 +14,7 @@ struct SettingsView: View {
                 healthSection
                 goalsSection
                 habitsSection
+                todayScreenSection
                 buddySection
                 cycleSection
                 BackupSection()
@@ -31,6 +32,25 @@ struct SettingsView: View {
             } message: {
                 Text("This removes the habit, everything logged for it and its reminder.")
             }
+        }
+    }
+
+    // MARK: Today screen
+
+    private var todayScreenSection: some View {
+        Section {
+            Toggle(isOn: Binding(get: { model.data.settings.showProgressNote },
+                                 set: { on in model.updateSettings { $0.showProgressNote = on } })) {
+                Label("Progress note", systemImage: "sparkles")
+            }
+            Toggle(isOn: Binding(get: { model.data.settings.showDailyLine },
+                                 set: { on in model.updateSettings { $0.showDailyLine = on } })) {
+                Label("Daily line", systemImage: "text.quote")
+            }
+        } header: {
+            Text("Top of Today")
+        } footer: {
+            Text("The progress note is one line about your own habits, worked out from what you logged up to yesterday. The daily line is a short line that changes each day; the Daily line widget shows the same one.")
         }
     }
 

@@ -589,12 +589,39 @@ final class AppModel {
                 periodSoon = (day: DayKey.adding(-before, to: next), daysBefore: before)
             }
         }
-        return ReminderPlanner.TodayState(steps: steps, water: water, habits: habits,
-                                          waterProgress: water.map { data.waterProgress($0) },
-                                          proUnlocked: data.settings.proUnlocked,
-                                          habitWeekdays: habitWeekdays,
-                                          stepsWeekdays: active(.steps)?.schedule.plannedWeekdays,
-                                          periodSoon: periodSoon)
+        var state = ReminderPlanner.TodayState(steps: steps, water: water, habits: habits,
+                                               waterProgress: water.map { data.waterProgress($0) },
+                                               proUnlocked: data.settings.proUnlocked,
+                                               habitWeekdays: habitWeekdays,
+                                               stepsWeekdays: active(.steps)?.schedule.plannedWeekdays,
+                                               periodSoon: periodSoon)
+        // Today's note is known; tomorrow's is worked out from what's logged so far,
+        // and planned again after every change.
+        for day in [today, DayKey.adding(1, to: today)] {
+            if let note = ProgressNote.note(for: data, today: day) { state.dailyNotes[day] = note }
+        }
+        return state
+    }
+
+    // MARK: - Today's lines
+
+    /// The one-line progress note at the top of Today, or nil.
+    var progressNote: String? {
+        guard data.settings.showProgressNote else { return nil }
+        return ProgressNote.note(for: data, today: today)
+    }
+
+    /// Today's daily line, or nil when it's turned off or the list is empty.
+    var dailyLine: String? {
+        guard data.settings.showDailyLine else { return nil }
+        return DailyLines.line(for: today, start: data.settings.dailyLineStart ?? today)
+    }
+
+    /// Line 1 falls on the first day a line is shown.
+    func startDailyLinesIfNeeded() {
+        guard data.settings.dailyLineStart == nil, !DailyLines.lines.isEmpty else { return }
+        let day = today
+        change { $0.settings.dailyLineStart = day }
     }
 
     // MARK: - Apple Health

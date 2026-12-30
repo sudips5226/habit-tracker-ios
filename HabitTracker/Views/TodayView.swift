@@ -40,6 +40,8 @@ struct TodayView: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 4)
 
+                    TodayLines(note: model.progressNote, line: model.dailyLine)
+
                     if let message = model.saveError {
                         Text(message)
                             .font(.footnote)
@@ -86,6 +88,7 @@ struct TodayView: View {
                 }
             }
             .onAppear {
+                model.startDailyLinesIfNeeded()
                 // Screenshot of a habit's history page.
                 if AppModel.screenshotScreen == "detail", path.isEmpty, let water = model.data.habit(.water) {
                     path = [water.id]
@@ -317,5 +320,34 @@ struct HabitCard: View {
             return typed * model.data.settings.glassML
         }
         return typed
+    }
+}
+
+/// The progress note and the daily line, kept small so they don't crowd the habits.
+struct TodayLines: View {
+    let note: String?
+    let line: String?
+
+    var body: some View {
+        if note != nil || line != nil {
+            VStack(alignment: .leading, spacing: 4) {
+                if let note {
+                    Label(note, systemImage: "sparkles")
+                        .font(.subheadline.weight(.medium))
+                        .labelStyle(.titleAndIcon)
+                }
+                if let line {
+                    Text(line)
+                        .font(.footnote)
+                        .italic()
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+            .accessibilityElement(children: .combine)
+        }
     }
 }

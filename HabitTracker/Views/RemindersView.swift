@@ -6,7 +6,7 @@ import HabitCore
 struct RemindersView: View {
     @Environment(AppModel.self) private var model
 
-    private let mainKinds: [ReminderKind] = [.stepsBehind, .water, .moveBreak, .bedtime]
+    private let mainKinds: [ReminderKind] = [.stepsBehind, .water, .moveBreak, .bedtime, .dailyNote]
 
     /// One reminder per custom habit that isn't archived.
     private var customReminders: [Reminder] {
@@ -76,6 +76,8 @@ private struct ReminderSection: View {
         case .bedtime: return "Bedtime"
         case .weeklyReview: return "Sunday look-back"
         case .period: return "Period coming"
+        case .dailyNote: return "Morning progress note"
+        case .medicine: return "Medicine"
         case .habit:
             return reminder.habitID.flatMap { model.habit($0)?.name } ?? "Habit"
         }
@@ -89,6 +91,8 @@ private struct ReminderSection: View {
         case .bedtime: return "moon.fill"
         case .weeklyReview: return "chart.bar"
         case .period: return "drop.circle"
+        case .dailyNote: return "sparkles"
+        case .medicine: return "pills"
         case .habit: return reminder.habitID.flatMap { model.habit($0)?.icon } ?? "bell"
         }
     }
@@ -107,6 +111,10 @@ private struct ReminderSection: View {
             return "Opens your weekly look-back."
         case .period:
             return "A heads-up a few days before your next period."
+        case .dailyNote:
+            return "The same line as at the top of Today, as a notification. Skipped on days with nothing to say."
+        case .medicine:
+            return "Set in each medicine's settings."
         case .habit:
             return "Skipped once you've done this habit for the day."
         }

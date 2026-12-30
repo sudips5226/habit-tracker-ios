@@ -47,6 +47,8 @@ public struct ReminderPlanner {
         public var stepsWeekdays: Set<Int>?
         /// The day to send the "period soon" notification on, and how many days ahead it is.
         public var periodSoon: (day: String, daysBefore: Int)?
+        /// The progress note for each day ahead it can be worked out for (day key → text).
+        public var dailyNotes: [String: String] = [:]
 
         public init(steps: HabitDayStatus? = nil, water: HabitDayStatus? = nil,
                     habits: [UUID: (name: String, done: Bool)] = [:],
@@ -88,7 +90,7 @@ public struct ReminderPlanner {
                    let planned = today.habitWeekdays[id], !planned.contains(weekday) { continue }
                 if reminder.kind == .stepsBehind, let planned = today.stepsWeekdays,
                    !planned.contains(weekday) { continue }
-                guard let text = texts(for: reminder, today: today, isToday: isToday) else { continue }
+                guard let text = texts(for: reminder, today: today, isToday: isToday, day: dayKey) else { continue }
                 for minutes in times(of: reminder) {
                     guard let date = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60,
                                                    second: 0, of: dayStart),
@@ -123,7 +125,7 @@ public struct ReminderPlanner {
     }
 
     /// The title and text, or nil when the reminder should be skipped that day.
-    private func texts(for reminder: Reminder, today: TodayState, isToday: Bool) -> (title: String, body: String)? {
+    private func texts(for reminder: Reminder, today: TodayState, isToday: Bool, day: String) -> (title: String, body: String)? {
         switch reminder.kind {
         case .stepsBehind:
             guard let steps = today.steps else { return nil }
@@ -158,6 +160,14 @@ public struct ReminderPlanner {
 
         case .period:
             return nil   // planned from `periodSoon`, not from a stored reminder
+
+        case .medicine:
+            return nil   // planned from the medicines, not from a stored reminder
+
+        case .dailyNote:
+            // Only a day whose note is known; nothing is sent on a day with nothing to say.
+            guard let note = today.dailyNotes[day] else { return nil }
+            return ("Today", note)
 
         case .habit:
             guard let id = reminder.habitID, let habit = today.habits[id] else { return nil }

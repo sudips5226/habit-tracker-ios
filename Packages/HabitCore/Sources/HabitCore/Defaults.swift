@@ -53,6 +53,10 @@ public enum Defaults {
             return Reminder(kind: .habit, habitID: habitID, time: TimeOfDay(20))
         case .period:
             return Reminder(kind: .period, time: TimeOfDay(9))
+        case .dailyNote:
+            return Reminder(kind: .dailyNote, time: TimeOfDay(8))
+        case .medicine:
+            return Reminder(kind: .medicine, time: TimeOfDay(8))
         }
     }
 
@@ -76,7 +80,7 @@ public enum Defaults {
                 changed = true
             }
         }
-        let reminderKinds: [ReminderKind] = [.stepsBehind, .water, .moveBreak, .bedtime, .weeklyReview]
+        let reminderKinds: [ReminderKind] = [.stepsBehind, .water, .moveBreak, .bedtime, .weeklyReview, .dailyNote]
         for kind in reminderKinds where !data.reminders.contains(where: { $0.kind == kind }) {
             data.reminders.append(reminder(kind))
             changed = true

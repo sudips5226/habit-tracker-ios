@@ -154,6 +154,10 @@ public enum ReminderKind: String, Codable, CaseIterable, Sendable {
     case habit
     /// A few days before the next expected period (set in the cycle settings).
     case period
+    /// The daily progress note as a morning notification (off by default).
+    case dailyNote
+    /// A medicine dose (planned from the medicines, not stored as a reminder).
+    case medicine
 }
 
 /// A time of day, minutes after midnight.
@@ -224,7 +228,7 @@ public struct Reminder: Codable, Identifiable, Hashable, Sendable {
 
     /// Reminders that fire once a day can ring as an alarm. Ones that repeat through
     /// the day would be too much as alarms.
-    public var canRingAsAlarm: Bool { !repeatsInWindow && kind != .period }
+    public var canRingAsAlarm: Bool { !repeatsInWindow && kind != .period && kind != .dailyNote }
 }
 
 // MARK: - Settings
@@ -245,6 +249,12 @@ public struct AppSettings: Codable, Hashable, Sendable {
     public var proUnlocked: Bool = false
     /// True once the first-run welcome has been seen.
     public var onboarded: Bool = false
+    /// The daily line on Today and its widget.
+    public var showDailyLine: Bool = true
+    /// The first day a daily line was shown; line 1 falls on this day.
+    public var dailyLineStart: String?
+    /// The one-line progress note on Today.
+    public var showProgressNote: Bool = true
 
     public init() {}
 
@@ -258,6 +268,9 @@ public struct AppSettings: Codable, Hashable, Sendable {
         healthAsked = try c.decodeIfPresent(Bool.self, forKey: .healthAsked) ?? false
         proUnlocked = try c.decodeIfPresent(Bool.self, forKey: .proUnlocked) ?? false
         onboarded = try c.decodeIfPresent(Bool.self, forKey: .onboarded) ?? false
+        showDailyLine = try c.decodeIfPresent(Bool.self, forKey: .showDailyLine) ?? true
+        dailyLineStart = try c.decodeIfPresent(String.self, forKey: .dailyLineStart)
+        showProgressNote = try c.decodeIfPresent(Bool.self, forKey: .showProgressNote) ?? true
     }
 }
 

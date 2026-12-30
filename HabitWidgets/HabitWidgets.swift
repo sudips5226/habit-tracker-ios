@@ -10,6 +10,7 @@ struct HabitWidgetsBundle: WidgetBundle {
     var body: some Widget {
         WaterWidget()
         StepsWidget()
+        DailyLineWidget()
         WaterControl()
     }
 }
@@ -268,6 +269,90 @@ struct NoticeView: View {
                 Image(systemName: icon).foregroundStyle(.secondary)
                 Text(text).font(.caption).foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+// MARK: - Daily line
+
+struct DailyLineEntry: TimelineEntry {
+    let date: Date
+    /// Nil when turned off or the list is empty.
+    let line: String?
+    let turnedOff: Bool
+}
+
+/// One entry for each of the next 7 midnights, so the line changes each day
+/// without the app being opened.
+struct DailyLineProvider: TimelineProvider {
+    func placeholder(in context: Context) -> DailyLineEntry {
+        DailyLineEntry(date: Date(), line: DailyLines.lines.first, turnedOff: false)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (DailyLineEntry) -> Void) {
+        completion(context.isPreview ? placeholder(in: context) : entry(at: Date()))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<DailyLineEntry>) -> Void) {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: Date())
+        var entries = [entry(at: Date())]
+        for offset in 1...7 {
+            if let day = calendar.date(byAdding: .day, value: offset, to: start) { entries.append(entry(at: day)) }
+        }
+        let refresh = calendar.date(byAdding: .day, value: 7, to: start) ?? Date().addingTimeInterval(86_400)
+        completion(Timeline(entries: entries, policy: .after(refresh)))
+    }
+
+    private func entry(at date: Date) -> DailyLineEntry {
+        let settings = HabitData.canReachData ? HabitData.store.load().settings : AppSettings()
+        let day = DayKey.key(for: date)
+        guard settings.showDailyLine else { return DailyLineEntry(date: date, line: nil, turnedOff: true) }
+        let line = DailyLines.line(for: day, start: settings.dailyLineStart ?? DayKey.key(for: Date()))
+        return DailyLineEntry(date: date, line: line, turnedOff: false)
+    }
+}
+
+struct DailyLineWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DailyLineWidget", provider: DailyLineProvider()) { entry in
+            DailyLineView(entry: entry)
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .configurationDisplayName("Daily line")
+        .description("A short line that changes each day, the same one as on Today.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct DailyLineView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: DailyLineEntry
+
+    private var text: String {
+        if let line = entry.line { return line }
+        return entry.turnedOff ? "The daily line is off in Tinystride's Settings." : "Open Tinystride for today's line."
+    }
+
+    var body: some View {
+        switch family {
+        case .accessoryInline:
+            Text(text)
+        case .accessoryRectangular:
+            Text(text)
+                .font(.headline)
+                .minimumScaleFactor(0.7)
+                .widgetAccentable()
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                Image(systemName: "text.quote")
+                    .foregroundStyle(.secondary)
+                Text(text)
+                    .font(family == .systemSmall ? .headline : .title3.weight(.semibold))
+                    .minimumScaleFactor(0.6)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
