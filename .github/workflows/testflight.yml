@@ -42,7 +42,8 @@ permissions:
 jobs:
   upload:
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    # Intel Mac with Xcode 26, like build.yml (the Apple-chip Macs were too busy on Dec 28).
+    runs-on: macos-15-intel
     timeout-minutes: 60
     env:
       # Every upload needs a new build number; this counts up with each run of this workflow.

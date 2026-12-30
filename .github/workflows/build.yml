@@ -41,8 +41,10 @@ jobs:
 
   build:
     needs: core-tests
-    runs-on: macos-15
-    timeout-minutes: 30
+    # Intel Mac (macOS 15, same Xcode 26 as the Apple-chip image). GitHub's Apple-chip
+    # Macs were too busy on Dec 28 and cancelled our builds unstarted. Free on a public repo.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -115,7 +117,10 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/HabitTracker.app Payload/
           zip -qry HabitTracker-unsigned.ipa Payload
 
+      # The Release below carries the IPA too, so a full Actions storage quota
+      # must not fail the build here.
       - name: Upload IPA
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: HabitTracker-unsigned-ipa
@@ -124,6 +129,7 @@ jobs:
 
       - name: Upload build log
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: build-log
