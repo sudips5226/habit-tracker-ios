@@ -159,6 +159,7 @@ struct MedicinesView: View {
     @State private var editing: Medicine?
     @State private var refilling: Medicine?
     @State private var addingByPhoto = false
+    @State private var sharing = false
     /// On the Medicines tab, today's doses come first.
     var showsToday = false
 
@@ -214,6 +215,9 @@ struct MedicinesView: View {
                 Button("Type it in", systemImage: "plus") {
                     editing = Medicine(name: "", times: [TimeOfDay(8)], startDay: model.today)
                 }
+                if !model.medicines.current(today: model.today).isEmpty {
+                    Button("Share medicines as a file", systemImage: "square.and.arrow.up") { sharing = true }
+                }
             } footer: {
                 Text("Tinystride records what you enter and when you mark a dose. It doesn't give dose advice. If you miss a dose or aren't sure what to do, ask your doctor or pharmacist.")
             }
@@ -258,6 +262,7 @@ struct MedicinesView: View {
         .sheet(isPresented: $addingByPhoto) {
             NavigationStack { PackPhotoFlow() }
         }
+        .sheet(isPresented: $sharing) { ShareMedicinesSheet() }
         .sheet(item: $refilling) { medicine in
             AmountSheet(title: "Add to \(medicine.name)", unit: medicine.unit, initial: 0) { amount in
                 model.refill(medicine, adding: amount)

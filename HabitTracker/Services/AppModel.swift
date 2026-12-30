@@ -35,6 +35,31 @@ final class AppModel {
     }()
     /// Settings opens as a sheet from the gear at the top right of each tab.
     var showSettings = ["settings", "buddy"].contains(AppModel.screenshotScreen ?? "")
+    /// Medicines read from a shared file, waiting for the person to check each one.
+    var importedMedicines: [Medicine]?
+    var importProblem: String?
+
+    /// Opens a .tinystride medicine file sent from another phone. Nothing is saved here:
+    /// the review sheet shows what's inside, and each medicine is saved only after it's checked.
+    func openMedicineFile(_ url: URL) {
+        guard url.pathExtension.lowercased() == MedicineShare.fileExtension else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            guard size <= MedicineShare.maxBytes else { throw MedicineShare.Problem.tooBig }
+            let data = try Data(contentsOf: url)
+            importedMedicines = try MedicineShare.read(data, today: today)
+            importProblem = nil
+        } catch let problem as MedicineShare.Problem {
+            importedMedicines = nil
+            importProblem = problem.message
+        } catch {
+            importedMedicines = nil
+            importProblem = MedicineShare.Problem.damaged.message
+        }
+    }
+
     /// The + menu's "Medicine" choice: the photo or typed entry, as on the Medicines tab.
     var showAddMedicine = false
 

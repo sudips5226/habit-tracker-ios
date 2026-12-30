@@ -36,6 +36,16 @@ struct RootView: View {
         .sheet(isPresented: $model.showAddMedicine) {
             AddMedicineSheet()
         }
+        .sheet(isPresented: Binding(get: { model.importedMedicines != nil }, set: { if !$0 { model.importedMedicines = nil } })) {
+            ImportMedicinesSheet()
+        }
+        .alert("Couldn't open the medicine file",
+               isPresented: Binding(get: { model.importProblem != nil }, set: { if !$0 { model.importProblem = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.importProblem ?? "")
+        }
+        .onOpenURL { url in model.openMedicineFile(url) }
         .onChange(of: model.showsMedicinesTab) { _, shows in
             if !shows && model.tab == 5 { model.tab = 0 }
         }
