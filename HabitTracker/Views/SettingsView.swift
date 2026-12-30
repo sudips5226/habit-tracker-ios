@@ -68,8 +68,13 @@ struct SettingsView: View {
                     Label("Medicines", systemImage: "pills")
                 }
             }
+            NavigationLink {
+                DoctorReportView()
+            } label: {
+                Label("Doctor summary (PDF)", systemImage: "doc.richtext")
+            }
         } footer: {
-            Text("Each dose shows on Today as a card with a Taken button.")
+            Text("Each dose shows on Today as a card with a Taken button. The doctor summary is a PDF of what you logged, with only the parts you pick.")
         }
     }
 

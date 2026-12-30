@@ -7,6 +7,7 @@ struct TodayView: View {
     @State private var showLimit = false
     @State private var showPaywall = false
     @State private var path: [UUID] = []
+    @State private var showMonth = false
 
     private var dateTitle: String {
         Date().formatted(.dateTime.weekday(.wide).day().month(.wide))
@@ -75,10 +76,11 @@ struct TodayView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        model.showLookBack = true
+                    Menu {
+                        Button("Your week", systemImage: "chart.bar") { model.showLookBack = true }
+                        Button("Your month", systemImage: "calendar") { showMonth = true }
                     } label: {
-                        Label("Your week", systemImage: "chart.bar")
+                        Label("Reports", systemImage: "chart.bar")
                     }
                 }
                 ToolbarItem(placement: .primaryAction) {
@@ -103,6 +105,9 @@ struct TodayView: View {
             }
             .sheet(isPresented: $showAddHabit) {
                 AddHabitView()
+            }
+            .sheet(isPresented: $showMonth) {
+                MonthReportView()
             }
             .sheet(isPresented: $showPaywall) {
                 NavigationStack { PaywallView() }
