@@ -152,7 +152,14 @@ final class AppModel {
         change { $0.applyWatchAction(action) }
     }
 
-    /// What a tap on a habit's card does.
+    /// A manual untick cannot cancel a workout or a minutes goal reached in Health.
+    func exerciseCompletedByHealth(_ habit: Habit) -> Bool {
+        guard habit.kind == .exercise, habit.source == .health,
+              let reading = index.snapshot(habit.id, today) else { return false }
+        return reading.workout || (habit.goal > 0 && reading.total >= habit.goal)
+    }
+
+    /// What the habit's quick action does.
     enum TapAction { case toggle, addWater, addOne, setAmount, timer, none }
 
     func tapAction(for habit: Habit) -> TapAction {
