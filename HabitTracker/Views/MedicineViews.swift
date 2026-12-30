@@ -22,7 +22,7 @@ struct TodayDosesSection: View {
                     if !doses.isEmpty {
                         Button { model.tab = 5 } label: {
                             HStack {
-                                Label("\(marked) of \(doses.count) doses marked today", systemImage: "pills")
+                                Label("\(marked) of \(doses.count) dose\(doses.count == 1 ? "" : "s") marked today", systemImage: "pills")
                                     .font(.subheadline.weight(.medium))
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -166,20 +166,21 @@ struct MedicinesView: View {
     var body: some View {
         List {
             if showsToday {
-                TimelineView(.everyMinute) { context in
-                    let doses = model.medicines.doses(on: model.today, now: context.date)
-                    Section("Today") {
-                        if doses.isEmpty {
-                            Text("No doses planned today.").foregroundStyle(.secondary)
+                Section("Today") {
+                    TimelineView(.everyMinute) { context in
+                        let doses = model.medicines.doses(on: model.today, now: context.date)
+                        VStack(spacing: 8) {
+                            if doses.isEmpty {
+                                Text("No doses planned today.").foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            ForEach(doses) { dose in DoseCard(dose: dose) }
                         }
-                        ForEach(doses) { dose in
-                            DoseCard(dose: dose)
-                                .buttonStyle(.borderless)
-                                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                                .listRowBackground(Color.clear)
-                                .listRowSeparator(.hidden)
-                        }
+                        .buttonStyle(.borderless)
                     }
+                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
             }
             Section {

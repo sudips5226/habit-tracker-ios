@@ -53,6 +53,17 @@ public enum Demo {
         data.medicines.medicines.append(Medicine(name: "Vitamin D3 1000 IU", times: [TimeOfDay(21)],
                                                  startDay: DayKey.adding(-30, to: today, calendar: calendar),
                                                  stock: 24))
+        // Most past evening doses marked taken, two left unmarked, so Insights has something to show.
+        if let med = data.medicines.medicines.last {
+            for back in 1...14 where back != 4 && back != 9 {
+                let day = DayKey.adding(-back, to: today, calendar: calendar)
+                if let date = DayKey.date(for: day, calendar: calendar),
+                   let at = calendar.date(bySettingHour: 21, minute: 5, second: 0, of: date) {
+                    data.medicines.doses.append(DoseLog(medicineID: med.id, day: day, slot: TimeOfDay(21), mark: .taken,
+                                                        at: at, source: .app, stockUsed: 0))
+                }
+            }
+        }
         // A few past periods so the Cycle screen has a history and a prediction.
         data.cycle.enabled = true
         for (start, length) in [(-74, 5), (-46, 4), (-18, 5)] {

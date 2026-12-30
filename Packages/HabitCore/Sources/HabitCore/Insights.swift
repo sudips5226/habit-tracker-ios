@@ -287,7 +287,7 @@ public enum Insights {
         switch t.hour {
         case 5..<12: return "morning"
         case 12..<17: return "afternoon"
-        case 17..<21: return "evening"
+        case 17..<23: return "evening"
         default: return "night"
         }
     }

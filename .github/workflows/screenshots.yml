@@ -5,6 +5,11 @@ name: Screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      screens:
+        description: "iPhone screens to take (empty = all, with dark mode and the watch)"
+        type: string
+        default: ""
 
 concurrency:
   group: screenshots
@@ -66,7 +71,10 @@ jobs:
           xcrun simctl install "$PHONE" "$APP"
           mkdir -p shots
           n=1
-          for screen in today insights medicines detail reminders settings cycle buddy; do
+          SCREENS="${{ inputs.screens }}"
+          QUICK=$([ -n "$SCREENS" ] && echo 1 || echo 0)
+          [ -n "$SCREENS" ] || SCREENS="today insights medicines detail reminders settings cycle buddy"
+          for screen in $SCREENS; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
             sleep 16
@@ -75,7 +83,8 @@ jobs:
           done
           # Dark mode, for checking the look (not for the store).
           xcrun simctl ui "$PHONE" appearance dark
-          for screen in today insights settings medicines; do
+          [ "$QUICK" = 1 ] && DARK="medicines" || DARK="today insights settings medicines"
+          for screen in $DARK; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
             sleep 16
@@ -85,6 +94,7 @@ jobs:
           ls -la shots
 
       - name: Apple Watch screenshots
+        if: ${{ inputs.screens == '' }}
         continue-on-error: true
         run: |
           WATCHAPP=build/Build/Products/Release-iphonesimulator/HabitTracker.app/Watch/HabitWatch.app
