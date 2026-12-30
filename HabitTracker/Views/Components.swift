@@ -29,6 +29,9 @@ struct ProgressRing: View {
     var icon: String
     var size: CGFloat = 52
     var lineWidth: CGFloat = 6
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var complete: Bool { fraction >= 1 }
 
     var body: some View {
         ZStack {
@@ -38,13 +41,14 @@ struct ProgressRing: View {
                 .trim(from: 0, to: max(fraction, 0.001))
                 .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.easeOut(duration: 0.35), value: fraction)
-            Image(systemName: fraction >= 1 ? "checkmark" : icon)
+                .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: fraction)
+            Image(systemName: complete ? "checkmark" : icon)
                 .font(.system(size: size * 0.34, weight: .semibold))
                 .foregroundStyle(tint)
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
         }
         .frame(width: size, height: size)
+        .modifier(PopOnComplete(complete: complete, tint: tint, enabled: !reduceMotion))
         .accessibilityHidden(true)
     }
 }
@@ -173,5 +177,37 @@ struct NoteSheet: View {
             .onAppear { text = initial }
         }
         .presentationDetents([.height(240)])
+    }
+}
+
+/// A short pop when a habit is completed. Skipped when Reduce Motion is on.
+struct PopOnComplete: ViewModifier {
+    let complete: Bool
+    let tint: Color
+    let enabled: Bool
+    @State private var scale: CGFloat = 1
+    @State private var ripple: CGFloat = 1
+    @State private var rippleOpacity: Double = 0
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(scale)
+            .background(
+                Circle()
+                    .stroke(tint, lineWidth: 3)
+                    .scaleEffect(ripple)
+                    .opacity(rippleOpacity)
+            )
+            .onChange(of: complete) { _, now in
+                guard enabled, now else { return }
+                ripple = 1
+                rippleOpacity = 0.6
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) { scale = 1.12 }
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.7).delay(0.15)) { scale = 1 }
+                withAnimation(.easeOut(duration: 0.6)) {
+                    ripple = 1.6
+                    rippleOpacity = 0
+                }
+            }
     }
 }

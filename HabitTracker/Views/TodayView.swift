@@ -119,6 +119,7 @@ struct TodayView: View {
 
 struct HabitCard: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let habit: Habit
     var openDetail: () -> Void
     @State private var showAmount = false
@@ -213,6 +214,8 @@ struct HabitCard: View {
                 Image(systemName: done ? "checkmark.circle.fill" : "circle")
                     .font(.title)
                     .foregroundStyle(done ? habit.tint : Color.secondary)
+                    .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: reduceMotion ? false : done)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(done ? "Untick \(habit.name)" : "Tick \(habit.name)")
