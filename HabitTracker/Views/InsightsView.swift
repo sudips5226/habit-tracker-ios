@@ -9,6 +9,16 @@ struct InsightsView: View {
         let days = DayKey.range(endingAt: model.today, count: 7)
         NavigationStack {
             List {
+                let insights = model.insights
+                if !insights.isEmpty {
+                    Section {
+                        ForEach(insights) { insight in InsightRow(insight: insight) }
+                    } header: {
+                        Text("What stands out")
+                    } footer: {
+                        Text("Worked out on your iPhone from what you logged. It describes what happened and doesn't give health or dose advice.")
+                    }
+                }
                 Section {
                     if model.habits.isEmpty {
                         ContentUnavailableView("No habits yet", systemImage: "chart.bar",
@@ -43,7 +53,7 @@ struct InsightsView: View {
             .navigationTitle("Insights")
             .navigationBarTitleDisplayMode(.inline)
             .settingsButton()
-            .brandHeader("Insights", subtitle: "Your last seven days, and your month.", systemImage: "chart.bar.fill")
+            .brandHeader("Insights", subtitle: "What stands out, your last seven days and your month.", systemImage: "chart.bar.fill")
             .sheet(isPresented: $showMonth) { MonthReportView() }
         }
     }
@@ -107,5 +117,40 @@ private struct ActivityRow: View {
         case .open: return "\(title), incomplete"
         case .beforeStart: return "\(title), before start"
         }
+    }
+}
+
+private struct InsightRow: View {
+    @Environment(AppModel.self) private var model
+    let insight: Insight
+    @State private var changed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(insight.title, systemImage: insight.icon)
+                .font(.headline)
+                .foregroundStyle(insight.ready ? Color.accentColor : .secondary)
+            ForEach(insight.lines, id: \.self) { line in
+                Text(line)
+                    .font(.subheadline)
+                    .foregroundStyle(insight.ready ? .primary : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let id = insight.habitID, let goal = insight.suggestedGoal, let text = insight.suggestedGoalText {
+                if changed {
+                    Label("Goal changed to \(text)", systemImage: "checkmark").font(.subheadline.weight(.medium))
+                        .foregroundStyle(.green)
+                } else {
+                    Button("Change the goal to \(text)") {
+                        model.setGoal(habitID: id, goal)
+                        changed = true
+                    }
+                    .buttonStyle(.bordered)
+                    .font(.subheadline)
+                    .padding(.top, 2)
+                }
+            }
+        }
+        .padding(.vertical, 4)
     }
 }

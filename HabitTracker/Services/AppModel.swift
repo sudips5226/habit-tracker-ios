@@ -284,6 +284,15 @@ final class AppModel {
         }
     }
 
+    /// The goal check's "Change the goal" button; only ever on the person's tap.
+    func setGoal(habitID: UUID, _ goal: Double) {
+        change { data in
+            if let i = data.habits.firstIndex(where: { $0.id == habitID }) { data.habits[i].goal = max(goal, 1) }
+        }
+    }
+
+    var insights: [Insight] { Insights.all(data, index: index, today: today) }
+
     func setGoal(_ kind: HabitKind, _ goal: Double) {
         change { data in
             if let i = data.habits.firstIndex(where: { $0.kind == kind }) { data.habits[i].goal = max(goal, 1) }
