@@ -42,6 +42,8 @@ struct TodayView: View {
 
                     TodayLines(note: model.progressNote, line: model.dailyLine)
 
+                    TodayDosesSection()
+
                     if let message = model.saveError {
                         Text(message)
                             .font(.footnote)

@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        NotificationService.registerCategories()
         // Apple Health wakes the app in the background when new steps arrive;
         // the observer has to be set up again at every launch for that to work.
         AppModel.shared.startBackgroundWork()
@@ -50,6 +51,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// A tap on the Sunday look-back reminder opens the look-back.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             didReceive response: UNNotificationResponse) async {
+        if response.actionIdentifier == NotificationService.takenAction,
+           let dose = NotificationService.dose(fromID: response.notification.request.identifier) {
+            await MainActor.run { AppModel.shared.markDose(medicineID: dose.medicineID, day: dose.day, slot: dose.slot) }
+            return
+        }
         let thread = response.notification.request.content.threadIdentifier
         guard thread == ReminderKind.weeklyReview.rawValue else { return }
         await MainActor.run { AppModel.shared.showLookBack = true }

@@ -22,6 +22,27 @@ enum NotificationService {
         }
     }
 
+    /// Dose notifications carry a Taken button.
+    static let doseCategory = "DOSE"
+    static let takenAction = "DOSE_TAKEN"
+
+    static func registerCategories() {
+        let taken = UNNotificationAction(identifier: takenAction, title: "Taken", options: [])
+        let dose = UNNotificationCategory(identifier: doseCategory, actions: [taken], intentIdentifiers: [],
+                                          options: [.hiddenPreviewsShowTitle])
+        center.setNotificationCategories([dose])
+    }
+
+    /// The medicine, day and time in a dose notification's id ("dose-<uuid>-<day>-<minutes>[-follow]").
+    static func dose(fromID id: String) -> (medicineID: UUID, day: String, slot: TimeOfDay)? {
+        guard id.hasPrefix("dose-") else { return nil }
+        let rest = id.dropFirst(5)
+        guard rest.count > 36, let uuid = UUID(uuidString: String(rest.prefix(36))) else { return nil }
+        let parts = rest.dropFirst(37).split(separator: "-")
+        guard parts.count >= 4, let minutes = Int(parts[3]) else { return nil }
+        return (uuid, "\(parts[0])-\(parts[1])-\(parts[2])", TimeOfDay(minutes: minutes))
+    }
+
     static func isDenied() async -> Bool {
         await center.notificationSettings().authorizationStatus == .denied
     }
@@ -39,6 +60,9 @@ enum NotificationService {
             content.body = item.body
             content.sound = .default
             content.threadIdentifier = item.kind.rawValue
+            if item.kind == .medicine {
+                content.categoryIdentifier = Self.doseCategory
+            }
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
             let request = UNNotificationRequest(identifier: item.id, content: content, trigger: trigger)

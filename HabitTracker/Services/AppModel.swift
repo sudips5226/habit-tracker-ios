@@ -557,10 +557,11 @@ final class AppModel {
         today = DayKey.key(for: Date())
         guard !Self.isScreenshotMode else { return }
         let plan = ReminderPlanner().plan(reminders: data.reminders, today: todayState(), now: Date())
+            + data.medicines.plannedNotifications(now: Date())
         // Reminders set to ring as alarms go to AlarmKit; any it can't set fall back to notifications.
         let leftOver = await AlarmService.apply(plan.filter(\.alarm))
         await NotificationService.apply(plan.filter { !$0.alarm } + leftOver)
-        if data.reminders.contains(where: { $0.isOn }) {
+        if data.reminders.contains(where: { $0.isOn }) || data.medicines.active.contains(where: \.remind) {
             notificationsDenied = await NotificationService.isDenied()
         } else {
             notificationsDenied = false
@@ -695,6 +696,49 @@ final class AppModel {
     private func startObservingSteps() {
         health.observeSteps {
             await AppModel.backgroundUpdate()
+        }
+    }
+
+    // MARK: - Medicines
+
+    var medicines: MedicineData { data.medicines }
+
+    func doses(on day: String? = nil) -> [Dose] {
+        data.medicines.doses(on: day ?? today, now: Date())
+    }
+
+    func markDose(_ dose: Dose, _ mark: DoseMark, source: LogSource = .app) {
+        change { _ = $0.medicines.mark(dose.medicine.id, day: dose.day, slot: dose.slot, as: mark, source: source) }
+    }
+
+    func undoDose(_ dose: Dose) {
+        change { _ = $0.medicines.undo(dose.medicine.id, day: dose.day, slot: dose.slot) }
+    }
+
+    /// A Taken tap on a dose notification.
+    func markDose(medicineID: UUID, day: String, slot: TimeOfDay) {
+        change { _ = $0.medicines.mark(medicineID, day: day, slot: slot, as: .taken, source: .app) }
+    }
+
+    func save(_ medicine: Medicine) {
+        change { data in
+            if let i = data.medicines.medicines.firstIndex(where: { $0.id == medicine.id }) {
+                data.medicines.medicines[i] = medicine
+            } else {
+                data.medicines.medicines.append(medicine)
+            }
+        }
+    }
+
+    func refill(_ medicine: Medicine, adding amount: Double) {
+        change { $0.medicines.refill(medicine.id, adding: amount) }
+    }
+
+    /// Removes the medicine and every dose marked for it.
+    func deleteMedicine(_ medicine: Medicine) {
+        change { data in
+            data.medicines.medicines.removeAll { $0.id == medicine.id }
+            data.medicines.doses.removeAll { $0.medicineID == medicine.id }
         }
     }
 

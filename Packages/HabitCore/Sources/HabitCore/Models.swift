@@ -291,6 +291,8 @@ public struct AppData: Codable, Sendable {
     public var cycle = CycleData()
     /// What this person shares with a buddy. Nothing until they turn it on.
     public var buddy = BuddySettings()
+    /// Medicines and the doses marked. Empty until the person adds one.
+    public var medicines = MedicineData()
 
     public init() {}
 
@@ -305,6 +307,7 @@ public struct AppData: Codable, Sendable {
         timers = try c.decodeIfPresent([RunningTimer].self, forKey: .timers) ?? []
         cycle = try c.decodeIfPresent(CycleData.self, forKey: .cycle) ?? CycleData()
         buddy = try c.decodeIfPresent(BuddySettings.self, forKey: .buddy) ?? BuddySettings()
+        medicines = try c.decodeIfPresent(MedicineData.self, forKey: .medicines) ?? MedicineData()
     }
 }
 

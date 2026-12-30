@@ -15,6 +15,7 @@ struct SettingsView: View {
                 goalsSection
                 habitsSection
                 todayScreenSection
+                medicinesSection
                 buddySection
                 cycleSection
                 BackupSection()
@@ -51,6 +52,24 @@ struct SettingsView: View {
             Text("Top of Today")
         } footer: {
             Text("The progress note is one line about your own habits, worked out from what you logged up to yesterday. The daily line is a short line that changes each day; the Daily line widget shows the same one.")
+        }
+    }
+
+    // MARK: Medicines
+
+    private var medicinesSection: some View {
+        Section {
+            NavigationLink {
+                MedicinesView()
+            } label: {
+                LabeledContent {
+                    Text(model.medicines.active.isEmpty ? "None" : "\(model.medicines.active.count)")
+                } label: {
+                    Label("Medicines", systemImage: "pills")
+                }
+            }
+        } footer: {
+            Text("Each dose shows on Today as a card with a Taken button.")
         }
     }
 
