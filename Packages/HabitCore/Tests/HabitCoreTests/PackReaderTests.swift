@@ -56,4 +56,19 @@ final class PackReaderTests: XCTestCase {
         XCTAssertEqual(r.unit, "capsules")
         XCTAssertEqual(r.name, "Vitamin D3")
     }
+
+    func testExpiryIsNeverTheMadeOnDate() {
+        XCTAssertEqual(PackReader.expiry(in: ["B.No. DOBS3456 Mfg. 05/2026 Exp. 04/2029"]), "04/2029")
+        XCTAssertEqual(PackReader.expiry(in: ["MFG.DT. NOV.2025", "EXP.DT. OCT.2027"]), "10/2027")
+        XCTAssertEqual(PackReader.expiry(in: ["Use before", "03/28"]), "03/2028")
+        XCTAssertEqual(PackReader.expiry(in: ["Expiry date: 31-12-2027"]), "12/2027")
+        XCTAssertNil(PackReader.expiry(in: ["Mfd: 05/2026"]))
+        XCTAssertNil(PackReader.expiry(in: ["05/2026  04/2029"]))   // no word, no guess
+    }
+
+    func testOldMedicineDecodesWithoutExpiry() throws {
+        let json = #"{"id":"3F2504E0-4F89-11D3-9A0C-0305E82C3301","name":"Iron","startDay":"2026-12-28","times":[{"hour":9,"minute":0}]}"#
+        let m = try JSONDecoder().decode(Medicine.self, from: Data(json.utf8))
+        XCTAssertEqual(m.expiry, "")
+    }
 }

@@ -10,6 +10,8 @@ public enum Demo {
         let started = DayKey.date(for: DayKey.adding(-60, to: today, calendar: calendar), calendar: calendar) ?? Date()
         let read = data.addCustomHabit(name: "Read 20 pages", icon: "book.fill", color: .orange,
                                        input: .tick, goal: 1, unit: "")
+        let stretch = data.addCustomHabit(name: "Stretch", icon: "figure.cooldown", color: .mint,
+                                          input: .tick, goal: 1, unit: "")
         for i in data.habits.indices {
             data.habits[i].source = .manual
             data.habits[i].enabled = true
@@ -23,25 +25,21 @@ public enum Demo {
 
         let steps = data.habit(.steps)!.id
         let exercise = data.habit(.exercise)!.id
-        let diet = data.habit(.diet)!.id
         let sleep = data.habit(.sleep)!.id
-        let dev = data.habit(.devTime)!.id
 
         // Two weeks that look like a real person's: mostly on track, a few misses.
         let stepsByDay: [Double] = [9120, 7310, 10450, 8260, 6120, 11890, 8840, 9530, 5480, 8010, 12230, 8770, 9310, 7020]
         let waterGlasses = [8, 7, 9, 8, 6, 8, 8, 9, 5, 8, 8, 7, 8, 8]
         let sleepHours = [7.2, 6.8, 7.5, 7.1, 6.1, 8.0, 7.4, 7.0, 6.4, 7.3, 7.8, 7.1, 6.9, 7.6]
-        let devMinutes: [Double] = [75, 60, 90, 45, 0, 120, 60, 80, 30, 65, 95, 60, 70, 55]
         let misses: Set<Int> = [4, 8]
         for back in 1...14 {
             let day = DayKey.adding(-back, to: today, calendar: calendar)
             let n = back - 1
             data.setTotal(steps, day: day, value: stepsByDay[n])
             if !misses.contains(n) { data.toggleTick(exercise, day: day) }
-            if n % 5 != 3 { data.toggleTick(diet, day: day) }
+            if let stretch, n % 5 != 3 { data.toggleTick(stretch.id, day: day) }
             for _ in 0..<waterGlasses[n] { _ = data.logGlassOfWater(day: day, source: .app) }
             data.setTotal(sleep, day: day, value: sleepHours[n])
-            if devMinutes[n] > 0 { data.setTotal(dev, day: day, value: devMinutes[n]) }
             if let read, n % 3 != 2 { data.toggleTick(read.id, day: day) }
         }
 
@@ -50,8 +48,7 @@ public enum Demo {
         data.toggleTick(exercise, day: today)
         for _ in 0..<5 { _ = data.logGlassOfWater(day: today, source: .app) }
         data.setTotal(sleep, day: today, value: 7.4)
-        data.setTotal(dev, day: today, value: 45)
-        data.setNote(diet, day: today, note: "Dal, rice and salad")
+        if let read { data.setNote(read.id, day: today, note: "Two chapters left in this book") }
         // A few past periods so the Cycle screen has a history and a prediction.
         data.cycle.enabled = true
         for (start, length) in [(-74, 5), (-46, 4), (-18, 5)] {

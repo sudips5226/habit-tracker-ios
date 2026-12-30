@@ -129,7 +129,7 @@ final class ScheduleAndBackupTests: XCTestCase {
         var fresh = Defaults.newData()
         for i in fresh.habits.indices { fresh.habits[i].enabled = true }
         let result = try CSVImport.merge(csv, into: &fresh)
-        XCTAssertEqual(result.habitsAdded, ["Read 20 pages"])
+        XCTAssertEqual(result.habitsAdded, ["Read 20 pages", "Stretch"])
         XCTAssertGreaterThan(result.daysAdded, 50)
         XCTAssertEqual(result.daysSkipped, 0)
         XCTAssertEqual(CSVExport.make(fresh), csv)

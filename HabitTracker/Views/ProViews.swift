@@ -13,10 +13,9 @@ struct PaywallView: View {
     private let features: [(icon: String, text: String)] = [
         ("chart.bar.fill", "Sunday look-back with charts of your week"),
         ("bed.double.fill", "Sleep from Apple Health"),
-        ("laptopcomputer", "Dev time with a start/stop timer"),
         ("plus.circle.fill", "As many habits of your own as you like"),
         ("square.and.arrow.up", "Export everything as a CSV file"),
-        ("applewatch", "Apple Watch app (coming soon)"),
+        ("applewatch", "Apple Watch app: water, habit ticks and doses"),
     ]
 
     var body: some View {

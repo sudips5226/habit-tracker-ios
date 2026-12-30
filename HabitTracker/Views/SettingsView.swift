@@ -217,7 +217,7 @@ struct SettingsView: View {
 
     private var habitsSection: some View {
         Section {
-            ForEach([HabitKind.steps, .exercise, .diet, .water], id: \.self) { kind in
+            ForEach([HabitKind.steps, .exercise, .water], id: \.self) { kind in
                 if let habit = model.data.habit(kind) {
                     Toggle(isOn: Binding(get: { habit.enabled }, set: { model.setEnabled(kind, $0) })) {
                         Label(habit.name, systemImage: habit.icon)
@@ -246,7 +246,7 @@ struct SettingsView: View {
                     Label("Archived habits (\(archived.count))", systemImage: "archivebox")
                 }
             }
-            ForEach([HabitKind.sleep, .devTime], id: \.self) { kind in
+            ForEach([HabitKind.sleep], id: \.self) { kind in
                 if model.isPro, let habit = model.data.habit(kind) {
                     Toggle(isOn: Binding(get: { habit.enabled },
                                          set: { on in Task { await model.setProHabit(kind, on) } })) {
@@ -257,7 +257,7 @@ struct SettingsView: View {
                         PaywallView()
                     } label: {
                         HStack {
-                            Label(kind == .sleep ? "Sleep" : "Dev time", systemImage: kind == .sleep ? "bed.double.fill" : "laptopcomputer")
+                            Label("Sleep", systemImage: "bed.double.fill")
                             Spacer()
                             Text("Pro").foregroundStyle(.secondary)
                         }

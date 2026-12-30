@@ -35,6 +35,9 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
     public var followUpMinutes: Int
     public var archived: Bool
     public var created: Date
+    /// The expiry date as "MM/YYYY", read from the pack or typed; empty when not given.
+    /// Shown only; nothing is reminded or worked out from it.
+    public var expiry: String = ""
 
     public init(id: UUID = UUID(), name: String, strength: String = "", times: [TimeOfDay],
                 weekdays: Set<Int> = Set(1...7), startDay: String, perDose: Double = 1, unit: String = "tablets",
@@ -77,6 +80,7 @@ public struct Medicine: Codable, Identifiable, Hashable, Sendable {
         followUpMinutes = try c.decodeIfPresent(Int.self, forKey: .followUpMinutes) ?? Medicine.defaultFollowUp
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         created = try c.decodeIfPresent(Date.self, forKey: .created) ?? Date(timeIntervalSince1970: 0)
+        expiry = try c.decodeIfPresent(String.self, forKey: .expiry) ?? ""
     }
 
     /// The name to show outside the app's own screens.

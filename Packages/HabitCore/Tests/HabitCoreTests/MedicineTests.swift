@@ -98,7 +98,7 @@ final class MedicineTests: XCTestCase {
 final class WatchActionTests: XCTestCase {
     func testTickIsIdempotentAndUndoable() {
         var data = Defaults.newData()
-        let diet = data.habit(.diet)!
+        let diet = data.addCustomHabit(name: "Ate well", icon: "fork.knife", color: .mint, input: .tick, goal: 1, unit: "")!
         let tick = WatchAction(kind: .tick, target: diet.id, day: "2026-12-30")
         data.applyWatchAction(tick)
         data.applyWatchAction(tick)          // delivered twice

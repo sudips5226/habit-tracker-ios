@@ -57,6 +57,8 @@ public enum Backup {
         // Whether a share is open is this phone's iCloud state, not the file's.
         out.buddy.isSharing = current.buddy.isSharing
         out.timers = current.timers.filter { t in out.habits.contains { $0.id == t.habitID } }
+        // A backup from before Dec 30, 2026 still has Ate well and Dev time built in.
+        Defaults.ensureBuiltIns(&out)
         return out
     }
 }
@@ -99,7 +101,9 @@ public enum CSVImport {
             let day = field(cDate)
             guard DayKey.date(for: day) != nil, day.count == 10 else { continue }
             let name = field(cHabit)
-            guard let kind = HabitKind(rawValue: field(cKind)), !name.isEmpty else { continue }
+            guard var kind = HabitKind(rawValue: field(cKind)), !name.isEmpty else { continue }
+            // Ate well and Dev time are habits of your own now.
+            if kind == .diet || kind == .devTime { kind = .custom }
             let value = Double(field(cValue)) ?? 0
             let done = field(cDone).lowercased() == "yes"
             let note = field(cNote)

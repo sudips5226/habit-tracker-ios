@@ -27,7 +27,7 @@ final class HabitCoreTests: XCTestCase {
 
     func testNewDataHasBuiltInsAndRemindersOff() {
         let data = Defaults.newData()
-        XCTAssertEqual(data.activeHabits.map(\.kind), [.steps, .exercise, .diet, .water])
+        XCTAssertEqual(data.activeHabits.map(\.kind), [.steps, .exercise, .water])
         XCTAssertNotNil(data.habit(.sleep))
         XCTAssertFalse(data.habit(.sleep)!.enabled)
         XCTAssertEqual(data.reminders.count, 6)   // the morning progress note added Dec 30
@@ -52,7 +52,7 @@ final class HabitCoreTests: XCTestCase {
         data.undoLast(water.id, day: day)
         XCTAssertFalse(DayIndex(data).status(of: water, on: day).done)
 
-        let diet = data.habit(.diet)!
+        let diet = data.addCustomHabit(name: "Ate well", icon: "fork.knife", color: .mint, input: .tick, goal: 1, unit: "")!
         data.toggleTick(diet.id, day: day)
         XCTAssertTrue(DayIndex(data).status(of: diet, on: day).done)
         data.setNote(diet.id, day: day, note: "  dal and salad ")
@@ -85,7 +85,7 @@ final class HabitCoreTests: XCTestCase {
 
     func testStreaks() {
         var data = Defaults.newData()
-        let diet = data.habit(.diet)!
+        let diet = data.addCustomHabit(name: "Ate well", icon: "fork.knife", color: .mint, input: .tick, goal: 1, unit: "")!
         for day in ["2026-12-14", "2026-12-15", "2026-12-16"] { data.toggleTick(diet.id, day: day) }
         let idx = DayIndex(data)
         XCTAssertEqual(idx.streak(of: diet, today: "2026-12-17", calendar: cal), 3, "today not done yet")
@@ -212,7 +212,7 @@ final class HabitCoreTests: XCTestCase {
         try Data(old.utf8).write(to: store.url)
         let migrated = store.load()
         XCTAssertEqual(migrated.settings.glassML, 300)
-        XCTAssertEqual(migrated.activeHabits.count, 4)
+        XCTAssertEqual(migrated.activeHabits.count, 3)
 
         // A broken file is moved aside, not lost.
         try Data("not json".utf8).write(to: store.url)
@@ -299,12 +299,13 @@ final class HabitCoreTests: XCTestCase {
         for i in data.habits.indices where data.habits[i].kind.isPro { data.habits[i].enabled = true }
         XCTAssertFalse(data.activeHabits.contains { $0.kind == .sleep })
         data.settings.proUnlocked = true
-        XCTAssertEqual(data.activeHabits.map(\.kind), [.steps, .exercise, .diet, .water, .sleep, .devTime])
+        XCTAssertEqual(data.activeHabits.map(\.kind), [.steps, .exercise, .water, .sleep])
     }
 
     func testTimerSplitsAtMidnight() {
         var data = Defaults.newData()
-        let dev = data.habit(.devTime)!
+        let dev = Defaults.builtInHabit(.devTime, order: 9)!
+        data.habits.append(dev)
         data.startTimer(dev.id, at: date(2026, 12, 17, 23, 30))
         data.startTimer(dev.id, at: date(2026, 12, 17, 23, 45))   // already running: ignored
         XCTAssertEqual(data.timers.count, 1)
@@ -323,7 +324,8 @@ final class HabitCoreTests: XCTestCase {
 
     func testTimerSurvivesSaving() throws {
         var data = Defaults.newData()
-        let dev = data.habit(.devTime)!
+        let dev = Defaults.builtInHabit(.devTime, order: 9)!
+        data.habits.append(dev)
         data.startTimer(dev.id, at: date(2026, 12, 17, 9, 0))
         let json = try HabitFileStore.makeEncoder().encode(data)
         let back = try HabitFileStore.makeDecoder().decode(AppData.self, from: json)
@@ -346,7 +348,7 @@ final class HabitCoreTests: XCTestCase {
 
     func testWeekReview() {
         var data = Defaults.newData()
-        let diet = data.habit(.diet)!
+        let diet = data.addCustomHabit(name: "Ate well", icon: "fork.knife", color: .mint, input: .tick, goal: 1, unit: "")!
         let water = data.habit(.water)!
         let days = DayKey.range(endingAt: "2026-12-20", count: 7, calendar: cal)
         for d in days.prefix(5) { data.toggleTick(diet.id, day: d) }
@@ -355,7 +357,7 @@ final class HabitCoreTests: XCTestCase {
 
         let review = WeekReview(data, endingAt: "2026-12-20", calendar: cal)
         XCTAssertEqual(review.days.first, "2026-12-14")
-        let dietRow = review.rows.first { $0.kind == .diet }!
+        let dietRow = review.rows.first { $0.id == diet.id }!
         XCTAssertEqual(dietRow.daysDone, 5)
         XCTAssertEqual(dietRow.previousDaysDone, 1)
         XCTAssertEqual(dietRow.change, "4 more days than the week before")
@@ -367,14 +369,14 @@ final class HabitCoreTests: XCTestCase {
 
     func testCSVExport() {
         var data = Defaults.newData()
-        let diet = data.habit(.diet)!
+        let diet = data.addCustomHabit(name: "Ate well", icon: "fork.knife", color: .mint, input: .tick, goal: 1, unit: "")!
         data.toggleTick(diet.id, day: "2026-12-16")
         data.setNote(diet.id, day: "2026-12-16", note: "dal, rice, \"salad\"")
         _ = data.logGlassOfWater(day: "2026-12-17", source: .widget)
         let csv = CSVExport.make(data)
         let lines = csv.split(separator: "\n").map(String.init)
         XCTAssertEqual(lines[0], CSVExport.header)
-        XCTAssertEqual(lines[1], "2026-12-16,Ate well,diet,1,,1,yes,\"dal, rice, \"\"salad\"\"\"")
+        XCTAssertEqual(lines[1], "2026-12-16,Ate well,custom,1,,1,yes,\"dal, rice, \"\"salad\"\"\"")
         XCTAssertEqual(lines[2], "2026-12-17,Water,water,250,ml,2000,no,")
         XCTAssertEqual(lines.count, 3)
     }
@@ -386,7 +388,7 @@ final class HabitCoreTests: XCTestCase {
         _ = data.logGlassOfWater(day: "2026-12-17", source: .app)
         let snap = WatchSnapshot(data, day: "2026-12-17")
         XCTAssertFalse(snap.pro)
-        XCTAssertEqual(snap.items.count, 4)          // Pro habits stay off the watch list
+        XCTAssertEqual(snap.items.count, 3)          // Pro habits stay off the watch list
         XCTAssertEqual(snap.water(on: "2026-12-17", pending: [])?.text, "1 of 8 glasses")
 
         let tap = WatchTap(day: "2026-12-17")
@@ -419,9 +421,84 @@ final class HabitCoreTests: XCTestCase {
 
     func testDemoData() {
         let data = Demo.data(today: "2026-12-17")
-        XCTAssertEqual(data.activeHabits.count, 7)
+        XCTAssertEqual(data.activeHabits.count, 6)
         let review = WeekReview(data, endingAt: "2026-12-17")
-        XCTAssertEqual(review.rows.count, 7)
+        XCTAssertEqual(review.rows.count, 6)
         XCTAssertEqual(Glance(data, day: "2026-12-17").water?.text, "5 of 8 glasses")
+    }
+}
+
+final class RetiredBuiltInsTests: XCTestCase {
+    func testUnusedOnesGoAndUsedOnesAreArchivedWithHistory() throws {
+        var data = AppData()
+        data.version = 1
+        for (i, kind) in [HabitKind.steps, .exercise, .diet, .water, .sleep, .devTime].enumerated() {
+            data.habits.append(Defaults.builtInHabit(kind, order: i)!)
+        }
+        let diet = data.habits.first { $0.kind == .diet }!
+        let dev = data.habits.first { $0.kind == .devTime }!
+        data.toggleTick(diet.id, day: "2026-12-20")
+        data.setNote(diet.id, day: "2026-12-20", note: "dal and salad")
+        // Dev time has no history on this phone.
+
+        // Round trip through the saved file format first, as an older build would have saved it.
+        let json = try HabitFileStore.makeEncoder().encode(data)
+        var loaded = try HabitFileStore.makeDecoder().decode(AppData.self, from: json)
+        XCTAssertEqual(loaded.version, 1)
+        XCTAssertTrue(Defaults.ensureBuiltIns(&loaded))
+        XCTAssertEqual(loaded.version, 2)
+
+        XCTAssertNil(loaded.habits.first { $0.id == dev.id }, "unused Dev time is removed")
+        let kept = try XCTUnwrap(loaded.habits.first { $0.id == diet.id })
+        XCTAssertEqual(kept.kind, .custom)
+        XCTAssertTrue(kept.archived)
+        XCTAssertEqual(kept.name, "Ate well")
+        XCTAssertFalse(loaded.activeHabits.contains { $0.id == diet.id }, "off Today")
+        XCTAssertTrue(DayIndex(loaded).status(of: kept, on: "2026-12-20").done, "history kept")
+        XCTAssertEqual(loaded.note(diet.id, day: "2026-12-20"), "dal and salad")
+        XCTAssertEqual(loaded.activeHabits.map(\.kind), [.steps, .exercise, .water])
+        XCTAssertTrue(loaded.unarchiveHabit(diet.id), "can be restored")
+        XCTAssertTrue(loaded.activeHabits.contains { $0.id == diet.id })
+
+        // The retiring runs once only: after the restored habit gets its reminder, a later load changes nothing.
+        Defaults.ensureBuiltIns(&loaded)
+        XCTAssertFalse(Defaults.ensureBuiltIns(&loaded))
+        XCTAssertNotNil(loaded.habits.first { $0.id == diet.id }, "still there after more loads")
+    }
+
+    func testDevTimeWithHistoryKeepsItsMinutes() {
+        var data = AppData()
+        data.version = 1
+        var dev = Defaults.builtInHabit(.devTime, order: 0)!
+        dev.enabled = true
+        data.habits.append(dev)
+        data.setTotal(dev.id, day: "2026-12-20", value: 45)
+        data.startTimer(dev.id, at: Date())
+        Defaults.ensureBuiltIns(&data)
+        let kept = data.habits.first { $0.id == dev.id }!
+        XCTAssertEqual(kept.kind, .custom)
+        XCTAssertEqual(kept.input, .count)
+        XCTAssertEqual(DayIndex(data).status(of: kept, on: "2026-12-20").value, 45)
+        XCTAssertTrue(data.timers.isEmpty)
+    }
+
+    func testOldBackupRestoresWithoutLosingEntries() {
+        var backup = AppData()
+        backup.version = 1
+        let diet = Defaults.builtInHabit(.diet, order: 0)!
+        backup.habits.append(diet)
+        backup.toggleTick(diet.id, day: "2026-12-01")
+        let restored = Backup.restore(backup, over: Defaults.newData())
+        XCTAssertEqual(restored.version, 2)
+        let kept = restored.habits.first { $0.id == diet.id }!
+        XCTAssertTrue(kept.archived)
+        XCTAssertTrue(DayIndex(restored).status(of: kept, on: "2026-12-01").done)
+    }
+
+    func testFreshInstallHasNeither() {
+        let data = Defaults.newData()
+        XCTAssertNil(data.habit(.diet))
+        XCTAssertNil(data.habit(.devTime))
+        XCTAssertEqual(data.version, 2)
     }
 }

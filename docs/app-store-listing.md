@@ -18,7 +18,7 @@ in the rest. No ads, no account, no subscription.
 A simple tracker for the basics of a healthy day, built to take seconds.
 
 Apple Health fills in your steps and exercise on its own. Tap once for a glass of water or to tick
-that you ate well. That's most days done.
+off a habit of your own. That's most days done.
 
 TODAY AT A GLANCE
 • One card per habit with a progress ring and your streak
@@ -58,7 +58,6 @@ A LITTLE ENCOURAGEMENT
 PRO, ONE-TIME PURCHASE
 • Sunday look-back with a chart for every habit
 • Sleep from Apple Health
-• Dev time with a start and stop timer
 • Unlimited habits of your own
 • Apple Watch app: a big water button, tick habits, mark doses Taken, and a watch-face complication
 • Export everything as a CSV file

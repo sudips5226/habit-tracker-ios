@@ -27,9 +27,12 @@ public enum PackReader {
         public var unit: String?
         /// The number on the pack, such as 15 for "15 tablets"; nil when unclear.
         public var packCount: Int?
+        /// The expiry date as "MM/YYYY", only when it's printed after an expiry word
+        /// (Exp, Expiry, Use before…), never the manufacturing date.
+        public var expiry: String?
         /// How many lines of text were read at all.
         public var linesRead: Int
-        public var isEmpty: Bool { name == nil && strength == nil && unit == nil && packCount == nil }
+        public var isEmpty: Bool { name == nil && strength == nil && unit == nil && packCount == nil && expiry == nil }
     }
 
     public static func read(_ lines: [Line]) -> Reading {
@@ -69,7 +72,47 @@ public enum PackReader {
         let all = clean.map(\.text).joined(separator: "\n").lowercased()
         return Reading(name: names.first, otherNames: Array(names.dropFirst().prefix(4)),
                        strength: strength, unit: unit(in: all), packCount: packCount(in: all),
-                       linesRead: clean.count)
+                       expiry: expiry(in: clean.map(\.text)), linesRead: clean.count)
+    }
+
+    // MARK: Expiry
+
+    static let months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    static let expiryWord = try! NSRegularExpression(
+        pattern: #"\b(exp(?:iry)?(?:\.|\s)?(?:date|dt)?\.?|e\.?d\.?|use\s+before|best\s+before|use\s+by)\s*[:.\-]?\s*"#,
+        options: [.caseInsensitive])
+    static let datePattern = try! NSRegularExpression(
+        pattern: #"^((\d{1,2})[\s./\-](\d{1,2})[\s./\-](\d{2,4})|(\d{1,2})\s?[./\-]\s?(\d{4}|\d{2})|([a-z]{3})[a-z]*[\s./\-]*(\d{4}|\d{2}))(?!\d)"#,
+        options: [.caseInsensitive])
+
+    /// The date that follows an expiry word, as "MM/YYYY". A line can carry both
+    /// "Mfg." and "Exp." dates, so only the text right after the expiry word counts.
+    static func expiry(in lines: [String]) -> String? {
+        var found: Set<String> = []
+        for (i, line) in lines.enumerated() {
+            let ns = line as NSString
+            for m in expiryWord.matches(in: line, range: NSRange(location: 0, length: ns.length)) {
+                var rest = ns.substring(from: m.range.location + m.range.length)
+                // The date can sit on the next line, under the label.
+                if rest.trimmingCharacters(in: .whitespaces).isEmpty, i + 1 < lines.count { rest = lines[i + 1] }
+                if let d = date(at: rest.trimmingCharacters(in: .whitespaces)) { found.insert(d) }
+            }
+        }
+        return found.count == 1 ? found.first : nil
+    }
+
+    static func date(at text: String) -> String? {
+        let ns = text as NSString
+        guard let m = datePattern.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return nil }
+        func g(_ i: Int) -> String? { m.range(at: i).location == NSNotFound ? nil : ns.substring(with: m.range(at: i)) }
+        var month: Int?, year: Int?
+        if let mm = g(3), let yy = g(4) { month = Int(mm); year = Int(yy) }           // 12/04/2029 → day, month, year
+        else if let mm = g(5), let yy = g(6) { month = Int(mm); year = Int(yy) }       // 04/2029, 04.29
+        else if let mon = g(7), let yy = g(8), let idx = months.firstIndex(of: mon.lowercased()) { month = idx + 1; year = Int(yy) }
+        guard var y = year, let mo = month, (1...12).contains(mo) else { return nil }
+        if y < 100 { y += 2000 }
+        guard (2000...2099).contains(y) else { return nil }
+        return String(format: "%02d/%04d", mo, y)
     }
 
     // MARK: Pieces

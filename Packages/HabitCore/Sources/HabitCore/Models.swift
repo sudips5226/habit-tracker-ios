@@ -280,7 +280,8 @@ public struct AppSettings: Codable, Hashable, Sendable {
 // MARK: - Everything the app stores
 
 public struct AppData: Codable, Sendable {
-    public static let currentVersion = 1
+    /// 2: Ate well and Dev time are no longer built in (see Defaults.retireOldBuiltIns).
+    public static let currentVersion = 2
 
     public var version: Int = AppData.currentVersion
     public var habits: [Habit] = []

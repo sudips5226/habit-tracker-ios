@@ -115,6 +115,9 @@ struct MedicinesView: View {
                             Text(medicine.name).font(.headline).foregroundStyle(.primary)
                             Text(medicine.times.map { MedicineData.clock($0) }.joined(separator: ", "))
                                 .font(.subheadline).foregroundStyle(.secondary)
+                            if !medicine.expiry.isEmpty {
+                                Text("Expires \(medicine.expiry)").font(.footnote).foregroundStyle(.secondary)
+                            }
                             if let stock = model.medicines.stockText(medicine) {
                                 Text(stock).font(.footnote)
                                     .foregroundStyle(model.medicines.isRunningLow(medicine) ? .orange : .secondary)
@@ -158,6 +161,7 @@ struct MedicineEditor: View {
     @State private var confirmDelete = false
     /// Nil until the person picks one for a new medicine. Never taken from the pack.
     @State private var dose: Double?
+    @State private var expiryNote: String?
     let reading: PackReader.Reading?
     let photo: UIImage?
     /// Called after saving, so a flow that opened the editor can close too.
@@ -183,8 +187,20 @@ struct MedicineEditor: View {
             Section {
                 TextField("Name", text: $medicine.name)
                 TextField("Strength, as on the box (optional)", text: $medicine.strength)
+                TextField("Expiry date, MM/YYYY (optional)", text: $medicine.expiry)
+                    .keyboardType(.numbersAndPunctuation)
+                if reading != nil {
+                    ExpiryPhotoButton { found in
+                        if let expiry = found.expiry { medicine.expiry = expiry; expiryNote = nil }
+                        else { expiryNote = "I couldn't find an expiry date in that photo. You can type it in." }
+                        if medicine.strength.isEmpty, let strength = found.strength { medicine.strength = strength }
+                    }
+                    if let expiryNote { Text(expiryNote).font(.footnote).foregroundStyle(.secondary) }
+                }
             } footer: {
-                if reading != nil { Text("Only the name is needed. Leave the strength empty if it's not right.") }
+                if reading != nil {
+                    Text("Only the name is needed. Leave the strength or expiry empty if they're not right. The expiry is taken only from a date marked Exp or Expiry, never the made-on date.")
+                }
             }
 
             Section {
@@ -267,6 +283,7 @@ struct MedicineEditor: View {
                     var m = medicine
                     m.name = m.name.trimmingCharacters(in: .whitespacesAndNewlines)
                     m.strength = m.strength.trimmingCharacters(in: .whitespacesAndNewlines)
+                    m.expiry = m.expiry.trimmingCharacters(in: .whitespacesAndNewlines)
                     if m.unit.trimmingCharacters(in: .whitespaces).isEmpty { m.unit = "tablets" }
                     if let dose { m.perDose = dose }
                     m.times = Array(Set(m.times)).sorted()
@@ -390,6 +407,7 @@ struct PackPhotoFlow: View {
         var m = Medicine(name: result.name ?? "", strength: result.strength ?? "", times: [],
                          startDay: model.today, unit: result.unit ?? "tablets")
         m.stock = nil
+        m.expiry = result.expiry ?? ""
         draft = m
         showEditor = true
     }
@@ -417,5 +435,49 @@ struct CameraPicker: UIViewControllerRepresentable {
             done(info[.originalImage] as? UIImage)
         }
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { done(nil) }
+    }
+}
+
+/// A second photo, usually of the side where the expiry date is printed.
+struct ExpiryPhotoButton: View {
+    let found: (PackReader.Reading) -> Void
+    @State private var showCamera = false
+    @State private var pick: PhotosPickerItem?
+    @State private var busy = false
+
+    var body: some View {
+        HStack {
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                Button("Photo of the expiry date", systemImage: "camera.viewfinder") { showCamera = true }
+            } else {
+                PhotosPicker(selection: $pick, matching: .images) {
+                    Label("Photo of the expiry date", systemImage: "photo")
+                }
+            }
+            if busy { Spacer(); ProgressView() }
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraPicker { image in
+                showCamera = false
+                if let image { Task { await read(image) } }
+            }
+            .ignoresSafeArea()
+        }
+        .onChange(of: pick) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    await read(image)
+                }
+                pick = nil
+            }
+        }
+    }
+
+    private func read(_ image: UIImage) async {
+        busy = true
+        let reading = await PackScanner.read(image)
+        busy = false
+        found(reading)
     }
 }

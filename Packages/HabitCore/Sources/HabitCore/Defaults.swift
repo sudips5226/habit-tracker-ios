@@ -71,8 +71,8 @@ public enum Defaults {
     /// update that brings a new one). Never changes or removes existing ones.
     @discardableResult
     public static func ensureBuiltIns(_ data: inout AppData) -> Bool {
-        var changed = false
-        let kinds: [HabitKind] = [.steps, .exercise, .diet, .water, .sleep, .devTime]
+        var changed = retireOldBuiltIns(&data)
+        let kinds: [HabitKind] = [.steps, .exercise, .water, .sleep]
         for kind in kinds where !data.habits.contains(where: { $0.kind == kind }) {
             let order = (data.habits.map(\.order).max() ?? -1) + 1
             if let habit = builtInHabit(kind, order: order) {
@@ -93,5 +93,39 @@ public enum Defaults {
             }
         }
         return changed
+    }
+
+    /// Ate well and Dev time stopped being built-in habits (Dec 30, 2026). On data
+    /// from before that, one that has any history becomes an archived habit of the
+    /// person's own, with every entry and note kept, so it can be restored from
+    /// Settings > Archived habits. One with no history at all is removed.
+    @discardableResult
+    public static func retireOldBuiltIns(_ data: inout AppData) -> Bool {
+        guard data.version < 2 else { return false }
+        for kind in [HabitKind.diet, .devTime] {
+            guard let i = data.habits.firstIndex(where: { $0.kind == kind }) else { continue }
+            let id = data.habits[i].id
+            let hasHistory = data.logs.contains { $0.habitID == id } || data.snapshots.contains { $0.habitID == id }
+            if hasHistory {
+                data.habits[i].kind = .custom
+                data.habits[i].source = .manual
+                if kind == .devTime {
+                    data.habits[i].input = .count   // minutes, now added by hand rather than with a timer
+                    data.habits[i].icon = "laptopcomputer"
+                } else {
+                    data.habits[i].input = .tick
+                }
+                data.habits[i].archived = true
+                data.timers.removeAll { $0.habitID == id }
+                for j in data.reminders.indices where data.reminders[j].habitID == id { data.reminders[j].isOn = false }
+            } else {
+                data.habits.remove(at: i)
+                data.timers.removeAll { $0.habitID == id }
+                data.reminders.removeAll { $0.habitID == id }
+                data.buddy.sharedHabits.remove(id)
+            }
+        }
+        data.version = 2
+        return true
     }
 }
