@@ -66,7 +66,7 @@ jobs:
           xcrun simctl install "$PHONE" "$APP"
           mkdir -p shots
           n=1
-          for screen in today insights detail reminders settings cycle medicines buddy; do
+          for screen in today insights medicines detail reminders settings cycle buddy; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
             sleep 16
