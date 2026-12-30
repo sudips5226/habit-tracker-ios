@@ -8,8 +8,12 @@ The name on the Home Screen is set in one place: `APP_DISPLAY_NAME` in `project.
 
 ## What's in this build
 
-- **Today:** one card per habit with a progress ring. Tap to log (tick, +1 glass, +1), long-press for
-  undo, set today's amount, a note, and the habit's history and goal. Streaks show after 2 days.
+- **Today:** the progress ring counts scheduled habits. Tap a card title to open its history and goal.
+  Use the separate check, plus, pencil or timer button to log. Hold the card for undo, amounts and notes.
+  Water follows your glass size and units. The steps graph covers seven days with today on the right.
+  Medicine doses have their own Taken, Skip and Undo actions and stay outside the habit count.
+- **Insights:** seven days of activity per habit, monthly reports and the Pro weekly review.
+  Tap a habit for its calendar. The optional Cycle tab stays separate.
 - **Apple Health:** steps, exercise minutes and workouts (and sleep, with Pro) are read for today and the last 5 weeks.
   Exercise counts as done when you reach your minutes goal, log any workout, or tick it by hand.
 - **Reminders:** behind on steps (7 PM, only when you're under the goal, with the steps left), water

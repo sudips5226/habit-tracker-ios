@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit
+import Combine
 import HabitCore
 
 struct RootView: View {
@@ -10,6 +12,7 @@ struct RootView: View {
         case "reminders": return 1
         case "settings": return 2
         case "cycle": return 3
+        case "insights": return 4
         default: return 0
         }
     }()
@@ -19,6 +22,9 @@ struct RootView: View {
             TodayView()
                 .tabItem { Label("Today", systemImage: "checkmark.circle") }
                 .tag(0)
+            InsightsView()
+                .tabItem { Label("Insights", systemImage: "chart.bar") }
+                .tag(4)
             if model.cycle.enabled {
                 CycleView()
                     .tabItem { Label("Cycle", systemImage: "drop") }
@@ -41,6 +47,10 @@ struct RootView: View {
         .sheet(isPresented: Binding(get: { model.showLookBack && !showWelcome },
                                     set: { model.showLookBack = $0 })) {
             LookBackView()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            guard scenePhase == .active else { return }
+            Task { await model.becameActive() }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

@@ -58,12 +58,9 @@ public struct Glance: Hashable, Sendable {
             }
         }
 
-        for habit in data.activeHabits {
-            let done = index.status(of: habit, on: day).done
-            let rest = index.scheduleDay(of: habit, on: day, today: day, weekStartsOn: data.settings.weekStartsOn,
-                                         calendar: calendar).isRest
-            if done { habitsDone += 1; habitsPlanned += 1 } else if !rest { habitsPlanned += 1 }
-        }
+        let progress = DashboardProgress(data, index: index, day: day, calendar: calendar)
+        habitsDone = progress.done
+        habitsPlanned = progress.planned
 
         let open = data.medicines.doses(on: day, now: now, calendar: calendar).filter {
             switch $0.state { case .upcoming, .overdue: return true; default: return false }

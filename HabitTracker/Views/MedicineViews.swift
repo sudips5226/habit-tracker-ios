@@ -2,98 +2,135 @@ import SwiftUI
 import PhotosUI
 import HabitCore
 
-// MARK: - Today: one big card per dose
-
-/// Today's doses, shown above the habits. Nothing shows until a medicine is added.
+/// Keep outstanding doses visible and separate from the habit score.
 struct TodayDosesSection: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let doses = model.doses()
-        if !doses.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Medicines").font(.headline).padding(.horizontal, 4)
-                ForEach(doses) { dose in
-                    DoseCard(dose: dose)
+        if !model.medicines.active.isEmpty {
+            TimelineView(.everyMinute) { context in
+                let doses = model.medicines.doses(on: model.today, now: context.date)
+                let pending = doses.filter { !recorded($0) }
+                let logged = doses.filter { recorded($0) }
+                if !doses.isEmpty {
+                    VStack(spacing: 8) {
+                        ForEach(pending) { dose in DoseCard(dose: dose) }
+                        if logged.count == 1 && pending.isEmpty {
+                            ForEach(logged) { dose in DoseCard(dose: dose) }
+                        } else if !logged.isEmpty {
+                            DisclosureGroup("Recorded doses (\(logged.count))") {
+                                ForEach(logged) { dose in DoseCard(dose: dose) }
+                            }
+                            .font(.subheadline.weight(.medium))
+                            .padding(12)
+                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
+                        }
+                    }
                 }
             }
-            .padding(.bottom, 4)
+        }
+    }
+
+    private func recorded(_ dose: Dose) -> Bool {
+        switch dose.state {
+        case .taken, .skipped: return true
+        default: return false
         }
     }
 }
 
-struct DoseCard: View {
+private struct DoseCard: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     let dose: Dose
-
     private var time: String { dose.due.formatted(date: .omitted, time: .shortened) }
     private var isOverdue: Bool { dose.state == .overdue }
+    private var low: Bool { model.medicines.isRunningLow(dose.medicine) }
+    private var title: String {
+        [dose.medicine.name, dose.medicine.strength].filter { !$0.isEmpty }.joined(separator: " ")
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(dose.medicine.name).font(.title3.weight(.semibold))
-                    Text([time, dose.medicine.strength].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Menu {
-                    switch dose.state {
-                    case .taken, .skipped:
-                        Button("Undo", systemImage: "arrow.uturn.backward") { model.undoDose(dose) }
-                    default:
-                        Button("Skip this dose", systemImage: "forward") { model.markDose(dose, .skipped) }
+        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                                         : AnyLayout(HStackLayout(spacing: 8))
+        VStack(alignment: .leading, spacing: 6) {
+            layout {
+                HStack(spacing: 9) {
+                    if !typeSize.isAccessibilitySize {
+                        Image(systemName: "capsule")
+                            .font(.title3.bold()).foregroundStyle(Color.accentColor)
+                            .frame(width: 40, height: 40)
+                            .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 13))
+                            .accessibilityHidden(true)
                     }
-                } label: {
-                    Image(systemName: "ellipsis.circle").font(.title3)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(title).font(.headline).fixedSize(horizontal: false, vertical: true)
+                        Text(subtitle).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        stateLabel
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .accessibilityLabel("More for \(dose.medicine.name) at \(time)")
+                actions
             }
+            if low, let text = model.medicines.stockText(dose.medicine) {
+                Label("Running low: \(text)", systemImage: "exclamationmark.triangle")
+                    .font(.footnote.weight(.medium)).foregroundStyle(.orange)
+            }
+        }
+        .padding(13)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+        .overlay(RoundedRectangle(cornerRadius: 22).stroke(isOverdue ? Color.orange : Color.accentColor.opacity(0.12)))
+        .shadow(color: .black.opacity(0.04), radius: 5, y: 2)
+        .sensoryFeedback(.success, trigger: dose.state) { _, new in
+            if case .taken = new { return true } else { return false }
+        }
+    }
 
-            switch dose.state {
-            case .taken(let at):
-                HStack {
-                    Label("Taken at \(at.formatted(date: .omitted, time: .shortened))", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                    Spacer()
-                    Button("Undo") { model.undoDose(dose) }
-                }
-                .font(.subheadline.weight(.medium))
-            case .skipped:
-                HStack {
-                    Label("Skipped", systemImage: "forward.circle").foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Undo") { model.undoDose(dose) }
-                }
-                .font(.subheadline.weight(.medium))
-            case .upcoming, .overdue, .notMarked:
-                if isOverdue {
-                    Text("Not marked yet").font(.subheadline.weight(.medium)).foregroundStyle(.orange)
-                }
+    private var subtitle: String {
+        guard !low, let count = dose.medicine.stock else { return time }
+        return "\(time) · \(Format.compact(count)) \(dose.medicine.unit) left"
+    }
+
+    @ViewBuilder private var stateLabel: some View {
+        switch dose.state {
+        case .taken(let at):
+            Text("Taken at \(at.formatted(date: .omitted, time: .shortened))")
+                .font(.footnote.bold()).foregroundStyle(.green)
+        case .skipped: Text("Skipped").font(.footnote.bold())
+        case .overdue: Text("Not marked yet").font(.footnote.bold()).foregroundStyle(.orange)
+        case .notMarked: Text("Not marked").font(.footnote)
+        case .upcoming: EmptyView()
+        }
+    }
+
+    @ViewBuilder private var actions: some View {
+        switch dose.state {
+        case .taken, .skipped:
+            Button("Undo") { model.undoDose(dose) }
+                .frame(minWidth: 44, minHeight: 44)
+                .accessibilityLabel("Undo \(title) at \(time)")
+        case .upcoming, .overdue:
+            HStack(spacing: 0) {
                 Button {
                     model.markDose(dose, .taken)
                 } label: {
-                    Text("Taken")
-                        .font(.title3.weight(.bold))
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                    Text("Taken").font(.headline)
+                        .padding(.horizontal, 14).frame(minHeight: 44)
+                        .foregroundStyle(.white)
+                        .background(Color(red: 0.405, green: 0.235, blue: 0.855), in: Capsule())
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(isOverdue ? .orange : .accentColor)
-                .accessibilityLabel("Mark \(dose.medicine.name) at \(time) as taken")
+                .buttonStyle(.plain)
+                .accessibilityLabel("Mark \(title) at \(time) as taken")
+                Menu {
+                    Button("Skip this dose", systemImage: "forward") { model.markDose(dose, .skipped) }
+                } label: {
+                    Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .accessibilityLabel("More for \(title) at \(time)")
             }
-
-            if model.medicines.isRunningLow(dose.medicine), let text = model.medicines.stockText(dose.medicine) {
-                Label("Running low: \(text)", systemImage: "exclamationmark.triangle")
-                    .font(.footnote).foregroundStyle(.orange)
-            }
-        }
-        .padding(16)
-        .background(isOverdue ? Color.orange.opacity(0.12) : Color(.secondarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(isOverdue ? Color.orange : .clear, lineWidth: 1.5))
-        .sensoryFeedback(.success, trigger: dose.state) { _, new in
-            if case .taken = new { return true } else { return false }
+            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+        case .notMarked: EmptyView()
         }
     }
 }
