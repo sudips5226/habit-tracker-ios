@@ -44,7 +44,7 @@ delete it in the app at any time.
 Sync keeps an iPhone and an Android phone the same. If you sign in under Settings > Sync, we keep:
 
 - **Your account:** the email address that Google or Apple gives us, an ID for your account, and when
-  you signed in. With Apple you can hide your address. We never see your password.
+  you signed in, with the internet address (IP) and kind of device it was done from. With Apple you can hide your address. We never see your password.
 - **What you sync:** your habits, ticks, amounts, notes, water, goals and units, with the times you
   logged them. They're kept so that your other phone can fetch them. They travel encrypted, and only
   your account can reach them. We could technically read them on the server, and we don't, unless you
@@ -61,8 +61,8 @@ nothing but syncing. It isn't shared with anyone else. Signing in opens a page f
 from Apple, and their own privacy policies cover that step.
 
 **Deleting it:** Settings > Sync > Delete account removes your account and everything synced from the
-server at once. Supabase's own backups, if any, are overwritten within days. What's on your phones
-stays there. Signing out stops syncing on that phone and leaves the copy for your other phone.
+server at once. Supabase may hold it in its logs or backups for a while longer. What's on your
+phones stays there. Signing out stops syncing on that phone and leaves the copy for your other phone.
 
 ## Apple Health
 
