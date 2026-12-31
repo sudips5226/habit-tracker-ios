@@ -18,7 +18,7 @@ class SyncTest {
     private val day = "2026-12-31"
 
     /** Its saved data goes through the real file format at every step. */
-    private class Phone(var data: AppData, device: String, private val skew: Long = 0, private: Boolean = true) {
+    internal class Phone(var data: AppData, device: String, private val skew: Long = 0, private: Boolean = true) {
         var state = SyncState("a", "a@example.com", device, includePrivate = private)
         val now: Instant = Instant.ofEpochSecond(1_798_700_000)
         fun reopen() {
@@ -417,7 +417,7 @@ class SyncTest {
         val y = Phone(Defaults.newData(), "bbbbbbbbbbbb")
         for (p in listOf(x, y, x)) p.sync(drive)
         assertEquals(a.logs.size, y.data.logs.size)
-        println("two years: ${a.logs.size} entries, ${drive.files.size} files, ${drive.files.values.sumOf { it.second.size } / 1024} KB in Drive, largest ${drive.files.values.maxOf { it.second.size } / 1024} KB")
+        println("two years: ${a.logs.size} entries, ${drive.files.size} files, ${drive.files.values.sumOf { it.second.size } / 1024} KB on the server, largest ${drive.files.values.maxOf { it.second.size } / 1024} KB")
         x.glass(day)
         val before = drive.files.mapValues { it.value.second }
         repeat(3) { SyncEngine.join(SyncEngine.Incoming(), x.state, x.data, x.now) }
@@ -427,5 +427,31 @@ class SyncTest {
         println("one glass: joined in %.0f ms, %d KB sent".format(ms, sent / 1024))
         assertTrue(ms < 600)
         assertTrue(sent < 120 * 1024)
+    }
+
+    @Test fun filesOfAPhoneGoneForHalfAYearAreTidiedAway() = pair().run {
+        y.glass(day)
+        both()
+        fun devices() = drive.files.values.map { SyncFile.parse(it.first)!!.device }.toSet()
+        fun tidy(now: String) = SyncEngine.tidy(x.state, SyncEngine.fetch(x.state, drive), drive, DayKey.start(now)!!)
+        for (id in drive.files.keys) drive.days[id] = "2026-12-31"
+        tidy("2027-06-01")
+        assertEquals(2, devices().size)
+        // One of its files changed since: left alone until it's joined.
+        val mine = drive.files.entries.first { it.value.first == "tinystride_main_bbbbbbbbbbbb.json" }
+        x.state.seen += mine.key to "older"
+        tidy("2027-08-01")
+        assertEquals(1, drive.files.values.count { "bbbbbbbbbbbb" in it.first })
+        x.state.seen += mine.key to syncHash(mine.value.second)
+        tidy("2027-08-01")
+        assertEquals(setOf("aaaaaaaaaaaa"), devices())
+        // A new phone still gets all of it, and the old one is told and can join again.
+        val z = Phone(Defaults.newData(), "cccccccccccc")
+        z.sync(drive)
+        assertEquals(250.0, z.water(day))
+        assertEquals(SyncProblem.copyDeleted, assertFailsWith<SyncFailure> { y.sync(drive) }.problem)
+        y.state = SyncState("a", "", "dddddddddddd", includePrivate = true)
+        both()
+        assertEquals(250.0, x.water(day))
     }
 }

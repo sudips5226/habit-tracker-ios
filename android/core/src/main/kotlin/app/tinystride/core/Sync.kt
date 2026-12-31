@@ -18,7 +18,7 @@ import kotlinx.serialization.json.JsonPrimitive
 // Keeping one person's phones in step.
 //
 // Each phone keeps a record of everything it syncs (SyncRecord) and writes it to files of its
-// own in the person's Google Drive. No phone ever writes another phone's file, so two phones
+// own on the sync server. No phone ever writes another phone's file, so two phones
 // can never overwrite each other. A phone reads the other files and joins them into its own
 // record. Joining gives the same result in any order and any number of times.
 //

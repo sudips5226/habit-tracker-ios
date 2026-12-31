@@ -4,10 +4,13 @@ import java.time.Instant
 import java.util.UUID
 import kotlinx.serialization.Serializable
 
-/** A file in the app's hidden folder in the person's Google Drive. [md5] changes whenever the contents do. */
-data class SyncRemoteFile(val id: String, val name: String, val md5: String)
+/**
+ * One of the files the phones keep on the sync server: a row of its own there. [md5] is a
+ * fingerprint that changes whenever the contents do, [day] the day it was last sent, by the server's clock.
+ */
+data class SyncRemoteFile(val id: String, val name: String, val md5: String, val day: String? = null)
 
-/** The few things sync needs from Drive. The app has the real one; tests use a folder. Calls block. */
+/** The few things sync needs from the server. [SyncClient] is the real one; tests also use a folder. Calls block. */
 interface SyncDrive {
     fun list(): List<SyncRemoteFile>
     fun read(id: String): ByteArray
@@ -17,7 +20,7 @@ interface SyncDrive {
 }
 
 enum class SyncProblem {
-    /** The synced copy was deleted on another phone or in Google Drive's settings. */
+    /** The synced copy was deleted on another phone. */
     copyDeleted,
     /** Only medicines and Cycle were, by turning their switch off on another phone. */
     privateCopyDeleted,
@@ -25,6 +28,16 @@ enum class SyncProblem {
     newerVersion,
     /** The file isn't there (any more). */
     notFound,
+    /** No internet, or the server is down or paused. Nothing is lost; the next sync carries on. */
+    unreachable,
+    /** The sign-in ran out or the account was deleted: the person has to sign in again. */
+    signedOut,
+    /** The sign-in didn't go through. */
+    notSignedIn,
+    /** The account has no room left on the server. */
+    full,
+    /** Medicines and Cycle there were locked with another code. */
+    wrongCode,
 }
 
 class SyncFailure(val problem: SyncProblem) : Exception(problem.name)
@@ -35,7 +48,7 @@ class SyncFailure(val problem: SyncProblem) : Exception(problem.name)
  */
 @Serializable
 data class SyncState(
-    /** The Google account, by Google's own id for it, and the address to show. */
+    /** The account's id at the server, and the name to show. */
     val account: String,
     val accountName: String,
     /** This phone's name in file names and stamps. Random; says nothing about the phone. */
@@ -114,6 +127,8 @@ object SyncEngine {
 
         val files = mutableListOf<Pair<SyncRemoteFile, SyncFile>>()
         val damaged = mutableListOf<String>()
+        // Medicines and Cycle this phone's code doesn't open.
+        val locked = mutableListOf<String>()
         for (f in listed.sortedWith(compareBy({ it.name }, { it.id }))) {
             val name = SyncFile.parse(f.name)!!
             if (!state.includePrivate && SyncFile.isPrivate(name.part)) continue
@@ -124,9 +139,20 @@ object SyncEngine {
                 if (e.problem == SyncFile.Problem.newerVersion) throw SyncFailure(SyncProblem.newerVersion)
                 damaged += f.id
             } catch (e: SyncFailure) {
-                if (e.problem != SyncProblem.notFound) throw e   // else replaced or deleted a moment ago
+                when (e.problem) {
+                    SyncProblem.notFound -> {}   // replaced or deleted a moment ago
+                    SyncProblem.wrongCode -> if (name.device != state.device) locked += f.id   // its own old ones are about to be sent again
+                    else -> throw e
+                }
             }
         }
+        // Another phone's opens, so the code is right and these are some old phone's.
+        val opens = listed.any { f ->
+            val name = SyncFile.parse(f.name)!!
+            SyncFile.isPrivate(name.part) && name.device != state.device && (f.id in state.seen || files.any { it.first.id == f.id })
+        }
+        if (locked.isNotEmpty() && !opens) throw SyncFailure(SyncProblem.wrongCode)
+        damaged += locked
         return Incoming(files, listed, damaged)
     }
 
@@ -194,6 +220,22 @@ object SyncEngine {
             }
             state.sent += part to SyncState.Sent(remote.id, hash, remote.md5)
             saved(state)
+        }
+    }
+
+    /**
+     * Removes files of phones that haven't sent anything for half a year, such as one that was sold
+     * or had the app deleted. This phone has joined them, so its own files hold all they held.
+     * Only after [send], so that's true on the server too.
+     */
+    fun tidy(state: SyncState, incoming: Incoming, drive: SyncDrive, now: Instant = Instant.now()) {
+        val limit = DayKey.adding(-180, DayKey.key(now))
+        val last = incoming.listed.groupBy({ SyncFile.parse(it.name)!!.device }, { it.day ?: "9999" }).mapValues { it.value.max() }
+        for (f in incoming.listed) {
+            val name = SyncFile.parse(f.name)!!
+            if (name.device == state.device || last.getValue(name.device) >= limit || state.seen[f.id] != f.md5) continue
+            if (!state.includePrivate && SyncFile.isPrivate(name.part)) continue
+            try { drive.delete(f.id) } catch (e: SyncFailure) { if (e.problem != SyncProblem.notFound) throw e }
         }
     }
 

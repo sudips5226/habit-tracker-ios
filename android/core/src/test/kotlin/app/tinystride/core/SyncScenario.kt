@@ -28,11 +28,13 @@ class FolderDrive(private val folder: File) : SyncDrive {
 class FakeDrive : SyncDrive {
     class Offline : Exception()
     val files = LinkedHashMap<String, Pair<String, ByteArray>>()
+    /** The day a file was last sent, where a test cares. */
+    val days = HashMap<String, String>()
     private var count = 0
     var failAfterWrites: Int? = null
 
     private fun write() { failAfterWrites?.let { if (it <= 0) throw Offline(); failAfterWrites = it - 1 } }
-    private fun remote(id: String) = files.getValue(id).let { SyncRemoteFile(id, it.first, syncHash(it.second)) }
+    private fun remote(id: String) = files.getValue(id).let { SyncRemoteFile(id, it.first, syncHash(it.second), days[id]) }
     override fun list() = files.keys.map { remote(it) }
     override fun read(id: String) = files[id]?.second ?: throw SyncFailure(SyncProblem.notFound)
     override fun create(name: String, data: ByteArray): SyncRemoteFile {
@@ -164,7 +166,11 @@ class ScenarioPhone(private val folder: File, private val number: Int) {
 object SyncScenario {
     /** Carries out lines (their place in the story, and the line) on the phones and the drive in [root]. */
     fun act(lines: List<Pair<Int, String>>, root: File) {
-        val drive = FolderDrive(File(root, "drive"))
+        // The folder, or the local Supabase when both.py --server made an account there for this story.
+        val server = System.getenv("STORY_SERVER")
+        val drive = if (server == null) FolderDrive(File(root, "drive")) else SyncSession.decode(System.getenv("STORY_SESSION")).let {
+            LockedDrive(SyncClient(SyncServer(server, "test"), it, DesktopWeb), SyncLock.of("7KQ2M4XW9PC0DE5TART1", it.user))
+        }
         for ((step, line) in lines) {
             val p = line.split(" ", limit = 3)
             val phone = ScenarioPhone(File(root, "phone${p[0]}"), p[0].toInt())

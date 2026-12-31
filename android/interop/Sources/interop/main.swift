@@ -179,7 +179,16 @@ let stories = (0..<24).map { (seed: 500 + $0, lines: 120, phones: 2 + $0 % 2, ro
 
 /// Carries a story's lines out, one phone and one drive per folder.
 func act(_ lines: [(Int, String)], in root: URL) async throws {
-    let drive = try FolderDrive(root.appendingPathComponent("drive"))
+    // The folder, or the local Supabase when both.py --server made an account there for this story.
+    let env = ProcessInfo.processInfo.environment
+    if let url = env["STORY_SERVER"], let text = env["STORY_SESSION"] {
+        let session = try JSONDecoder().decode(SyncSession.self, from: Data(text.utf8))
+        let client = SyncClient(SyncServer(url: URL(string: url)!, key: "test"), session: session)
+        return try await act(lines, in: root, drive: LockedDrive(client, lock: SyncLock(code: "7KQ2M4XW9PC0DE5TART1", user: session.user)))
+    }
+    try await act(lines, in: root, drive: try FolderDrive(root.appendingPathComponent("drive")))
+}
+func act(_ lines: [(Int, String)], in root: URL, drive: some SyncDrive) async throws {
     var phones: [Int: ScenarioPhone] = [:]
     for (step, line) in lines {
         let (n, what, details) = SyncScenario.parse(line)
