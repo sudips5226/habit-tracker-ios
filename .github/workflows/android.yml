@@ -7,9 +7,6 @@ on:
   push:
     branches: [android-app]
     paths: ["android/**", ".github/workflows/android.yml"]
-    # android-3 builds number 3 for phones, unsigned, into a draft release only we can see.
-    # Android's numbers have nothing to do with the iPhone's build-N releases.
-    tags: ["android-[0-9]+"]
 
 permissions:
   contents: read
@@ -23,25 +20,30 @@ defaults:
     working-directory: android
 
 jobs:
+  # The app as it goes on a phone, unsigned: the release key is never on GitHub. Its number is androidBuild in
+  # gradle.properties and has nothing to do with the iPhone's builds. The file goes on a branch of its own.
   phone-build:
-    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v5
       - uses: gradle/actions/setup-gradle@v5
-      - run: |
+      - name: Build the app for phones
+        run: |
           set -o pipefail
-          n=${GITHUB_REF_NAME#android-}
-          gradle :core:test :app:assembleSideloadRelease -PandroidBuild=$n 2>&1 | grep -vE "^> Task .*(UP-TO-DATE|NO-SOURCE|FROM-CACHE)$|^$"
-          $ANDROID_HOME/build-tools/36.0.0/zipalign -f -P 16 4 app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk tinystride-android-$n-unsigned.apk
-          $ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging tinystride-android-$n-unsigned.apk | grep -E "^package|native-code|targetSdk"
-          gh release create "$GITHUB_REF_NAME" --draft --latest=false --title "Tinystride for Android (build $n), unsigned" \
-            --notes "Not signed yet, so it doesn't install as it is." tinystride-android-$n-unsigned.apk
-        env: { GH_TOKEN: "${{ github.token }}" }
+          gradle :app:assembleSideloadRelease 2>&1 | grep -E "^e:|warning:|BUILD|FAILED|went wrong|^  *>"
+          tools=$ANDROID_HOME/build-tools/36.0.0; mkdir /tmp/phone
+          $tools/zipalign -f -P 16 4 app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk /tmp/phone/tinystride-unsigned.apk
+          $tools/aapt2 dump badging /tmp/phone/tinystride-unsigned.apk | grep -E "^package|native-code|targetSdk"
+          cd /tmp/phone && sha256sum *.apk
+      - name: Put it on its own branch
+        working-directory: /tmp/phone
+        run: |
+          git init -q -b android-phone-build
+          git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Unsigned Android build from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-phone-build
 
   build:
-    if: "!startsWith(github.ref, 'refs/tags/')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

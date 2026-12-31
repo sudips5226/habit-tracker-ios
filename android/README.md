@@ -29,7 +29,10 @@ Pictures of every screen land on the `android-screenshots` branch, with made-up 
 
 ## Builds
 
-`gradle :app:assembleSideloadRelease -PandroidBuild=N` makes the APK, unsigned. `sideload` has the
-"Pro for testing" switch and is for installing by hand. `store` is without it, for a Play Store build
-one day. The release key is kept outside this repo; an update only installs if it's signed with the
-same key.
+The build number is `androidBuild` in `gradle.properties`; add one for each build that goes on a phone.
+Every push also leaves the phone app, unsigned, on the `android-phone-build` branch. The release key is
+kept outside this repo and outside GitHub, and the app is signed with it afterwards. An update only
+installs if it's signed with the same key.
+
+`sideload` has the "Pro for testing" switch and is for installing by hand. `store` is without it, for a
+Play Store build one day.

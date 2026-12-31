@@ -21,7 +21,7 @@
 
 ## Android
 - `android/` is a separate Kotlin app (see `android/README.md`). It never changes the iPhone app, and `android/core` follows `Packages/HabitCore`: when logic, wording or the saved format changes there, change it in both and run the checks in `android/README.md`.
-- Android builds have their own numbers and tags (`android-N`). Never put its signing key in the repo or in GitHub.
+- Android builds have their own numbers (`androidBuild` in `android/gradle.properties`). Never put its signing key in the repo or in GitHub.
 
 ## Building
 - No Mac needed. GitHub Actions builds the app (`.github/workflows/build.yml`): HabitCore tests on Linux, then an unsigned IPA on a GitHub Mac, published as a Release. Install with Sideloadly (see README).
