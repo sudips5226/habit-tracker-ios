@@ -2,7 +2,7 @@
 
 A small health-habit app for iPhone: steps from Apple Health with an evening reminder when you're
 behind, exercise, an "ate well today" tick, water, and up to 3 habits of your own. Every reminder
-has its own switch and time. Everything stays on the phone: no account, no server, no ads, no tracking.
+has its own switch and time. Everything stays on the phone unless you turn on Sync (below). No ads, no tracking.
 
 The name on the Home Screen is set in one place: `APP_DISPLAY_NAME` in `project.yml`.
 
@@ -32,6 +32,10 @@ The name on the Home Screen is set in one place: `APP_DISPLAY_NAME` in `project.
 - **Backup and restore (free):** Settings > Backup saves everything to a JSON file in Files or iCloud
   Drive, and restores it on this or a new iPhone (this phone's Pro unlock is kept). Restore also
   takes the CSV export and fills in only days that have nothing logged.
+- **Sync (free, off until you sign in under Settings > Sync):** keeps an iPhone and an Android phone the
+  same: habits, ticks, water and goals. Medicines and Cycle have their own switch and are locked on the
+  phone first, with a code only your phones have. The app works the same with no account and with no
+  internet. Sign out keeps everything on the phone; Delete account removes the synced copy for good.
 - **Period tracker (free, off until turned on in Settings > Cycle):** a Cycle tab with the
   cycle day, the next expected period, buttons for "started" and "ended", a month calendar (logged
   days filled, expected days dashed, an optional fertile-window estimate), flow, symptoms and a note
