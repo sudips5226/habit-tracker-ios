@@ -6,7 +6,7 @@
 - Never delete old entries. If a decision changes, add a new line that says what it replaces and why.
 
 ## The plan
-- The build plan is Sudip's doc "Habit tracker iPhone app: build plan" (Dec 16, 2026): 7 phases, Apple frameworks only, free core plus a one-time ₹499 Pro unlock, no ads, no subscription, no analytics, data stays on the phone.
+- The build plan is Sudip's doc "Habit tracker iPhone app: build plan" (Dec 16, 2026): 7 phases, Apple frameworks only, free core plus a one-time ₹499 Pro unlock, no ads, no subscription, no analytics, data stays on the phone (except for what a person syncs, see Sync).
 - Anything new goes through DECISIONS.md with a reason before it is built (the plan's guard against feature creep).
 
 ## Code layout
@@ -32,4 +32,11 @@
 - The app's name lives in one setting, `APP_DISPLAY_NAME` in `project.yml`.
 
 ## Health data
-- Read only, except water later if the user allows it. Never store Health-read values in iCloud (App Store Guideline 5.1.3(ii)); v1.1 sync covers settings and manual habits only.
+- Read only, except water later if the user allows it. Never store Health-read values in iCloud (App Store Guideline 5.1.3(ii)); sync leaves out everything read from Health too.
+
+## Sync
+- `HabitCore/Sync*.swift` and `android/core/…/Sync*.kt` are twins: joining rules (`Sync`, `SyncView`, `SyncEngine`), requests (`SyncServer`), the lock for medicines and Cycle (`SyncLock`), the Sync page's logic (`SyncKeeper`). Change both or neither; key names in the files must never change meaning. The app side is `Services/Syncing.swift` with `Views/SyncView.swift`.
+- `supabase/test/start.sh` starts a real Supabase in Docker and `check.py` tries to break in. With `SYNC_TEST_SERVER=http://127.0.0.1:54321` the core tests use it; without it they skip those cases. `android/interop/both.py --server` lets both codes share an account.
+- A new field in `AppData` that should sync goes in `SyncView` (both). One that shouldn't needs nothing.
+- Only the publishable key belongs in the repo. Never a secret or service key, a database password or the Google client secret.
+- Save the data first and the sync state after it, never the other way round.
