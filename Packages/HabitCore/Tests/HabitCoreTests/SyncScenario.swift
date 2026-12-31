@@ -56,7 +56,7 @@ final class ScenarioPhone {
         self.number = number
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         data = HabitFileStore(directory: folder).load()
-        let saved = try? JSONDecoder().decode(SyncState.self, from: Data(contentsOf: folder.appendingPathComponent("sync.json")))
+        let saved = try? SyncState.decode(Data(contentsOf: folder.appendingPathComponent("sync.json")))
         state = saved ?? SyncState(account: "a", accountName: "", device: "phone000000\(number)")
         if saved == nil { state.includePrivate = true }
         let extra = try? JSONDecoder().decode(Extra.self, from: Data(contentsOf: folder.appendingPathComponent("extra.json")))
@@ -66,7 +66,7 @@ final class ScenarioPhone {
 
     func save() throws {
         try HabitFileStore(directory: folder).save(data)
-        try JSONEncoder().encode(state).write(to: folder.appendingPathComponent("sync.json"))
+        try state.encoded().write(to: folder.appendingPathComponent("sync.json"))
         try JSONEncoder().encode(Extra(step: step, backup: backup)).write(to: folder.appendingPathComponent("extra.json"))
     }
 
@@ -74,7 +74,7 @@ final class ScenarioPhone {
 
     func habit(_ name: String) -> Habit? {
         if let kind = HabitKind(rawValue: name), kind != .custom { return data.habit(kind) }
-        return data.habits.first { $0.kind == .custom && $0.name.hasPrefix(name) }
+        return data.habits.first { $0.kind == .custom && $0.name == name }
     }
     func medicine(_ name: String) -> Medicine? { data.medicines.medicines.first { $0.name.hasPrefix(name) } }
     private func edit(_ name: String, _ change: (inout Habit) -> Void) {

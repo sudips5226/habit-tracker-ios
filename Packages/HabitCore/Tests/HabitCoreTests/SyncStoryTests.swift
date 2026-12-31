@@ -22,7 +22,7 @@ final class SyncStoryTests: XCTestCase {
             }
             // Everything survives the file format.
             p.data = try HabitFileStore.makeDecoder().decode(AppData.self, from: HabitFileStore.makeEncoder().encode(p.data))
-            p.state = try JSONDecoder().decode(SyncState.self, from: JSONEncoder().encode(p.state))
+            p.state = try SyncState.decode(p.state.encoded())
         }
         let first = phones[0].summary()
         for p in phones {

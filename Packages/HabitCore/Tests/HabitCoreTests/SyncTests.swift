@@ -49,7 +49,7 @@ final class Phone {
     }
     func reopen() throws {
         data = try HabitFileStore.makeDecoder().decode(AppData.self, from: HabitFileStore.makeEncoder().encode(data))
-        state = try JSONDecoder().decode(SyncState.self, from: JSONEncoder().encode(state))
+        state = try SyncState.decode(state.encoded())
     }
     func sync(_ drive: FakeDrive) async throws {
         let incoming = try await SyncEngine.fetch(state, drive)
