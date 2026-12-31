@@ -137,7 +137,7 @@ struct SyncView: View {
             Button("Sign out") { Task { await sync.signOut() } }
             Button("Delete account", role: .destructive) { asking = .delete }
         } footer: {
-            Text("Signing out stops syncing on this iPhone. Both keep everything on this iPhone.")
+            Text("Signing out stops syncing on this iPhone. Everything on this iPhone stays, also if you delete the account.")
         }
         .disabled(sync.busy)
     }
