@@ -4,6 +4,8 @@ set -eu
 api=$1
 image="system-images;android-$api;google_apis;x86_64"
 bin=$ANDROID_HOME/cmdline-tools/latest/bin
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+[ -z "${GITHUB_PATH:-}" ] || echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
 sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 yes | $bin/sdkmanager --install "$image" emulator platform-tools >/dev/null
