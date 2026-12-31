@@ -105,9 +105,12 @@ public struct LogEntry: Codable, Identifiable, Hashable, Sendable {
     public var time: Date
     public var source: LogSource
     public var note: String?
+    /// True for an amount typed as the day's total ("20 pages") rather than added to it.
+    /// When two phones both set a day's total, sync keeps the newer one instead of adding them.
+    public var isTotal: Bool?
 
     public init(id: UUID = UUID(), habitID: UUID, day: String, value: Double, time: Date = Date(),
-                source: LogSource = .app, note: String? = nil) {
+                source: LogSource = .app, note: String? = nil, isTotal: Bool? = nil) {
         self.id = id
         self.habitID = habitID
         self.day = day
@@ -115,6 +118,7 @@ public struct LogEntry: Codable, Identifiable, Hashable, Sendable {
         self.time = time
         self.source = source
         self.note = note
+        self.isTotal = isTotal
     }
 }
 
@@ -297,6 +301,10 @@ public struct AppData: Codable, Sendable {
     public var buddy = BuddySettings()
     /// Medicines and the doses marked. Empty until the person adds one.
     public var medicines = MedicineData()
+    /// Set while this phone syncs. It ties the data to this phone's sync record: data that came
+    /// from anywhere else (a backup, a fresh start, an older version of the app) doesn't carry it,
+    /// so it is joined with what's synced and never read as "everything else was deleted".
+    public var syncLink: String?
 
     public init() {}
 
@@ -312,6 +320,7 @@ public struct AppData: Codable, Sendable {
         cycle = try c.decodeIfPresent(CycleData.self, forKey: .cycle) ?? CycleData()
         buddy = try c.decodeIfPresent(BuddySettings.self, forKey: .buddy) ?? BuddySettings()
         medicines = try c.decodeIfPresent(MedicineData.self, forKey: .medicines) ?? MedicineData()
+        syncLink = try c.decodeIfPresent(String.self, forKey: .syncLink)
     }
 }
 
