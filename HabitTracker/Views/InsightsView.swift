@@ -39,7 +39,11 @@ struct InsightsView: View {
                 }
                 Section("Reports") {
                     Button { showMonth = true } label: {
-                        Label("Your month", systemImage: "calendar")
+                        HStack {
+                            Label("Your month and doctor summary", systemImage: "calendar")
+                            Spacer()
+                            if !model.isPro { Text("Pro").foregroundStyle(.secondary) }
+                        }
                     }
                     Button { model.showLookBack = true } label: {
                         HStack {

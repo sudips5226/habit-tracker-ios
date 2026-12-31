@@ -14,7 +14,19 @@ struct MonthReportView: View {
     private var report: MonthReport { MonthReport(model.data, month: month, today: model.today) }
     private var thisMonth: String { String(model.today.prefix(7)) }
 
+    /// The monthly report is part of Pro (Sudip's choice, Dec 31, 2026).
     var body: some View {
+        if model.isPro {
+            report_
+        } else {
+            NavigationStack {
+                PaywallView()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            }
+        }
+    }
+
+    private var report_: some View {
         NavigationStack {
             List {
                 Section {
@@ -124,7 +136,16 @@ struct DoctorReportView: View {
     @State private var file: URL?
     @State private var problem: String?
 
+    /// The doctor summary is part of Pro (Sudip's choice, Dec 31, 2026), wherever it's opened from.
     var body: some View {
+        if model.isPro {
+            form
+        } else {
+            PaywallView()
+        }
+    }
+
+    private var form: some View {
         Form {
             Section {
                 DatePicker("From", selection: $from, in: ...through, displayedComponents: .date)
