@@ -15,7 +15,7 @@ struct WelcomeView: View {
             Form {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Steps, exercise, eating well and water, with as little tapping as possible.")
+                        Text("Steps, exercise, water, medicines and habits of your own, with as little tapping as possible.")
                         Text("Everything stays on this iPhone.")
                             .foregroundStyle(.secondary)
                     }
