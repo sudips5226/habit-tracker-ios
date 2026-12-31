@@ -44,11 +44,12 @@ object Device {
         settings = o.settings; timers = o.timers; cycle = o.cycle; buddy = o.buddy; medicines = o.medicines
     }
 
-    fun open(intent: Intent = Intent(context, MainActivity::class.java)) {
+    /** Opens the app, or hands it [intent]. Fails if it doesn't come to the front. */
+    fun open(intent: Intent? = null) {
         ui.wakeUp()
-        ui.pressHome()
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        ui.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 15_000)
+        if (intent == null) shell("am start -W -n ${context.packageName}/${MainActivity::class.java.name}")
+        else context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (!ui.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 20_000)) throw AssertionError("The app didn't open")
         ui.waitForIdle()
     }
 

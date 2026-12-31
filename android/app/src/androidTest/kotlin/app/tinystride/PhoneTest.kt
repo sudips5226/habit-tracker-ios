@@ -75,7 +75,7 @@ class PhoneTest {
     @Test fun tapsAreSavedInTheFile() {
         Device.open()
         Device.find(By.desc("Add a glass of water")).click()
-        Device.text("1")
+        Device.find(By.desc("Water, 1 of 8 glasses"))
         Device.find(By.desc("Complete Exercise")).click()
         Device.find(By.desc("Undo Exercise"))
         AppModel.flush()
@@ -292,6 +292,16 @@ class PhoneTest {
                 SleepSessionRecord(startTime = noon.minus(Duration.ofHours(13)), startZoneOffset = zone, endTime = noon.minus(Duration.ofMinutes(330)), endZoneOffset = zone,
                     metadata = Metadata.manualEntry()),
             ))
+            // Newer versions add up in the background, so give it a moment.
+            var got = 0.0
+            for (i in 1..12) {
+                got = HealthConnect.read(context, 3).steps[day] ?: 0.0
+                if (got > 0) break
+                Thread.sleep(1000)
+            }
+            val raw = client.readRecords(androidx.health.connect.client.request.ReadRecordsRequest(StepsRecord::class,
+                androidx.health.connect.client.time.TimeRangeFilter.between(noon.minusSeconds(60), noon.plusSeconds(7200)))).records
+            assertEquals("steps for $day, records ${raw.map { "${it.count} ${it.startTime} ${it.metadata.dataOrigin.packageName}" }}", 8123.0, got, 0.0)
             Steps.useHealthConnect(context)
         }
         fun value(kind: HabitKind) = AppModel.status(AppModel.data.habit(kind)!!, day)
