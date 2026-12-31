@@ -19,7 +19,7 @@ alter user supabase_auth_admin with password 'postgres';
 alter user authenticator with password 'postgres';
 SQL
 # A stand-in for Google: says yes to whoever is named in the address.
-$D run -d --name ts-idp --network ts -v "$PWD/idp.py:/idp.py:ro" python:3-alpine python /idp.py >/dev/null
+$D run -d --name ts-idp --network ts -p 54322:8080 -v "$PWD/idp.py:/idp.py:ro" python:3-alpine python /idp.py >/dev/null
 $D run -d --name ts-auth --network ts \
   -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL=http://127.0.0.1:54321/auth/v1 \
   -e GOTRUE_DB_DRIVER=postgres -e GOTRUE_DB_DATABASE_URL=postgres://supabase_auth_admin:postgres@ts-db:5432/postgres \

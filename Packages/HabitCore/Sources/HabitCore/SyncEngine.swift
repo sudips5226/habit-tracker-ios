@@ -1,20 +1,23 @@
 import Foundation
 
-/// A file in the app's hidden folder in the person's Google Drive.
+/// One of the files the phones keep on the sync server: a row of its own there.
 public struct SyncRemoteFile: Hashable, Sendable {
     public var id: String
     public var name: String
-    /// Drive's fingerprint of the contents, which changes whenever the file does.
+    /// Fingerprint of the contents, which changes whenever the file does.
     public var md5: String
+    /// The day it was last sent, by the server's clock.
+    public var day: String?
 
-    public init(id: String, name: String, md5: String) {
+    public init(id: String, name: String, md5: String, day: String? = nil) {
         self.id = id
         self.name = name
         self.md5 = md5
+        self.day = day
     }
 }
 
-/// The few things sync needs from Drive. The app has the real one; tests use a folder.
+/// The few things sync needs from the server. `SyncClient` is the real one; tests also use a folder.
 public protocol SyncDrive {
     func list() async throws -> [SyncRemoteFile]
     func read(_ id: String) async throws -> Data
@@ -24,7 +27,7 @@ public protocol SyncDrive {
 }
 
 public enum SyncFailure: Error, Equatable {
-    /// The synced copy was deleted on another phone or in Google Drive's settings.
+    /// The synced copy was deleted on another phone.
     case copyDeleted
     /// Only medicines and Cycle were, by turning their switch off on another phone.
     case privateCopyDeleted
@@ -32,6 +35,16 @@ public enum SyncFailure: Error, Equatable {
     case newerVersion
     /// The file isn't there (any more).
     case notFound
+    /// No internet, or the server is down or paused. Nothing is lost; the next sync carries on.
+    case unreachable
+    /// The sign-in ran out or the account was deleted: the person has to sign in again.
+    case signedOut
+    /// The sign-in didn't go through.
+    case notSignedIn
+    /// The account has no room left on the server.
+    case full
+    /// Medicines and Cycle there were locked with another code.
+    case wrongCode
 }
 
 /// What this phone remembers about syncing, in a file of its own next to the saved data.
@@ -44,7 +57,7 @@ public struct SyncState: Codable, Sendable {
         public var md5: String
     }
 
-    /// The Google account, by Google's own id for it, and the address to show.
+    /// The account's id at the server, and the name to show.
     public var account: String
     public var accountName: String
     /// This phone's name in file names and stamps. Random; says nothing about the phone.
@@ -125,6 +138,8 @@ public enum SyncEngine {
             }
         }
 
+        // Medicines and Cycle this phone's code doesn't open.
+        var locked: [String] = []
         for f in incoming.listed.sorted(by: { ($0.name, $0.id) < ($1.name, $1.id) }) {
             guard let name = SyncFile.parse(name: f.name), state.includePrivate || !SyncFile.isPrivate(part: name.part) else { continue }
             if state.seen[f.id] == f.md5 || state.sent[name.part].map({ $0.id == f.id && $0.md5 == f.md5 }) ?? false { continue }
@@ -134,10 +149,19 @@ public enum SyncEngine {
                 throw SyncFailure.newerVersion
             } catch SyncFile.Problem.notASyncFile {
                 incoming.damaged.append(f.id)
+            } catch SyncFailure.wrongCode {
+                if name.device != state.device { locked.append(f.id) }   // its own old ones are about to be sent again
             } catch SyncFailure.notFound {
                 continue   // replaced or deleted a moment ago
             }
         }
+        // Another phone's opens, so the code is right and these are some old phone's.
+        let opens = incoming.listed.contains { f in
+            guard let name = SyncFile.parse(name: f.name), SyncFile.isPrivate(part: name.part), name.device != state.device else { return false }
+            return state.seen[f.id] != nil || incoming.files.contains { $0.remote.id == f.id }
+        }
+        if !locked.isEmpty && !opens { throw SyncFailure.wrongCode }
+        incoming.damaged += locked
         return incoming
     }
 
@@ -216,6 +240,23 @@ public enum SyncEngine {
             }
             state.sent[part] = SyncState.Sent(id: remote.id, hash: hash, md5: remote.md5)
             saved(state)
+        }
+    }
+
+    /// Removes files of phones that haven't sent anything for half a year, such as one that was sold
+    /// or had the app deleted. This phone has joined them, so its own files hold all they held.
+    /// Only after `send`, so that's true on the server too.
+    public static func tidy(_ state: SyncState, _ incoming: Incoming, _ drive: some SyncDrive, now: Date = Date()) async throws {
+        let limit = DayKey.adding(-180, to: DayKey.key(for: now))
+        var last: [String: String] = [:]
+        for f in incoming.listed {
+            guard let device = SyncFile.parse(name: f.name)?.device else { continue }
+            last[device] = max(last[device] ?? "", f.day ?? "9999")
+        }
+        for f in incoming.listed {
+            guard let name = SyncFile.parse(name: f.name), name.device != state.device, last[name.device]! < limit,
+                  state.seen[f.id] == f.md5, state.includePrivate || !SyncFile.isPrivate(part: name.part) else { continue }
+            do { try await drive.delete(f.id) } catch SyncFailure.notFound { continue }
         }
     }
 

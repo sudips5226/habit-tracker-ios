@@ -1,9 +1,11 @@
 import XCTest
 @testable import HabitCore
 
-/// Google Drive as a list in memory, with switches for what can go wrong.
+/// The server as a list in memory, with switches for what can go wrong.
 final class FakeDrive: SyncDrive {
     var files: [String: (name: String, data: Data)] = [:]
+    /// The day a file was last sent, where a test cares.
+    var days: [String: String] = [:]
     var count = 0
     var failAfterWrites: Int?
     struct Offline: Error {}
@@ -12,7 +14,7 @@ final class FakeDrive: SyncDrive {
     private func write() throws {
         if let n = failAfterWrites { if n <= 0 { throw Offline() }; failAfterWrites = n - 1 }
     }
-    func list() async throws -> [SyncRemoteFile] { files.map { SyncRemoteFile(id: $0.key, name: $0.value.name, md5: md5($0.value.data)) } }
+    func list() async throws -> [SyncRemoteFile] { files.map { SyncRemoteFile(id: $0.key, name: $0.value.name, md5: md5($0.value.data), day: days[$0.key]) } }
     func read(_ id: String) async throws -> Data {
         guard let f = files[id] else { throw SyncFailure.notFound }
         return f.data
@@ -51,7 +53,7 @@ final class Phone {
         data = try HabitFileStore.makeDecoder().decode(AppData.self, from: HabitFileStore.makeEncoder().encode(data))
         state = try SyncState.decode(state.encoded())
     }
-    func sync(_ drive: FakeDrive) async throws {
+    func sync(_ drive: some SyncDrive) async throws {
         let incoming = try await SyncEngine.fetch(state, drive)
         _ = SyncEngine.join(incoming, state: &state, data: &data, now: now.addingTimeInterval(skew))
         // What was just written must read back as exactly the same thing, or phones would answer each other for ever.
@@ -547,5 +549,36 @@ final class SyncTests: XCTestCase {
             for (k, f) in r.fields { XCTAssertEqual(p.state.record.fields[k], f) }
             XCTAssertEqual(p.data.customHabitCount, 0)
         }
+    }
+
+    func testFilesOfAPhoneGoneForHalfAYearAreTidiedAway() async throws {
+        let (x, y, drive) = try await pair()
+        y.glass(day)
+        try await both(x, y, drive)
+        func devices() -> Set<String> { Set(drive.files.values.compactMap { SyncFile.parse(name: $0.name)?.device }) }
+        func tidy(_ now: String) async throws {
+            let incoming = try await SyncEngine.fetch(x.state, drive)
+            try await SyncEngine.tidy(x.state, incoming, drive, now: DayKey.date(for: now)!)
+        }
+        for id in drive.files.keys { drive.days[id] = "2026-12-31" }
+        try await tidy("2027-06-01")
+        XCTAssertEqual(devices().count, 2)
+        // One of its files changed since: left alone until it's joined.
+        let mine = drive.files.first { $0.value.name.hasSuffix("bbbbbbbbbbbb.json") && $0.value.name.contains("_main_") }!
+        x.state.seen[mine.key] = "older"
+        try await tidy("2027-08-01")
+        XCTAssertEqual(drive.files.values.filter { $0.name.contains("bbbbbbbbbbbb") }.count, 1)
+        x.state.seen[mine.key] = syncHash(mine.value.data)
+        try await tidy("2027-08-01")
+        XCTAssertEqual(devices(), ["aaaaaaaaaaaa"])
+        // A new phone still gets all of it, and the old one is told and can join again.
+        let z = Phone(device: "cccccccccccc")
+        try await z.sync(drive)
+        XCTAssertEqual(z.water(day), 250)
+        do { try await y.sync(drive); XCTFail() } catch { XCTAssertEqual(error as? SyncFailure, .copyDeleted) }
+        y.state = SyncState(account: "a", accountName: "", device: "dddddddddddd")
+        y.state.includePrivate = true
+        try await both(x, y, drive)
+        XCTAssertEqual(x.water(day), 250)
     }
 }
