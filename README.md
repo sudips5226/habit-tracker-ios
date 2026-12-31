@@ -1,7 +1,7 @@
 # Tinystride
 
 A small health-habit app for iPhone: steps from Apple Health with an evening reminder when you're
-behind, exercise, an "ate well today" tick, water, and up to 3 habits of your own. Every reminder
+behind, exercise, water, medicines, a period tracker and up to 3 habits of your own. Every reminder
 has its own switch and time. Everything stays on the phone unless you turn on Sync (below). No ads, no tracking.
 
 The name on the Home Screen is set in one place: `APP_DISPLAY_NAME` in `project.yml`.
@@ -55,7 +55,7 @@ The name on the Home Screen is set in one place: `APP_DISPLAY_NAME` in `project.
 - **Siri and Shortcuts:** "Log water in Habits" and "How many steps today in Habits".
 
 - **Pro (one-time unlock):** sleep from Apple Health (a night counts for the day you wake up),
-  dev time with a start/stop timer on its card, the Sunday look-back with a chart per habit and a
+  the monthly report and the doctor summary PDF, the Sunday look-back with a chart per habit and a
   Sunday 7 PM reminder, CSV export from Settings, and no limit on your own habits.
 
 The Pro purchase works only once it's set up in App Store Connect, which comes with the TestFlight

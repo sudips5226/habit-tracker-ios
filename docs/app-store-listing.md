@@ -1,5 +1,7 @@
 # App Store listing (draft)
 
+_Dec 31, 2026: the current listing and store steps are in the App Store package outside the repo; this older draft is kept for history._
+
 Everything here is a draft for Sudip to review before anything goes into App Store Connect.
 Character limits are Apple's. The name is still a placeholder.
 
@@ -10,7 +12,7 @@ Character limits are Apple's. The name is still a placeholder.
 
 ## Promotional text (170)
 
-Track steps, exercise, eating well and water with as little tapping as possible. Apple Health fills
+Track steps, exercise, water and medicines with as little tapping as possible. Apple Health fills
 in the rest. No ads, no account, no subscription.
 
 ## Description (4,000)
@@ -97,7 +99,7 @@ habit,tracker,steps,water,hydration,period,cycle,streak,routine,reminder,daily,g
 - **Product ID:** app.tinystride.pro (must match the app; change both together if the bundle ID changes)
 - **Reference name:** Pro
 - **Display name (35):** Tinystride Pro
-- **Description (55):** Look-back, sleep, dev time, Watch app and more
+- **Description (55):** Month report, doctor PDF, Watch app and more
 - **Price:** ₹499 (the closest price point Apple offers in India, with matching prices elsewhere)
 - **Family Sharing:** on
 

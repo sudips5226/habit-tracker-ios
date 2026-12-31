@@ -182,7 +182,7 @@ struct SettingsView: View {
             }
         } footer: {
             if !model.isPro {
-                Text("One-time purchase: sleep, dev time, the Sunday look-back, export and unlimited habits.")
+                Text("One-time purchase: your month report, the doctor summary PDF, the Sunday look-back, sleep, the Apple Watch app, export and unlimited habits.")
             }
         }
     }
