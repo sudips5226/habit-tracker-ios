@@ -311,9 +311,7 @@ story 3
 ends
 phone 0
 glass 250.0000 glasses
-habit custom Read 2 2500.0000 false true 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
-  2026-11-29 0.0000 0 slow day
-  2026-12-31 20.0000 1 -
+habit custom Read 2 10.0000 true false 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
 habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
   2027-01-01 0.0000 0 knee, "left"
 habit custom Yoga 8.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
@@ -341,9 +339,7 @@ cycle false
   2027-01-01 - [] 36.5500 heavy
 phone 1
 glass 250.0000 glasses
-habit custom Read 2 2500.0000 false true 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
-  2026-11-29 0.0000 0 slow day
-  2026-12-31 20.0000 1 -
+habit custom Read 2 10.0000 true false 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
 habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
   2027-01-01 0.0000 0 knee, "left"
 habit custom Yoga 8.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
@@ -371,9 +367,7 @@ cycle false
   2027-01-01 - [] 36.5500 heavy
 phone 2
 glass 250.0000 glasses
-habit custom Read 2 2500.0000 false true 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
-  2026-11-29 0.0000 0 slow day
-  2026-12-31 20.0000 1 -
+habit custom Read 2 10.0000 true false 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
 habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
   2027-01-01 0.0000 0 knee, "left"
 habit custom Yoga 8.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
@@ -1323,7 +1317,6 @@ ends
 phone 0
 glass 250.0000 glasses
 habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
-  2026-12-30 250.0000 1 -
 habit custom Walk the dog 3.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-30 1.0000 1 -
   2026-12-31 1.0000 1 -
@@ -1354,7 +1347,6 @@ cycle false
 phone 1
 glass 250.0000 glasses
 habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
-  2026-12-30 250.0000 1 -
 habit custom Walk the dog 3.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-30 1.0000 1 -
   2026-12-31 1.0000 1 -
@@ -3015,8 +3007,7 @@ phone 0
 glass 250.0000 glasses
 habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
 habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
-  2026-12-31 0.0000 0 रोज़ 5 km
-  2027-01-01 0.0000 0 slow day/knee, "left"
+  2027-01-01 0.0000 0 slow day
 habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-31 1.0000 1 -
   2027-01-01 1.0000 1 -
@@ -3043,8 +3034,7 @@ phone 1
 glass 250.0000 glasses
 habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
 habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
-  2026-12-31 0.0000 0 रोज़ 5 km
-  2027-01-01 0.0000 0 slow day/knee, "left"
+  2027-01-01 0.0000 0 slow day
 habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-31 1.0000 1 -
   2027-01-01 1.0000 1 -
@@ -3071,8 +3061,7 @@ phone 2
 glass 250.0000 glasses
 habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
 habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
-  2026-12-31 0.0000 0 रोज़ 5 km
-  2027-01-01 0.0000 0 slow day/knee, "left"
+  2027-01-01 0.0000 0 slow day
 habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-31 1.0000 1 -
   2027-01-01 1.0000 1 -
@@ -3600,9 +3589,9 @@ story 2
 ends
 phone 0
 glass 250.0000 glasses
-habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
-habit custom Read 2 2500.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2500.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-31 0.0000 0 good
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
 habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-31 1.0000 1 -
 habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
@@ -3631,9 +3620,9 @@ cycle false
   2027-01-01 - [] - heavy
 phone 1
 glass 250.0000 glasses
-habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
-habit custom Read 2 2500.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2500.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-31 0.0000 0 good
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
 habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
   2026-12-31 1.0000 1 -
 habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4

@@ -33,11 +33,11 @@
       {
         "archived" : false,
         "color" : "green",
-        "created" : "2026-12-31T09:20:10Z",
+        "created" : "2026-12-31T09:29:30Z",
         "enabled" : true,
         "goal" : 8000,
         "icon" : "figure.walk",
-        "id" : "BC72AD4C-993F-4DC1-899B-B51320095E35",
+        "id" : "B62A50C9-32D6-4F6B-B0B8-21B75AF9B1E7",
         "input" : "count",
         "kind" : "steps",
         "name" : "Steps",
@@ -47,12 +47,12 @@
           "timesPerWeek" : 4,
           "weekdays" : [
             3,
-            4,
+            5,
+            7,
             6,
             1,
             2,
-            5,
-            7
+            4
           ]
         },
         "source" : "manual",
@@ -61,11 +61,11 @@
       {
         "archived" : false,
         "color" : "orange",
-        "created" : "2026-12-31T09:20:10Z",
+        "created" : "2026-12-31T09:29:30Z",
         "enabled" : true,
         "goal" : 30,
         "icon" : "figure.run",
-        "id" : "889A5A0A-0FAC-4249-BADA-DD245924BE45",
+        "id" : "F754E06B-EDBA-4328-B914-973A94D496B1",
         "input" : "tick",
         "kind" : "exercise",
         "name" : "Exercise",
@@ -75,12 +75,12 @@
           "timesPerWeek" : 4,
           "weekdays" : [
             3,
-            4,
+            5,
+            7,
             6,
             1,
             2,
-            5,
-            7
+            4
           ]
         },
         "source" : "manual",
@@ -89,11 +89,11 @@
       {
         "archived" : false,
         "color" : "blue",
-        "created" : "2026-12-31T09:20:10Z",
+        "created" : "2026-12-31T09:29:30Z",
         "enabled" : true,
         "goal" : 2000,
         "icon" : "drop.fill",
-        "id" : "880A600D-3205-4DD8-91A0-6B20A4B36D75",
+        "id" : "4F3ED555-7679-4911-ABA9-34E16F4E606F",
         "input" : "count",
         "kind" : "water",
         "name" : "Water",
@@ -103,12 +103,12 @@
           "timesPerWeek" : 4,
           "weekdays" : [
             3,
-            4,
+            5,
+            7,
             6,
             1,
             2,
-            5,
-            7
+            4
           ]
         },
         "source" : "manual",
@@ -117,11 +117,11 @@
       {
         "archived" : false,
         "color" : "indigo",
-        "created" : "2026-12-31T09:20:10Z",
+        "created" : "2026-12-31T09:29:30Z",
         "enabled" : false,
         "goal" : 7,
         "icon" : "bed.double.fill",
-        "id" : "065896EC-86F8-4552-8CB6-44D0B5B5E4FA",
+        "id" : "2D04CAA6-1954-4E6E-BE23-2A82F737517D",
         "input" : "duration",
         "kind" : "sleep",
         "name" : "Sleep",
@@ -131,12 +131,12 @@
           "timesPerWeek" : 4,
           "weekdays" : [
             3,
-            4,
+            5,
+            7,
             6,
             1,
             2,
-            5,
-            7
+            4
           ]
         },
         "source" : "manual",
@@ -156,7 +156,7 @@
     },
     "reminders" : [
       {
-        "id" : "9B633B9E-6840-4122-B6AE-FEDA4FB27F50",
+        "id" : "C95F5817-1AEC-44FB-90CC-41EA01BDAA1D",
         "intervalMinutes" : 120,
         "isOn" : false,
         "kind" : "stepsBehind",
@@ -166,12 +166,12 @@
           "minute" : 0
         },
         "weekdays" : [
+          7,
           5,
+          2,
           6,
           4,
-          7,
           1,
-          2,
           3
         ],
         "windowEnd" : {
@@ -184,7 +184,7 @@
         }
       },
       {
-        "id" : "073E0D91-F17E-4BB4-8F0A-0EAA67B2284E",
+        "id" : "BCDE9BE5-0503-4ED5-91F7-E629882B193F",
         "intervalMinutes" : 120,
         "isOn" : false,
         "kind" : "water",
@@ -194,12 +194,66 @@
           "minute" : 0
         },
         "weekdays" : [
+          2,
+          7,
+          5,
+          3,
           1,
           4,
-          5,
-          6,
+          6
+        ],
+        "windowEnd" : {
+          "hour" : 20,
+          "minute" : 0
+        },
+        "windowStart" : {
+          "hour" : 9,
+          "minute" : 0
+        }
+      },
+      {
+        "id" : "7FB9E623-C788-426C-853E-4327041EF09C",
+        "intervalMinutes" : 60,
+        "isOn" : false,
+        "kind" : "moveBreak",
+        "ringsAsAlarm" : false,
+        "time" : {
+          "hour" : 10,
+          "minute" : 0
+        },
+        "weekdays" : [
           2,
           3,
+          4,
+          5,
+          6
+        ],
+        "windowEnd" : {
+          "hour" : 18,
+          "minute" : 0
+        },
+        "windowStart" : {
+          "hour" : 10,
+          "minute" : 0
+        }
+      },
+      {
+        "id" : "F93043D4-CD52-4F7C-A470-D88C7F6F266D",
+        "intervalMinutes" : 120,
+        "isOn" : false,
+        "kind" : "bedtime",
+        "ringsAsAlarm" : false,
+        "time" : {
+          "hour" : 22,
+          "minute" : 30
+        },
+        "weekdays" : [
+          2,
+          6,
+          5,
+          1,
+          3,
+          4,
           7
         ],
         "windowEnd" : {
@@ -212,61 +266,7 @@
         }
       },
       {
-        "id" : "B1EFAA29-44B0-4C78-A1BD-592E1BACF15C",
-        "intervalMinutes" : 60,
-        "isOn" : false,
-        "kind" : "moveBreak",
-        "ringsAsAlarm" : false,
-        "time" : {
-          "hour" : 10,
-          "minute" : 0
-        },
-        "weekdays" : [
-          3,
-          4,
-          6,
-          2,
-          5
-        ],
-        "windowEnd" : {
-          "hour" : 18,
-          "minute" : 0
-        },
-        "windowStart" : {
-          "hour" : 10,
-          "minute" : 0
-        }
-      },
-      {
-        "id" : "F05A565B-5614-4528-9F9A-0C87E9CA2CBC",
-        "intervalMinutes" : 120,
-        "isOn" : false,
-        "kind" : "bedtime",
-        "ringsAsAlarm" : false,
-        "time" : {
-          "hour" : 22,
-          "minute" : 30
-        },
-        "weekdays" : [
-          3,
-          4,
-          1,
-          7,
-          6,
-          5,
-          2
-        ],
-        "windowEnd" : {
-          "hour" : 20,
-          "minute" : 0
-        },
-        "windowStart" : {
-          "hour" : 9,
-          "minute" : 0
-        }
-      },
-      {
-        "id" : "4AC2BFAD-640E-4154-A95B-216B75AB3951",
+        "id" : "BA0D89A7-9D63-42DB-9B56-8135E146D13B",
         "intervalMinutes" : 120,
         "isOn" : false,
         "kind" : "weeklyReview",
@@ -288,7 +288,7 @@
         }
       },
       {
-        "id" : "0BD1FDB3-E9A9-447B-8D7B-D7A8BEC0BFA9",
+        "id" : "3FCAD8C5-606A-45BD-A7FB-AD22A72F4702",
         "intervalMinutes" : 120,
         "isOn" : false,
         "kind" : "dailyNote",
@@ -298,13 +298,13 @@
           "minute" : 0
         },
         "weekdays" : [
-          3,
-          7,
-          1,
-          2,
-          6,
           5,
-          4
+          6,
+          7,
+          3,
+          1,
+          4,
+          2
         ],
         "windowEnd" : {
           "hour" : 20,

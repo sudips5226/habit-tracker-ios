@@ -118,15 +118,15 @@ doctor Health log: Test | Tue 22 Dec 2026 to Thu 31 Dec 2026 · made with Tinyst
 medicine Amoxicillin 500 mg | Amoxicillin 500 mg | Day 5 of 7 | 2027-01-02 | Out of stock | low true | finished false
 medicine Private one | Medicine | - | - | 17 ml left, about 12 days | low false | finished false
 medicine Ended | Ended | - | 2026-12-05 | - | low false | finished true
-dose 2026-12-31T09:00:00Z | Amoxicillin 500 mg | Your 2:30 PM dose. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2026-12-31-870
-dose 2026-12-31T09:30:00Z | Amoxicillin 500 mg | Your 2:30 PM dose isn't marked yet. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2026-12-31-870-follow
-dose 2026-12-31T14:30:00Z | Amoxicillin 500 mg | Your 8:00 PM dose. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2026-12-31-1200
-dose 2026-12-31T15:00:00Z | Amoxicillin 500 mg | Your 8:00 PM dose isn't marked yet. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2026-12-31-1200-follow
-dose 2027-01-01T02:30:00Z | Amoxicillin 500 mg | Your 8:00 AM dose. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2027-01-01-480
-dose 2027-01-01T03:00:00Z | Amoxicillin 500 mg | Your 8:00 AM dose isn't marked yet. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2027-01-01-480-follow
-dose 2027-01-01T09:00:00Z | Amoxicillin 500 mg | Your 2:30 PM dose. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2027-01-01-870
-dose 2027-01-01T09:30:00Z | Amoxicillin 500 mg | Your 2:30 PM dose isn't marked yet. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2027-01-01-870-follow
-dose 2027-01-01T14:30:00Z | Amoxicillin 500 mg | Your 8:00 PM dose. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2027-01-01-1200
-dose 2027-01-01T15:00:00Z | Amoxicillin 500 mg | Your 8:00 PM dose isn't marked yet. | dose-C7831D7A-7BDA-4B16-A7AE-A498E6DBB873-2027-01-01-1200-follow
+dose 2026-12-31T09:00:00Z | Amoxicillin 500 mg | Your 2:30 PM dose. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2026-12-31-870
+dose 2026-12-31T09:30:00Z | Amoxicillin 500 mg | Your 2:30 PM dose isn't marked yet. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2026-12-31-870-follow
+dose 2026-12-31T14:30:00Z | Amoxicillin 500 mg | Your 8:00 PM dose. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2026-12-31-1200
+dose 2026-12-31T15:00:00Z | Amoxicillin 500 mg | Your 8:00 PM dose isn't marked yet. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2026-12-31-1200-follow
+dose 2027-01-01T02:30:00Z | Amoxicillin 500 mg | Your 8:00 AM dose. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2027-01-01-480
+dose 2027-01-01T03:00:00Z | Amoxicillin 500 mg | Your 8:00 AM dose isn't marked yet. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2027-01-01-480-follow
+dose 2027-01-01T09:00:00Z | Amoxicillin 500 mg | Your 2:30 PM dose. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2027-01-01-870
+dose 2027-01-01T09:30:00Z | Amoxicillin 500 mg | Your 2:30 PM dose isn't marked yet. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2027-01-01-870-follow
+dose 2027-01-01T14:30:00Z | Amoxicillin 500 mg | Your 8:00 PM dose. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2027-01-01-1200
+dose 2027-01-01T15:00:00Z | Amoxicillin 500 mg | Your 8:00 PM dose isn't marked yet. | dose-0D610FB0-703C-4896-8B6F-7C9E19ED1137-2027-01-01-1200-follow
 cycle Period day 4 | Cycle day 4 of about 28 | 2027-01-25 2027-01-23 2027-01-27 | 2027-01-13 estimate | 28 5 12 | Based on 3 cycles.
   periods 2026-10-04..2026-10-08 2026-10-31..2026-11-05 2026-11-30..2026-12-03 2026-12-28..2026-12-30
