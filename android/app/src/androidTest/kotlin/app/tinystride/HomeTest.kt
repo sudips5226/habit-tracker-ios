@@ -40,7 +40,13 @@ class HomeTest {
             Device.waitFor("$kind on the home screen") { manager.getAppWidgetIds(name).size > before }
         }
         Device.ui.pressHome()
-        Device.find(By.desc("Add a glass of water"), 20)
+        // The launcher puts them on its first page with room, and sometimes shows another one.
+        if (!Device.sees(By.desc("Add a glass of water"), 8)) {
+            val w = Device.ui.displayWidth
+            val h = Device.ui.displayHeight
+            Device.ui.swipe(w * 4 / 5, h / 3, w / 5, h / 3, 15)
+        }
+        Device.find(By.desc("Add a glass of water"), 15)
         Thread.sleep(1500)
         Device.picture("50-widgets")
         assertTrue("the medicine's name is hidden", !Device.sees(By.textContains("Secret"), 1))
