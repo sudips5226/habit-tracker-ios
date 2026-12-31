@@ -85,7 +85,7 @@ fun InsightsScreen() = TabScreen("Insights", "What stands out, your last seven d
         for (h in AppModel.habits) ActivityRow(h, days)
     }
     Section("Reports") {
-        LinkRow("Your month", Icons.Outlined.CalendarMonth) { Nav.open(MonthPage()) }
+        LinkRow("Your month and doctor summary", Icons.Outlined.CalendarMonth, if (AppModel.isPro) null else "Pro") { Nav.open(MonthPage()) }
         LinkRow("Weekly review", Icons.Filled.BarChart, if (AppModel.isPro) null else "Pro") { Nav.open(LookBackPage()) }
     }
 }
@@ -206,6 +206,7 @@ class MonthPage : Page() {
     private var month by mutableStateOf(AppModel.today.take(7))
 
     @Composable override fun Show() {
+        if (!AppModel.isPro) return Paywall("Your month")
         val report = remember(AppModel.data, AppModel.today, month) { MonthReport.of(AppModel.data, month, AppModel.today) }
         fun move(by: Long) { month = YearMonth.parse(month).plusMonths(by).toString() }
         PageScreen("Your month") {
@@ -272,6 +273,7 @@ class DoctorPage : Page() {
     private fun set(new: DoctorReport.Options) { options = new; file = null }
 
     @Composable override fun Show() {
+        if (!AppModel.isPro) return Paywall("Doctor summary")
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         val o = options

@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +31,8 @@ fun Paywall(title: String) = PageScreen(title) {
         }
     }
     Section {
-        for ((icon, text) in listOf(Icons.Filled.BarChart to "Sunday look-back with charts of your week", Icons.Filled.Bedtime to "Sleep from Health Connect",
+        for ((icon, text) in listOf(Icons.Filled.BarChart to "Sunday look-back with charts of your week", Icons.Outlined.CalendarMonth to "Your month report, and a summary PDF for your doctor",
+            Icons.Filled.Bedtime to "Sleep from Health Connect",
             Icons.Filled.AddCircle to "As many habits of your own as you like", Icons.Outlined.Share to "Export everything as a CSV file")) {
             Cell { RowIcon(icon); RowText(text) }
         }
@@ -63,7 +65,7 @@ class WelcomePage : Page() {
         Section {
             BlockCell {
                 Text("Steps, exercise and water, with as little tapping as possible.", color = palette.text, style = Type.body)
-                Text("Everything stays on this phone.", color = palette.secondary, style = Type.body)
+                Text("Everything stays on this phone unless you turn on Sync.", color = palette.secondary, style = Type.body)
             }
         }
         CountingSection()
@@ -72,6 +74,6 @@ class WelcomePage : Page() {
             ToggleRow("At 7 PM if I'm behind on steps", steps) { steps = it }
             ToggleRow("Water every 2 hours, 9 AM to 8 PM", water) { water = it }
         }
-        Note("Moving from an iPhone? Tap Start, then Settings at the top right, then Restore from a file, and pick your Tinystride backup.")
+        Note("Moving from an iPhone? Tap Start, then Settings at the top right, then Restore from a file, and pick your Tinystride backup. Using both phones? Settings, Sync keeps them the same.")
     }
 }

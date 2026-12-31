@@ -79,7 +79,7 @@ class SettingsPage : Page() {
     }
 
     @Composable
-    private fun ProSection() = Section(footer = if (AppModel.isPro) null else "One-time purchase: sleep, the Sunday look-back, export and unlimited habits.") {
+    private fun ProSection() = Section(footer = if (AppModel.isPro) null else "One-time purchase: sleep, the Sunday look-back, the month report, the doctor summary, export and unlimited habits.") {
         LinkRow(if (AppModel.isPro) "Pro is unlocked" else "Unlock Pro", Icons.Filled.Star) { Nav.open(PaywallPage()) }
         if (AppModel.isPro) {
             val context = LocalContext.current
@@ -140,7 +140,7 @@ class SettingsPage : Page() {
         Section("Medicines", "Widgets and the lock screen say \"Medicine\" unless you turn names on, and a medicine with a hidden name always stays hidden. The doctor summary is a PDF of what you logged, with only the parts you pick.") {
             LinkRow("Medicines", Icons.Outlined.Medication, if (count == 0) "None" else "$count") { Nav.open(MedicinesPage()) }
             ToggleRow("Names in widgets and on the lock screen", AppModel.data.settings.widgetMedicineNames, Icons.Outlined.VisibilityOff) { on -> AppModel.settings { it.copy(widgetMedicineNames = on) } }
-            LinkRow("Doctor summary (PDF)", Icons.Outlined.Description) { Nav.open(DoctorPage()) }
+            LinkRow("Doctor summary (PDF)", Icons.Outlined.Description, if (AppModel.isPro) null else "Pro") { Nav.open(DoctorPage()) }
         }
     }
 

@@ -213,6 +213,16 @@ class PhoneTest {
         assertTrue(Nav.pages.none { it is ImportMedicinesPage })
     }
 
+    @Test fun reportsArePartOfPro() {
+        Device.open()
+        for (page in listOf(app.tinystride.ui.MonthPage(), app.tinystride.ui.DoctorPage())) {
+            onMain { AppModel.setPro(false); Nav.pages.clear(); Nav.open(page) }
+            Device.text("Tinystride Pro")
+            onMain { AppModel.setPro(true) }
+            assertTrue(Device.ui.wait(androidx.test.uiautomator.Until.gone(By.text("Pay once, keep it. No subscription and no ads.")), 5_000))
+        }
+    }
+
     @Test fun doctorPdf() {
         val data = Backup.read(golden("busy-backup.json").decodeToString())
         val report = DoctorReport.of(data, DoctorReport.Options("2026-11-20", "2026-12-31", habits = true, cycle = true, name = "Test"), "2026-12-31")
