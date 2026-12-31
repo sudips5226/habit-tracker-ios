@@ -43,7 +43,10 @@ object Syncing {
         keeper = SyncKeeper(server, shelf, AppModel, changed = { status = it })
     }
 
-    @VisibleForTesting fun use(context: Context, server: SyncServer) = line.submit { shelf = Shelf(File(context.noBackupFilesDir, "sync")); shelf.clear(); start(context, server) }.get()!!
+    /** Signed out, with [server]. */
+    @VisibleForTesting fun use(context: Context, server: SyncServer) {
+        line.submit { shelf.clear(); start(context, server) }.get()
+    }
 
     /** For pictures of the page. */
     @VisibleForTesting fun pretend(sample: SyncKeeper.Status) { status = sample }

@@ -141,13 +141,15 @@ class SyncPhoneTest {
 
         openSync()
         scrollTo(By.text("Delete account")).click()
-        Device.find(By.text("Delete account").clickable(false).enabled(true))
-        ui.findObjects(By.text("Delete account")).last().click()
+        Device.text("Delete the account?")
+        Device.picture("75-delete")
+        // The page's own row may still be in the list behind the question.
+        ui.findObjects(By.text("Delete account")).maxBy { it.visibleCenter.x }.click()
         Device.waitFor("the account to be gone", 20) { Syncing.status.name == null }
         other.keeper.sync()
         assertNull(other.keeper.status.name)
         assertEquals(750.0, water(), 0.0)
-        Device.picture("75-deleted")
+        Device.picture("76-deleted")
     }
 
     @Test fun codeFromTheOtherPhone() {
@@ -166,7 +168,7 @@ class SyncPhoneTest {
         Device.text("Done").click()
         Device.find(By.textStartsWith("That code doesn't open them"), 20)
         assertTrue(!AppModel.cycle.enabled)
-        Device.picture("76-wrong-code")
+        Device.picture("77-wrong-code")
         Device.find(By.desc("20 letters and numbers")).text = SyncLock.pretty(other.keeper.status.code!!).lowercase()
         Device.text("Done").click()
         Device.waitFor("Cycle to arrive", 30) { AppModel.cycle.enabled && AppModel.cycle.entry(today)?.flow != null }
