@@ -10,7 +10,9 @@ val abi = findProperty("abi") as String? ?: "arm64-v8a"
 
 android {
     namespace = "app.tinystride"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "app.tinystride"
