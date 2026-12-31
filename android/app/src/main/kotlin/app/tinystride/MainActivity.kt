@@ -33,8 +33,11 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
@@ -206,6 +209,9 @@ private fun Tabs() {
                 }
             }
         }
+        // Five names side by side don't fit in very large text, so theirs stops growing, as it does on the iPhone.
+        val full = LocalDensity.current
+        val small = Density(full.density, full.fontScale.coerceAtMost(1.15f))
         NavigationBar(containerColor = palette.card) {
             for (t in tabs) {
                 val (icon, name) = when (t) {
@@ -216,7 +222,7 @@ private fun Tabs() {
                     Tab.reminders -> Icons.Outlined.Notifications to "Reminders"
                 }
                 NavigationBarItem(t == tab, { Nav.tab = t }, { Icon(icon, null) },
-                    label = { Text(name, style = Type.caption, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) },
+                    label = { CompositionLocalProvider(LocalDensity provides small) { Text(name, style = Type.caption, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) } },
                     colors = NavigationBarItemDefaults.colors(selectedIconColor = palette.accent, selectedTextColor = palette.accent,
                         unselectedIconColor = palette.secondary, unselectedTextColor = palette.secondary))
             }

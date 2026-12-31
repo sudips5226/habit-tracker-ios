@@ -1,6 +1,7 @@
 package app.tinystride.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -96,6 +97,7 @@ fun TinystrideTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable 
         outline = p.secondary, outlineVariant = p.line, error = p.red,
     )
     CompositionLocalProvider(LocalPalette provides p) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        // There's no Surface around the screens, so say here that icons and text are light in dark mode.
+        MaterialTheme(colorScheme = scheme) { CompositionLocalProvider(LocalContentColor provides p.text, content = content) }
     }
 }

@@ -44,7 +44,7 @@ class PicturesTest {
             Nav.tab = tab
             page?.let { Nav.open(it()) }
         }
-        Thread.sleep(700)
+        Thread.sleep(1500)
         Device.picture(name)
         for (i in 1..scroll) {
             val w = Device.ui.displayWidth

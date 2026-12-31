@@ -397,18 +397,23 @@ fun DayDialog(day: String, from: String?, to: String?, onClose: () -> Unit, onPi
         dismissButton = { TextButton(onClose) { Text("Cancel") } }) { DatePicker(state) }
 }
 
-/** Two or three choices side by side. */
+/** A few choices side by side, or under each other in very large text. */
 @Composable
 fun <T> Segments(options: List<Pair<T, String>>, selected: T, color: Color = palette.accent, onPick: (T) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(palette.faint).padding(3.dp), Arrangement.spacedBy(2.dp)) {
-        for ((option, label) in options) {
-            val on = option == selected
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(if (on) color else Color.Transparent)
-                .selectable(on, role = Role.RadioButton) { onPick(option) }.heightIn(min = 38.dp).padding(horizontal = 3.dp, vertical = 5.dp), Alignment.Center) {
-                Text(label, color = if (on) (if (color == palette.accent) palette.onAccent else Color.White) else palette.text, style = Type.foot,
-                    fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-            }
-        }
+    val box = Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(palette.faint).padding(3.dp)
+    if (hugeText) Column(box, Arrangement.spacedBy(2.dp)) {
+        for ((option, label) in options) Segment(label, option == selected, color, Modifier.fillMaxWidth()) { onPick(option) }
+    } else Row(box, Arrangement.spacedBy(2.dp)) {
+        for ((option, label) in options) Segment(label, option == selected, color, Modifier.weight(1f)) { onPick(option) }
+    }
+}
+
+@Composable
+private fun Segment(label: String, on: Boolean, color: Color, modifier: Modifier, onPick: () -> Unit) {
+    Box(modifier.clip(RoundedCornerShape(9.dp)).background(if (on) color else Color.Transparent)
+        .selectable(on, role = Role.RadioButton, onClick = onPick).heightIn(min = 38.dp).padding(horizontal = 3.dp, vertical = 5.dp), Alignment.Center) {
+        Text(label, color = if (on) (if (color == palette.accent) palette.onAccent else Color.White) else palette.text, style = Type.foot,
+            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
     }
 }
 
