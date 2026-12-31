@@ -7,11 +7,9 @@ on:
   push:
     branches: [android-app]
     paths: ["android/**", ".github/workflows/android.yml"]
-  workflow_dispatch:
-    inputs:
-      release:
-        description: "Android build number to put in a draft release, unsigned (empty = none)"
-        default: ""
+    # android-3 builds number 3 for phones, unsigned, into a draft release only we can see.
+    # Android's numbers have nothing to do with the iPhone's build-N releases.
+    tags: ["android-[0-9]+"]
 
 permissions:
   contents: read
@@ -25,7 +23,25 @@ defaults:
     working-directory: android
 
 jobs:
+  phone-build:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: gradle/actions/setup-gradle@v5
+      - run: |
+          set -o pipefail
+          n=${GITHUB_REF_NAME#android-}
+          gradle :core:test :app:assembleSideloadRelease -PandroidBuild=$n 2>&1 | grep -vE "^> Task .*(UP-TO-DATE|NO-SOURCE|FROM-CACHE)$|^$"
+          $ANDROID_HOME/build-tools/36.0.0/zipalign -f -P 16 4 app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk tinystride-android-$n-unsigned.apk
+          $ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging tinystride-android-$n-unsigned.apk | grep -E "^package|native-code|targetSdk"
+          gh release create "$GITHUB_REF_NAME" --draft --latest=false --title "Tinystride for Android (build $n), unsigned" \
+            --notes "Not signed yet, so it doesn't install as it is." tinystride-android-$n-unsigned.apk
+        env: { GH_TOKEN: "${{ github.token }}" }
+
   build:
+    if: "!startsWith(github.ref, 'refs/tags/')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -80,7 +96,7 @@ jobs:
   # Pictures (made-up data only) go to a branch of their own, where they can be looked at.
   pictures:
     needs: emulator
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.emulator.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:

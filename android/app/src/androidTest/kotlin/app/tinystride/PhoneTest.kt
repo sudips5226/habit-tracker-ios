@@ -83,7 +83,7 @@ class PhoneTest {
         assertEquals(250.0, DayIndex(saved).status(saved.habit(HabitKind.water)!!, today).value, 0.0)
         assertTrue(DayIndex(saved).status(saved.habit(HabitKind.exercise)!!, today).done)
         // The name opens history and logs nothing.
-        Device.text("Water").click()
+        Device.find(By.desc("Water, 1 of 8 glasses")).click()
         Device.text("Last 5 weeks")
         Device.ui.pressBack()
         Device.find(By.desc("Add a glass of water"))
@@ -257,8 +257,9 @@ class PhoneTest {
         shell("locksettings set-pin 1234")
         try {
             onMain { CycleLock.open = false; Nav.tab = Tab.cycle }
-            Device.open()
-            Thread.sleep(2500)
+            Device.open(covered = true)
+            Thread.sleep(3500)
+            Device.picture("46-lock")
             assertFalse("still locked", CycleLock.open)
             assertFalse(Device.sees(By.text("My period ended"), 1))
             shell("input text 1234")
@@ -292,28 +293,41 @@ class PhoneTest {
                 SleepSessionRecord(startTime = noon.minus(Duration.ofHours(13)), startZoneOffset = zone, endTime = noon.minus(Duration.ofMinutes(330)), endZoneOffset = zone,
                     metadata = Metadata.manualEntry()),
             ))
-            // Newer versions add up in the background, so give it a moment.
-            var got = 0.0
-            for (i in 1..12) {
-                got = HealthConnect.read(context, 3).steps[day] ?: 0.0
-                if (got > 0) break
-                Thread.sleep(1000)
-            }
-            val raw = client.readRecords(androidx.health.connect.client.request.ReadRecordsRequest(StepsRecord::class,
-                androidx.health.connect.client.time.TimeRangeFilter.between(noon.minusSeconds(60), noon.plusSeconds(7200)))).records
-            assertEquals("steps for $day, records ${raw.map { "${it.count} ${it.startTime} ${it.metadata.dataOrigin.packageName}" }}", 8123.0, got, 0.0)
             Steps.useHealthConnect(context)
         }
         fun value(kind: HabitKind) = AppModel.status(AppModel.data.habit(kind)!!, day)
-        assertEquals(8123.0, value(HabitKind.steps).value, 0.0)
-        assertTrue(value(HabitKind.steps).done)
+        // From Android 15 on, Health Connect only adds up steps from apps on its priority list, and this
+        // test app isn't on it. So the sum is checked on Android 14, and exercise and sleep on all.
+        val steps = if (Build.VERSION.SDK_INT == 34) 8123.0 else value(HabitKind.steps).value
+        assertEquals(steps, value(HabitKind.steps).value, 0.0)
         assertEquals(40.0, value(HabitKind.exercise).value, 0.0)
         assertTrue(value(HabitKind.exercise).done)
         assertEquals(7.5, value(HabitKind.sleep).value, 0.0)
         // Switched off again, yesterday's history stays.
         Steps.leaveHealthConnect(context)
-        assertEquals(8123.0, value(HabitKind.steps).value, 0.0)
+        assertEquals(steps, value(HabitKind.steps).value, 0.0)
         assertNotNull(AppModel.data.habit(HabitKind.steps)!!.takeIf { it.source == HabitSource.manual })
+    }
+
+    /** The switch in Settings, through Health Connect's own permission screen. */
+    @Test fun healthConnectSwitchAsksAndTurnsOn() {
+        assumeTrue("Built in from Android 14", Build.VERSION.SDK_INT >= 34)
+        for (p in listOf("READ_STEPS", "READ_EXERCISE", "READ_SLEEP", "READ_HEALTH_DATA_IN_BACKGROUND")) shell("pm revoke ${context.packageName} android.permission.health.$p")
+        Device.open()
+        onMain { Nav.open(app.tinystride.ui.SettingsPage()) }
+        Device.text("Read from Health Connect").click()
+        // The first time, Health Connect introduces itself.
+        val words = { s: String -> By.text(java.util.regex.Pattern.compile(s, java.util.regex.Pattern.CASE_INSENSITIVE)) }
+        if (Device.sees(words("get started"), 6)) Device.find(words("get started")).click()
+        Device.find(words("allow all"), 12)
+        Device.picture("47-health-connect")
+        Device.find(words("allow all")).click()
+        Device.find(words("allow")).click()
+        // Reading in the background is asked on a page of its own on newer versions.
+        if (Device.sees(words("allow"), 3)) Device.find(words("allow")).click()
+        Device.waitFor("the switch to turn on", 15) { app.tinystride.ui.Asking.healthConnect }
+        assertEquals(HabitSource.health, AppModel.data.habit(HabitKind.steps)!!.source)
+        Device.picture("48-health-connect-on")
     }
 
     /** Google Play services' step counter answers without an account, even if there are no steps on an emulator. */

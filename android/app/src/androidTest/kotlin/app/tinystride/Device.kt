@@ -45,11 +45,12 @@ object Device {
     }
 
     /** Opens the app, or hands it [intent]. Fails if it doesn't come to the front. */
-    fun open(intent: Intent? = null) {
+    fun open(intent: Intent? = null, covered: Boolean = false) {
         ui.wakeUp()
         if (intent == null) shell("am start -W -n ${context.packageName}/${MainActivity::class.java.name}")
         else context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        if (!ui.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 20_000)) throw AssertionError("The app didn't open")
+        // With the lock on, Android's own PIN screen is what shows.
+        if (!covered && !ui.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 20_000)) throw AssertionError("The app didn't open")
         ui.waitForIdle()
     }
 
