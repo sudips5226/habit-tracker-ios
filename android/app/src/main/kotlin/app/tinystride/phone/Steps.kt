@@ -102,6 +102,8 @@ object Steps {
         if (AppModel.isDemo || !AppModel.usesHealth) return
         one.withLock {
             val prefs = PhonePrefs.of(context)
+            // Asking again does nothing while it's counting, and starts it again if Play services dropped it.
+            if (prefs.countSteps) subscribe(context)
             val phone = if (prefs.countSteps && allowed(context)) higherOf(fromPlayServices(context, days), fromSensor(context)) else emptyMap()
             val health = if (prefs.healthConnect) HealthConnect.read(context, days) else HealthConnect.Readings()
             save(higherOf(phone, health.steps), health, prefs.countSteps || prefs.healthConnect)

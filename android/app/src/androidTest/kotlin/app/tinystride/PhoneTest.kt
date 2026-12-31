@@ -309,27 +309,6 @@ class PhoneTest {
         assertNotNull(AppModel.data.habit(HabitKind.steps)!!.takeIf { it.source == HabitSource.manual })
     }
 
-    /** The switch in Settings, through Health Connect's own permission screen. */
-    @Test fun healthConnectSwitchAsksAndTurnsOn() {
-        assumeTrue("Built in from Android 14", Build.VERSION.SDK_INT >= 34)
-        for (p in listOf("READ_STEPS", "READ_EXERCISE", "READ_SLEEP", "READ_HEALTH_DATA_IN_BACKGROUND")) shell("pm revoke ${context.packageName} android.permission.health.$p")
-        Device.open()
-        onMain { Nav.open(app.tinystride.ui.SettingsPage()) }
-        Device.text("Read from Health Connect").click()
-        // The first time, Health Connect introduces itself.
-        val words = { s: String -> By.text(java.util.regex.Pattern.compile(s, java.util.regex.Pattern.CASE_INSENSITIVE)) }
-        if (Device.sees(words("get started"), 6)) Device.find(words("get started")).click()
-        Device.find(words("allow all"), 12)
-        Device.picture("47-health-connect")
-        Device.find(words("allow all")).click()
-        Device.find(words("allow")).click()
-        // Reading in the background is asked on a page of its own on newer versions.
-        if (Device.sees(words("allow"), 3)) Device.find(words("allow")).click()
-        Device.waitFor("the switch to turn on", 15) { app.tinystride.ui.Asking.healthConnect }
-        assertEquals(HabitSource.health, AppModel.data.habit(HabitKind.steps)!!.source)
-        Device.picture("48-health-connect-on")
-    }
-
     /** Google Play services' step counter answers without an account, even if there are no steps on an emulator. */
     @Test fun phoneStepCounterCanBeAsked() {
         shell("pm grant ${context.packageName} ${Manifest.permission.ACTIVITY_RECOGNITION}")

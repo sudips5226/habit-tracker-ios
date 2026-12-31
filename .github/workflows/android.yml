@@ -74,10 +74,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: "34", part: phone, tests: "PhoneTest HomeTest" }
+          - { api: "34", part: phone, tests: "PhoneTest HomeTest HealthSwitchTest" }
           - { api: "34", part: pictures, tests: "PicturesTest" }
-          - { api: "35", part: phone, tests: "PhoneTest HomeTest" }
-          - { api: "37.0", part: phone, tests: "PhoneTest HomeTest" }
+          - { api: "35", part: phone, tests: "PhoneTest HomeTest HealthSwitchTest" }
+          - { api: "37.0", part: phone, tests: "PhoneTest HomeTest HealthSwitchTest" }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4

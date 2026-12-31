@@ -9,6 +9,11 @@ bad=0
 for class in "$@"; do
   # -g above allows everything; the app itself has to cope without, so take these back.
   adb shell pm revoke app.tinystride android.permission.ACTIVITY_RECOGNITION
+  if [ "$class" = HealthSwitchTest ]; then
+    for p in READ_STEPS READ_EXERCISE READ_SLEEP READ_HEALTH_DATA_IN_BACKGROUND; do
+      adb shell pm revoke app.tinystride android.permission.health.$p
+    done
+  fi
   timeout 600 adb shell am instrument -w -e class "app.tinystride.$class" app.tinystride.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt
   grep -q "^OK (" result.txt || { bad=1; adb logcat -d -t 400 AndroidRuntime:E System.err:W '*:S' | tail -60; }
 done
