@@ -15,9 +15,9 @@ delete it in the app at any time.
 
 ## What the app stores, and where
 
-- **Your habits and logs** (steps, exercise, eating well, water, sleep, dev time, your own habits,
-  notes, goals and reminder settings) are saved in a file on your iPhone. They're included in your
-  normal iPhone backup and nowhere else.
+- **Your habits and logs** (steps, exercise, water, sleep, your own habits, notes, goals and
+  reminder settings, and any habits you've archived) are saved in a file on your iPhone. They're
+  included in your normal iPhone backup and go nowhere else, unless you turn on Sync or Buddy.
 - **Medicines (optional):** the medicines you add, their times, stock count and the doses you mark
   are saved in the same file on your iPhone and never sent anywhere by Tinystride unless you turn on syncing for them (see Sync). Dose reminders are
   scheduled on your iPhone. You can hide a medicine's name, and it then shows as "Medicine" in
@@ -33,8 +33,8 @@ delete it in the app at any time.
 - **Widgets** read the same file on your iPhone.
 - **Daily line and progress note:** both are worked out on your iPhone from a list built into the
   app and from your own logs.
-- **Period tracker (optional, off until you turn it on):** period days, flow, symptoms and notes are
-  saved in the same file on your iPhone. They're never sent anywhere by Tinystride unless you turn on syncing for them (see Sync). They aren't shown in
+- **Period tracker (optional, off until you turn it on):** period days, flow, symptoms, notes, and any
+  ovulation tests and temperatures you log are saved in the same file on your iPhone. They're never sent anywhere by Tinystride unless you turn on syncing for them (see Sync). They aren't shown in
   widgets or on the Apple Watch, and the "period coming" notification only says "Cycle" on the lock
   screen. You can lock the Cycle tab with Face ID, and Settings > Cycle settings > Delete all cycle
   data removes them from the app at any time.
