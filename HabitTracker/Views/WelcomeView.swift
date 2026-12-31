@@ -16,7 +16,7 @@ struct WelcomeView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Steps, exercise, eating well and water, with as little tapping as possible.")
-                        Text("Everything stays on this iPhone.")
+                        Text("Everything stays on this iPhone unless you choose to sync or share.")
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)

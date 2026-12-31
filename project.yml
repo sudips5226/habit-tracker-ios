@@ -26,6 +26,7 @@ settingGroups:
     # passing TS_CLOUDKIT_CONTAINER=iCloud.app.tinystride and
     # TS_APP_ENTITLEMENTS=HabitTracker-iCloud.entitlements. The container is
     # registered on the app.tinystride App ID (Dec 30, 2026).
+    # Sign in with Apple, for Sync, is in the -iCloud and -Store entitlements only.
     TS_CLOUDKIT_CONTAINER: ""
     TS_APP_ENTITLEMENTS: HabitTracker.entitlements
     MARKETING_VERSION: "1.0"

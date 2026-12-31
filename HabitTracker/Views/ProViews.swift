@@ -45,7 +45,7 @@ struct PaywallView: View {
                         Task { await store.restore() }
                     }
                 } footer: {
-                    Text("Everything stays on your iPhone. Pro is a one-time purchase linked to your Apple Account.")
+                    Text("Pro is a one-time purchase linked to your Apple Account.")
                 }
             }
 

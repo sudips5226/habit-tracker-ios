@@ -64,12 +64,14 @@ struct RootView: View {
             guard scenePhase == .active else { return }
             Task { await model.becameActive() }
         }
+        .task(id: scenePhase) { if scenePhase == .active { await Syncing.shared.watch() } }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
                 Task { await model.becameActive() }
             case .background:
                 AppModel.scheduleAppRefresh()
+                Syncing.shared.leaving()
             default:
                 break
             }

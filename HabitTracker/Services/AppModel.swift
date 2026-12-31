@@ -9,7 +9,7 @@ import WidgetKit
 /// Siri isn't lost, then saves and re-plans the reminders.
 @MainActor
 @Observable
-final class AppModel {
+final class AppModel: SyncHost {
     static let shared = AppModel()
     static let refreshTaskID = "app.tinystride.refresh"
 
@@ -34,7 +34,7 @@ final class AppModel {
         }
     }()
     /// Settings opens as a sheet from the gear at the top right of each tab.
-    var showSettings = ["settings", "buddy"].contains(AppModel.screenshotScreen ?? "")
+    var showSettings = ["settings", "buddy", "sync", "synccode", "syncoff"].contains(AppModel.screenshotScreen ?? "")
     /// Medicines read from a shared file, waiting for the person to check each one.
     var importedMedicines: [Medicine]?
     var importProblem: String?
@@ -171,6 +171,28 @@ final class AppModel {
         set(fresh)
         scheduleReschedule()
         BuddyService.shared.pushSoon(fresh, today: today)
+        Syncing.shared.soon()
+    }
+
+    /// Joins what came from the person's other phone with the newest copy.
+    func edit(_ work: (inout AppData) -> SyncEngine.Outcome) -> Bool {
+        today = DayKey.key(for: Date())
+        var fresh = store.load()
+        let outcome = work(&fresh)
+        guard outcome.dataChanged else { return true }
+        do {
+            try store.save(fresh)
+            saveError = nil
+        } catch {
+            saveError = "Couldn't save: \(error.localizedDescription)"
+            return false
+        }
+        WidgetCenter.shared.reloadAllTimelines()
+        set(fresh)
+        scheduleReschedule()
+        BuddyService.shared.pushSoon(fresh, today: today)
+        pushCycleToHealth(outcome.flowDays)
+        return true
     }
 
     func reload() {
@@ -538,7 +560,10 @@ final class AppModel {
 
     /// Replaces everything with the backup's habits, history, reminders and settings.
     func restore(_ backup: AppData) {
-        change { data in data = Backup.restore(backup, over: data) }
+        change { data in
+            Syncing.shared.beforeRestore(&data)
+            data = Backup.restore(backup, over: data)
+        }
     }
 
     /// Adds the CSV's history to days that have nothing logged yet.
@@ -846,6 +871,7 @@ final class AppModel {
         await refreshHealth()
         await syncCycleFromHealth()
         await reschedule()
+        await Syncing.shared.becameActive()
         await refreshBuddy()
     }
 
@@ -854,6 +880,7 @@ final class AppModel {
         let model = shared
         model.reload()
         await model.refreshHealth(days: 2)
+        await Syncing.shared.becameActive()
         await model.reschedule()
     }
 

@@ -5,7 +5,7 @@ name: Core tests
 on:
   push:
     branches-ignore: [main]
-    paths: ["Packages/**", ".github/workflows/core-tests.yml"]
+    paths: ["Packages/**", "supabase/**", ".github/workflows/core-tests.yml"]
   pull_request:
     paths: ["Packages/**"]
 
@@ -17,11 +17,21 @@ jobs:
   core-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    container: swift:6.2-noble
     steps:
       - uses: actions/checkout@v4
+      # Sign-in and sync are tested against a real Supabase, started here.
+      - name: Start a local Supabase and try to reach another person's data
+        run: supabase/test/start.sh && python3 supabase/test/check.py
       - name: HabitCore tests (Linux)
         shell: bash
         run: |
           set -o pipefail
-          swift test --package-path Packages/HabitCore 2>&1 | grep -vE "^\[[0-9]+/[0-9]+\]"
+          docker run --rm --network host -e SYNC_TEST_SERVER=http://127.0.0.1:54321 -v "$PWD:/repo" -w /repo swift:6.2-noble \
+            swift test --package-path Packages/HabitCore 2>&1 | grep -vE "^\[[0-9]+/[0-9]+\]"
+
+  # Reads only, with the key that's in the app: which sign-ins the real project offers, and that it turns strangers away.
+  real-project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 supabase/test/real.py

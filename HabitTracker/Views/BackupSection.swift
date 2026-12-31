@@ -64,7 +64,7 @@ struct BackupSection: View {
             }
             Button("Cancel", role: .cancel) { pendingBackup = nil }
         } message: {
-            Text("This replaces the habits, history and reminders on this iPhone. Back up first if you might want them.")
+            Text("This replaces the habits, history and reminders on this iPhone. \(Syncing.shared.isOn ? "The next sync adds back what your other phone has. " : "")Back up first if you might want them.")
         }
         .alert(item: $alert) { a in
             Alert(title: Text(a.title), message: Text(a.message))

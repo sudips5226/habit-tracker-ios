@@ -35,7 +35,7 @@
 	<key>TSCloudKitContainer</key>
 	<string>$(TS_CLOUDKIT_CONTAINER)</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Reads your steps, exercise minutes, workouts and sleep so they count toward your daily habits without logging them by hand, and, if you turn on cycle tracking with Apple Health, your period days, ovulation tests and temperatures to estimate ovulation. Nothing leaves your iPhone.</string>
+	<string>Reads your steps, exercise minutes, workouts and sleep so they count toward your daily habits without logging them by hand, and, if you turn on cycle tracking with Apple Health, your period days, ovulation tests and temperatures to estimate ovulation. What it reads from Apple Health stays on your iPhone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Saves the period days you log in $(APP_DISPLAY_NAME) to Apple Health, only if you turn that on in cycle settings.</string>
 	<key>NSCameraUsageDescription</key>
