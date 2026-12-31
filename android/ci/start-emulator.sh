@@ -1,0 +1,27 @@
+#!/bin/bash
+# Starts an emulator with the Moto G34's screen (6.5 inch, 720 x 1600). Use: start-emulator.sh 34
+set -eu
+api=$1
+image="system-images;android-$api;google_apis;x86_64"
+bin=$ANDROID_HOME/cmdline-tools/latest/bin
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+yes | $bin/sdkmanager --install "$image" emulator platform-tools >/dev/null
+echo no | $bin/avdmanager create avd -n g34 -k "$image" --force >/dev/null
+config=$(find "$HOME/.android/avd" "$HOME/.config/.android/avd" -name config.ini 2>/dev/null | head -1)
+sed -i -E '/^(hw.lcd.|hw.ramSize|hw.cpu.ncore|disk.dataPartition.size|hw.keyboard|skin|hw.camera)/d' "$config"
+cat >> "$config" <<C
+hw.lcd.width=720
+hw.lcd.height=1600
+hw.lcd.density=280
+hw.ramSize=4096
+hw.cpu.ncore=4
+disk.dataPartition.size=6G
+hw.keyboard=yes
+hw.camera.back=emulated
+C
+nohup "$ANDROID_HOME/emulator/emulator" -avd g34 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+adb shell 'wm density 270; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put secure show_ime_with_hard_keyboard 0'
+adb shell 'svc wifi disable; svc data disable'   # everything has to work with no connection
+adb shell 'getprop ro.build.version.release; getprop ro.build.version.sdk; wm size'

@@ -1,7 +1,7 @@
 buildscript {
     // The core tests can run on a machine without the Android tools (see settings.gradle.kts).
     if (System.getenv("TINYSTRIDE_CORE_ONLY") == null) {
-        dependencies { classpath("com.android.tools.build:gradle:9.5.1") }
+        dependencies { classpath("com.android.tools.build:gradle:9.5.3") }
         repositories {
             google()
             mavenCentral()

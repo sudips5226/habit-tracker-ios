@@ -8,7 +8,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.InsertDriveFile
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Share
@@ -132,7 +132,7 @@ class ShareMedicinesPage : Page() {
                 }
             }
             Section {
-                ActionRow("Send the file", Icons.Outlined.InsertDriveFile, enabled = list.any { it.id in picked }) {
+                ActionRow("Send the file", Icons.AutoMirrored.Outlined.Send, enabled = list.any { it.id in picked }) {
                     val file = Files.shareFile(context, MedicineShare.fileName(AppModel.data.buddy.displayName))
                     file.writeText(MedicineShare.make(list.filter { it.id in picked }))
                     Files.share(context, file, "application/octet-stream")

@@ -45,6 +45,9 @@ android {
         }
     }
 
+    // The files made by the iPhone app's code, opened again on the emulator.
+    sourceSets["androidTest"].assets.srcDir("../core/src/test/resources/golden")
+
     buildFeatures {
         compose = true
         buildConfig = true
