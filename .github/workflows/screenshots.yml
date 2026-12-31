@@ -81,7 +81,7 @@ jobs:
           for screen in $SCREENS; do
             xcrun simctl terminate "$PHONE" app.tinystride 2>/dev/null || true
             xcrun simctl launch "$PHONE" app.tinystride -screenshots -screen "$screen"
-            sleep 16
+            sleep $([ $QUICK = 1 ] && echo 45 || echo 16)   # these Macs can be slow, and a short list can wait
             xcrun simctl io "$PHONE" screenshot "shots/iphone-0$n-$screen.png"
             n=$((n+1))
           done

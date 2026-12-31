@@ -25,6 +25,7 @@ struct SyncView: View {
             if sync.isOn { signedIn } else { signedOut }
         }
         .navigationTitle("Sync")
+        .navigationBarTitleDisplayMode(.inline)
         .brandBar()
         .navigationDestination(isPresented: $showCode) { SyncCodeView() }
         .sheet(isPresented: $typing) { TypeCodeView() }
@@ -172,6 +173,7 @@ struct SyncCodeView: View {
             }
         }
         .navigationTitle("Your code")
+        .navigationBarTitleDisplayMode(.inline)
         .brandBar()
     }
 }
@@ -210,9 +212,10 @@ struct TypeCodeView: View {
             }
             .disabled(sync.busy)
             .navigationTitle("Type the code")
+            .brandBar()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.foregroundStyle(.white) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
                         Task {
