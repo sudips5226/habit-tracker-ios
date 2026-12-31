@@ -64,7 +64,7 @@ class SyncPage : Page() {
     @Composable private fun SignedIn(s: SyncKeeper.Status) {
         Section("Account", "Syncs when you open the app and after each change. Without internet everything works as usual and syncs later.") {
             InfoRow("Signed in", s.name!!)
-            InfoRow("Last synced", s.lastSync?.let { DateUtils.getRelativeTimeSpanString(it.toEpochMilli(), System.currentTimeMillis().coerceAtLeast(it.toEpochMilli()), DateUtils.MINUTE_IN_MILLIS).toString() } ?: "Not yet")
+            InfoRow("Last synced", s.lastSync?.let { if (System.currentTimeMillis() - it.toEpochMilli() < 60_000) "Just now" else DateUtils.getRelativeTimeSpanString(it.toEpochMilli(), System.currentTimeMillis().coerceAtLeast(it.toEpochMilli()), DateUtils.MINUTE_IN_MILLIS).toString() } ?: "Not yet")
             Cell({ Syncing.syncNow() }, !Syncing.busy) {
                 RowIcon(Icons.Outlined.Sync)
                 RowText("Sync now", palette.accent)
@@ -78,7 +78,7 @@ class SyncPage : Page() {
             }
             if (s.includePrivate) LinkRow("Show the code", Icons.Outlined.Key) { Nav.open(SyncCodePage()) }
         }
-        Section(footer = "Signing out stops syncing on this phone. Both keep everything on this phone.") {
+        Section(footer = "Signing out stops syncing on this phone. Everything on this phone stays, also if you delete the account.") {
             ActionRow("Sign out", Icons.AutoMirrored.Outlined.Logout, enabled = !Syncing.busy) { Syncing.signOut() }
             ActionRow("Delete account", Icons.Outlined.DeleteOutline, palette.red, !Syncing.busy) { asking = Ask.delete }
         }

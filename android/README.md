@@ -17,13 +17,17 @@ open on both.
     # the logic, on any computer with a JDK
     TINYSTRIDE_CORE_ONLY=1 gradle :core:test
 
+    # sign-in and sync too, against a real Supabase on this computer (needs Docker)
+    ../supabase/test/start.sh && SYNC_TEST_SERVER=http://127.0.0.1:54321 TINYSTRIDE_CORE_ONLY=1 gradle :core:test
+    python3 interop/both.py <interop tool> <class path> 12 --server   # the iPhone's and this code on one account
+
     # the iPhone's code reads what the Android code wrote (run the line above first)
     cd interop && swift run interop check ../core/build/interop
 
     # after changing HabitCore or interop: make the iPhone-made files again
     cd interop && swift run interop make ../core/src/test/resources/golden
 
-Every push to `android-app` also builds the app on GitHub and tests it on emulators with the G34's
+Every push to `android-app` or `android-sync` also builds the app on GitHub and tests it on emulators with the G34's
 screen (Android 14, 15 and the newest), including an update over an older build and a restart.
 Pictures of every screen land on the `android-screenshots` branch, with made-up data.
 
