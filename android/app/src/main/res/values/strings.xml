@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tinystride</string>
+    <string name="tile_water">Log water</string>
+    <string name="shortcut_water">Add a glass</string>
+    <string name="shortcut_water_long">Add a glass of water</string>
+    <string name="widget_water">Water</string>
+    <string name="widget_water_about">Today\'s water, with a button to add a glass.</string>
+    <string name="widget_steps">Steps</string>
+    <string name="widget_steps_about">Today\'s steps against your goal, as last counted.</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_today_about">How many habits you\'ve done today, and your next dose if you track medicines.</string>
+    <string name="widget_line">Daily line</string>
+    <string name="widget_line_about">A short line that changes each day, the same one as on Today.</string>
+    <string name="widget_line_sample">Small is what lasts.</string>
+</resources>

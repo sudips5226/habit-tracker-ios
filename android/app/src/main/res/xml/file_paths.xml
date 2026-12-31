@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Files the person shares (medicines, PDF, CSV) and the photo being taken. Emptied on each start. -->
+    <cache-path name="share" path="share/" />
+    <cache-path name="photo" path="photo/" />
+</paths>

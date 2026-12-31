@@ -76,6 +76,24 @@ class HabitCoreTest {
         assertEquals(2, data.snapshots.size)
     }
 
+    @Test fun historyStaysWhenThePhoneStopsCounting() {
+        val data = Defaults.newData()
+        val steps = data.habit(HabitKind.steps)!!.id
+        val ex = data.habit(HabitKind.exercise)!!.id
+        for (id in listOf(steps, ex)) data.updateHabit(id) { it.copy(source = HabitSource.health) }
+        data.setSnapshot(steps, decKey(16), 9000.0)
+        data.setSnapshot(ex, decKey(15), 10.0)
+        data.setSnapshot(ex, decKey(16), 45.0, workout = true)
+        data.typeByHand(HabitKind.steps)
+        data.typeByHand(HabitKind.exercise)
+        data.typeByHand(HabitKind.exercise)
+        val index = DayIndex(data)
+        assertEquals(9000.0, index.status(data.habit(HabitKind.steps)!!, decKey(16)).value)
+        assertTrue(index.status(data.habit(HabitKind.exercise)!!, decKey(16)).done)
+        assertFalse(index.status(data.habit(HabitKind.exercise)!!, decKey(15)).done)
+        assertEquals(2, data.logs.size)
+    }
+
     @Test fun streaks() {
         val data = Defaults.newData()
         val diet = data.ateWell()

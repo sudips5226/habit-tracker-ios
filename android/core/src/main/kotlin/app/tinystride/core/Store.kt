@@ -179,3 +179,19 @@ fun AppData.deleteHabit(habitID: String) {
     reminders = reminders.filter { it.habitID != habitID }
     timers = timers.filter { it.habitID != habitID }
 }
+
+/**
+ * Turns a habit the phone filled in back into one typed by hand. What was read so far is
+ * written down as logged, so its history doesn't disappear with the readings.
+ */
+fun AppData.typeByHand(kind: HabitKind) {
+    val h = habit(kind) ?: return
+    if (h.source == HabitSource.manual) return
+    val index = DayIndex(this)
+    val logged = logs.filter { it.habitID == h.id && it.value > 0 }.map { it.day }.toSet()
+    logs += snapshots.filter { it.habitID == h.id && it.day !in logged }.mapNotNull { s ->
+        val value = if (kind == HabitKind.exercise) (if (index.status(h, s.day).done) 1.0 else 0.0) else s.total
+        if (value > 0) LogEntry(habitID = h.id, day = s.day, value = value, time = s.updated, source = LogSource.health) else null
+    }
+    updateHabit(h.id) { it.copy(source = HabitSource.manual) }
+}

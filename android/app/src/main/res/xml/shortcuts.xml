@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="water" android:enabled="true" android:icon="@drawable/ic_water"
+        android:shortcutShortLabel="@string/shortcut_water" android:shortcutLongLabel="@string/shortcut_water_long">
+        <intent android:action="app.tinystride.ADD_WATER" android:targetPackage="app.tinystride"
+            android:targetClass="app.tinystride.MainActivity" />
+    </shortcut>
+</shortcuts>

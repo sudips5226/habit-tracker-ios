@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Reminders at the set minute. Granted on install; Google Play keeps this one for clock and calendar apps. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+</manifest>
