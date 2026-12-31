@@ -1,0 +1,83 @@
+{
+  "created" : "2026-12-31T06:53:20Z",
+  "format" : "tinystride.medicines",
+  "medicines" : [
+    {
+      "courseDays" : 7,
+      "expiry" : "05\/2027",
+      "followUpMinutes" : 30,
+      "name" : "Amoxicillin 500 mg",
+      "perDose" : 1,
+      "startDay" : "2026-12-27",
+      "times" : [
+        {
+          "hour" : 8,
+          "minute" : 0
+        },
+        {
+          "hour" : 14,
+          "minute" : 30
+        },
+        {
+          "hour" : 20,
+          "minute" : 0
+        }
+      ],
+      "unit" : "capsules",
+      "weekdays" : [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "expiry" : "",
+      "followUpMinutes" : 45,
+      "name" : "Private one",
+      "perDose" : 2.5,
+      "startDay" : "2026-10-01",
+      "times" : [
+        {
+          "hour" : 9,
+          "minute" : 0
+        }
+      ],
+      "unit" : "ml",
+      "weekdays" : [
+        2,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "courseDays" : 5,
+      "expiry" : "",
+      "followUpMinutes" : 30,
+      "name" : "Ended",
+      "perDose" : 1,
+      "startDay" : "2026-12-01",
+      "times" : [
+        {
+          "hour" : 7,
+          "minute" : 0
+        }
+      ],
+      "unit" : "tablets",
+      "weekdays" : [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "version" : 1
+}

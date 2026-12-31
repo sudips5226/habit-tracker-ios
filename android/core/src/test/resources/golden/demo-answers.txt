@@ -1,0 +1,102 @@
+habit Steps | steps | Every day | 6240.0000/8000.0000 false
+  6,240 of 8,000 steps | rest false | streak 1
+  ooooooooooooooooxxxxoxxxoxxoxo
+habit Exercise | exercise | 4 days a week | 0.0000/30.0000 true
+  Done · 3 of 4 this week | rest false | streak 13
+  oooooooooooooooxxxxxoxxxoxxxxx
+habit Water | water | Every day | 1250.0000/2000.0000 false
+  5 of 8 glasses | rest false | streak 1
+  oooooooooooooooxxoxxoxxxoxxoxo
+habit Sleep | sleep | Every day | 7.4000/7.0000 true
+  7.4 of 7 h | rest false | streak 2
+  oooooooooooooooxoxxxoxxxoxxoxx
+habit Read 20 pages | custom | Every day | 0.0000/1.0000 false
+  Not done yet | rest false | streak 2
+  oooooooooooooooxxoxxoxxoxxoxxo
+habit Stretch | custom | Every day | 0.0000/1.0000 false
+  Not done yet | rest false | streak 3
+  ooooooooooooooooxxxxoxxxxoxxxo
+glance 5 of 8 glasses | 6,240 of 8,000 steps | 2 of 6 habits done | Medicine 9:00 PM false
+note 2026-12-19 13 habits done so far this month.
+note 2026-12-20 Exercise: 4 planned days in a row up to yesterday.
+note 2026-12-21 25 habits done so far this month.
+note 2026-12-22 Read 20 pages on 4 of your last 7 planned days.
+note 2026-12-23 Exercise: 6 planned days in a row up to yesterday.
+note 2026-12-24 Water on 5 of your last 7 planned days.
+note 2026-12-25 Steps: 3 days in a row up to yesterday.
+note 2026-12-26 Exercise: 8 planned days in a row up to yesterday.
+note 2026-12-27 Water on 5 of your last 7 planned days.
+note 2026-12-28 Sleep on 5 of your last 7 planned days.
+note 2026-12-29 Read 20 pages on 5 of your last 7 planned days.
+note 2026-12-30 Steps on 5 of your last 7 planned days.
+insight weakSpot true -
+  No weekday stands out. Over the last 8 weeks your habits went about the same on every day of the week.
+insight week true -
+  Last 7 days: 32 of 42 planned habit days done. The 7 days before: 31 of 42.
+  Up the most: Stretch, 6 days against 5.
+insight goal true -
+  Your goals fit what you've been doing over the last 2 weeks.
+insight medicines true -
+  Last 14 days: 12 of 14 doses marked taken, 12 of them within the follow-up time.
+  Evening doses were left unmarked most: 2 of 2.
+  Vitamin D3 1000 IU: 24 tablets left, about 24 days.
+review Exercise went best, 6 days, aiming for 4. Steps needs the most help, 4 of 7 days. | 1
+  Steps | Average 8,484 steps a day, goal met 4 of 7 days | 2 days fewer than the week before | 4 of 7 days | 0.5714
+  Exercise | 6 of 7 days, goal of 4 a week met | Same as the week before | 6 days, aiming for 4 | 1.0000
+  Water | Average 7.3 glasses a day, goal met 4 of 7 days | 1 day fewer than the week before | 4 of 7 days | 0.5714
+  Sleep | Average 7.2 h a night, goal met 5 of 7 nights | Same as the week before | 5 of 7 days | 0.7143
+  Read 20 pages | 4 of 7 days | 1 day fewer than the week before | 4 of 7 days | 0.5714
+  Stretch | 5 of 7 days | 1 day fewer than the week before | 5 of 7 days | 0.7143
+month December 2026 | 65 of 176 planned habit days done in December 2026.
+  Steps | 10 of 29 planned days | 4 | Average 4,286 steps a day | ooooooooooooooooddddodddoddodff
+  Exercise | 13 of 30 planned days | 5 | - | ooooooooooooooodddddodddodddddf
+  Water | 10 of 29 planned days | 3 | Average 3.7 glasses a day | oooooooooooooooddoddodddoddodff
+  Sleep | 11 of 30 planned days | 3 | Average 3.6 h a night | ooooooooooooooododddodddoddoddf
+  Read 20 pages | 10 of 29 planned days | 2 | - | oooooooooooooooddoddoddoddoddff
+  Stretch | 11 of 29 planned days | 4 | - | ooooooooooooooooddddoddddodddff
+  Vitamin D3 1000 IU: 12 taken, 17 not marked
+month November 2026 | 0 of 180 planned habit days done in November 2026.
+  Steps | 0 of 30 planned days | 0 | - | oooooooooooooooooooooooooooooo
+  Exercise | 0 of 30 planned days | 0 | - | oooooooooooooooooooooooooooooo
+  Water | 0 of 30 planned days | 0 | - | oooooooooooooooooooooooooooooo
+  Sleep | 0 of 30 planned days | 0 | - | oooooooooooooooooooooooooooooo
+  Read 20 pages | 0 of 30 planned days | 0 | - | oooooooooooooooooooooooooooooo
+  Stretch | 0 of 30 planned days | 0 | - | oooooooooooooooooooooooooooooo
+  Vitamin D3 1000 IU: 0 taken, 1 not marked
+doctor Health log: Test | Mon 21 Dec 2026 to Wed 30 Dec 2026 · made with Tinystride on Wed 30 Dec 2026
+  Medicines | As marked in the app. "Not marked" means nothing was recorded, not that a dose was missed. | Date,Planned,Medicine,Recorded
+    Mon 21 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Not marked
+    Tue 22 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Taken 9:05 PM
+    Wed 23 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Taken 9:05 PM
+    Thu 24 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Taken 9:05 PM
+    Fri 25 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Taken 9:05 PM
+    Sat 26 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Not marked
+    Sun 27 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Taken 9:05 PM
+    Mon 28 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Taken 9:05 PM
+    Tue 29 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Taken 9:05 PM
+    Wed 30 Dec 2026 | 9:00 PM | Vitamin D3 1000 IU | Not marked yet
+  Water | Totals as logged. | Date,Water
+    Mon 21 Dec 2026 | 5 glasses (1,250 ml)
+    Tue 22 Dec 2026 | 9 glasses (2,250 ml)
+    Wed 23 Dec 2026 | 8 glasses (2,000 ml)
+    Thu 24 Dec 2026 | 8 glasses (2,000 ml)
+    Fri 25 Dec 2026 | 6 glasses (1,500 ml)
+    Sat 26 Dec 2026 | 8 glasses (2,000 ml)
+    Sun 27 Dec 2026 | 9 glasses (2,250 ml)
+    Mon 28 Dec 2026 | 7 glasses (1,750 ml)
+    Tue 29 Dec 2026 | 8 glasses (2,000 ml)
+    Wed 30 Dec 2026 | 5 glasses (1,250 ml)
+  Habits | Days marked done in the app. | Habit,Done
+    Steps | 6 of 10 days
+    Exercise | 8 of 10 days
+    Sleep | 7 of 10 days
+    Read 20 pages | 6 of 10 days
+    Stretch | 7 of 10 days
+  Cycle | Days with nothing logged are left out. Next period, estimated from past cycles (an estimate, not a medical prediction): around Sat 9 Jan 2027. | Date,Logged
+medicine Vitamin D3 1000 IU | Vitamin D3 1000 IU | - | - | 24 tablets left, about 24 days | low false | finished false
+dose 2026-12-30T15:30:00Z | Vitamin D3 1000 IU | Your 9:00 PM dose. | dose-1A4BCA7A-58DC-4746-95FD-CEA51AB29EBD-2026-12-30-1260
+dose 2026-12-30T16:00:00Z | Vitamin D3 1000 IU | Your 9:00 PM dose isn't marked yet. | dose-1A4BCA7A-58DC-4746-95FD-CEA51AB29EBD-2026-12-30-1260-follow
+dose 2026-12-31T15:30:00Z | Vitamin D3 1000 IU | Your 9:00 PM dose. | dose-1A4BCA7A-58DC-4746-95FD-CEA51AB29EBD-2026-12-31-1260
+dose 2026-12-31T16:00:00Z | Vitamin D3 1000 IU | Your 9:00 PM dose isn't marked yet. | dose-1A4BCA7A-58DC-4746-95FD-CEA51AB29EBD-2026-12-31-1260-follow
+cycle Period in 10 days | Cycle day 19 of about 28 | 2027-01-09 2027-01-07 2027-01-11 | 2026-12-26 estimate | 28 5 14 | Based on 2 cycles.
+  periods 2026-10-17..2026-10-21 2026-11-14..2026-11-17 2026-12-12..2026-12-16

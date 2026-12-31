@@ -1,0 +1,61 @@
+habit Steps | steps | Every day | 0.0000/8000.0000 false
+  0 of 8,000 steps | rest false | streak 0
+  ........................oooooo
+habit Exercise | exercise | Every day | 0.0000/30.0000 false
+  Tap when you've exercised | rest false | streak 0
+  ........................oooooo
+habit Water | water | Every day | 0.0000/2000.0000 false
+  0 of 8 glasses | rest false | streak 0
+  ........................oooooo
+habit Sleep | sleep | Every day | 0.0000/7.0000 false
+  0 of 7 h | rest false | streak 0
+  ........................oooooo
+glance 0 of 8 glasses | 0 of 8,000 steps | 0 of 3 habits done | -
+note 2026-12-25 -
+note 2026-12-26 -
+note 2026-12-27 -
+note 2026-12-28 -
+note 2026-12-29 -
+note 2026-12-30 -
+note 2026-12-31 -
+note 2027-01-01 -
+note 2027-01-02 -
+note 2027-01-03 -
+note 2027-01-04 -
+note 2027-01-05 -
+insight weakSpot false -
+  Not enough days yet. This needs about 28 days of habits, and there are 5 so far.
+insight week false -
+  Not enough days yet. This needs about 14 days of habits, and there are 5 so far.
+insight goal false -
+  Not enough days yet. This needs about 14 days of habits with a goal, and there are 5 so far.
+review Every habit was done on 0 of 7 days. | 0
+  Steps | Average 0 steps a day, goal met 0 of 7 days | Same as the week before | 0 of 7 days | 0.0000
+  Exercise | 0 of 7 days | Same as the week before | 0 of 7 days | 0.0000
+  Water | Average 0 glasses a day, goal met 0 of 7 days | Same as the week before | 0 of 7 days | 0.0000
+month January 2027 | 0 of 12 planned habit days done in January 2027.
+  Steps | 0 of 4 planned days | 0 | - | oooofffffffffffffffffffffffffff
+  Exercise | 0 of 4 planned days | 0 | - | oooofffffffffffffffffffffffffff
+  Water | 0 of 4 planned days | 0 | - | oooofffffffffffffffffffffffffff
+month December 2026 | 0 of 3 planned habit days done in December 2026.
+  Steps | 0 of 1 planned days | 0 | - | nnnnnnnnnnnnnnnnnnnnnnnnnnnnnno
+  Exercise | 0 of 1 planned days | 0 | - | nnnnnnnnnnnnnnnnnnnnnnnnnnnnnno
+  Water | 0 of 1 planned days | 0 | - | nnnnnnnnnnnnnnnnnnnnnnnnnnnnnno
+doctor Health log: Test | Sun 27 Dec 2026 to Tue 5 Jan 2027 · made with Tinystride on Tue 5 Jan 2027
+  Medicines | No medicines planned in these dates. | Date,Planned,Medicine,Recorded
+  Water | Totals as logged. | Date,Water
+    Sun 27 Dec 2026 | Not logged
+    Mon 28 Dec 2026 | Not logged
+    Tue 29 Dec 2026 | Not logged
+    Wed 30 Dec 2026 | Not logged
+    Thu 31 Dec 2026 | Not logged
+    Fri 1 Jan 2027 | Not logged
+    Sat 2 Jan 2027 | Not logged
+    Sun 3 Jan 2027 | Not logged
+    Mon 4 Jan 2027 | Not logged
+    Tue 5 Jan 2027 | Not logged
+  Habits | Days marked done in the app. | Habit,Done
+    Steps | 0 of 10 days
+    Exercise | 0 of 10 days
+cycle Log your period to see predictions | - | - - - | - estimate | 28 5 14 | -
+  periods 

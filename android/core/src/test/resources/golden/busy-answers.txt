@@ -1,0 +1,132 @@
+habit Steps | steps | Every day | 1500.0000/8000.0000 false
+  1,500 of 8,000 steps | rest false | streak 0
+  xxooooooxxoooooxxoooooxxoooooo
+habit Exercise | exercise | Every day | 0.0000/30.0000 true
+  Done | rest false | streak 1
+  ooxooxoxxooxooxooxxoxooxooxoox
+habit Water | water | Every day | 1000.0000/2000.0000 false
+  1,000 of 2,000 ml | rest false | streak 0
+  oxoooxxooxxooxxooxoooxxoooxooo
+habit Sleep | sleep | Every day | 5.5000/7.0000 false
+  5.5 of 7 h | rest false | streak 0
+  xxooxxooxxooxxxooxxooxxooxxooo
+habit Gym | custom | Mon, Wed, Fri | 0.0000/1.0000 false
+  Rest day | rest true | streak 11
+  x-o--x-x-x--x-x-x--x-x-x--x-x-
+habit Read, slowly | custom | 5 days a week | 0.5000/10.0000 false
+  0.5 of 10 pages · 0 of 5 this week | rest false | streak 0
+  ooxoooxxoooxoooooooooxoooxoooo
+habit Old "one" | custom | Every day | 0.0000/1.0000 false
+  Not done yet | rest false | streak 0
+  oooooooooooooooooooooooooooooo
+glance 1,000 of 2,000 ml | 1,500 of 8,000 steps | 1 of 5 habits done | Medicine 9:00 AM true
+note 2026-12-20 Gym: 6 planned days in a row up to yesterday.
+note 2026-12-21 45 habits done so far this month.
+note 2026-12-22 Sleep on 4 of your last 7 planned days.
+note 2026-12-23 Gym: 7 planned days in a row up to yesterday.
+note 2026-12-24 Gym: 8 planned days in a row up to yesterday.
+note 2026-12-25 Sleep on 4 of your last 7 planned days.
+note 2026-12-26 Exercise on 4 of your last 7 planned days.
+note 2026-12-27 57 habits done so far this month.
+note 2026-12-28 Gym: 9 planned days in a row up to yesterday.
+note 2026-12-29 Gym: 10 planned days in a row up to yesterday.
+note 2026-12-30 63 habits done so far this month.
+note 2026-12-31 64 habits done so far this month.
+insight weakSpot true -
+  Water is done least on Sundays.
+  It was done on 0 of 8 planned Sundays, and on 17 of 48 other planned days, over the last 8 weeks.
+insight week true -
+  Last 7 days: 13 of 38 planned habit days done. The 7 days before: 14 of 38.
+  Down the most: Exercise, 2 days against 3.
+insight goal true 9 pages
+  Read, slowly reached 10 pages on 2 of the last 14 planned days.
+  A goal of 9 pages is about what you reached on your better days. You can keep the goal as it is or change it.
+insight medicines true -
+  Last 14 days: 13 of 20 doses marked taken, 9 of them within the follow-up time.
+  Morning doses were left unmarked most: 3 of 5.
+  Amoxicillin 500 mg: Day 5 of 7, Out of stock.
+  Private one: 17 ml left, about 12 days.
+review Gym went best, 3 of 3 planned days. Steps needs the most help, 1 of 7 days. | 0
+  Steps | Average 5,211 steps a day, goal met 1 of 7 days | 1 day fewer than the week before | 1 of 7 days | 0.1429
+  Exercise | 3 of 7 days | Same as the week before | 3 of 7 days | 0.4286
+  Water | Average 1,327 ml a day, goal met 1 of 7 days | 2 days fewer than the week before | 1 of 7 days | 0.1429
+  Sleep | Average 6.7 h a night, goal met 2 of 7 nights | 2 days fewer than the week before | 2 of 7 days | 0.2857
+  Gym | 3 of 3 planned days | Same as the week before | 3 of 3 planned days | 1.0000
+  Read, slowly | 1 of 7 days, goal is 5 a week | Same as the week before | 1 days, aiming for 5 | 0.2000
+month December 2026 | 65 of 164 planned habit days done in December 2026.
+  Steps | 8 of 30 planned days | 2 | Average 5,829 steps a day | oddooooooddoooooddoooooddooooof
+  Exercise | 13 of 31 planned days | 2 | - | doodoododdoodoodooddodoodoodood
+  Water | 11 of 30 planned days | 2 | Average 1,567 ml a day | oodoooddooddooddoodoooddooodoof
+  Sleep | 15 of 30 planned days | 3 | Average 6.9 h a night | oddooddooddoodddooddooddooddoof
+  Gym | 12 of 13 planned days | 11 | - | rdrorrdrdrdrrdrdrdrrdrdrdrrdrdr
+  Read, slowly | 6 of 30 planned days | 2 | Average 4.9 pages a day | ooodoooddooodooooooooodooodooof
+  Amoxicillin 500 mg: 9 taken, 1 skipped, 3 not marked
+  Private one: 9 taken, 3 skipped, 5 not marked
+  Ended: 2 taken, 1 skipped, 2 not marked
+month November 2026 | 55 of 163 planned habit days done in November 2026.
+  Steps | 8 of 30 planned days | 2 | Average 5,884 steps a day | ooddooooooddoooooddoooooddoooo
+  Exercise | 8 of 30 planned days | 2 | - | oodoodoodoodoododdooooooooodoo
+  Water | 6 of 30 planned days | 1 | Average 1,432 ml a day | oooodooodooodooodooodooodooooo
+  Sleep | 15 of 30 planned days | 3 | Average 7 h a night | oddooddooddoodddooddooddooddoo
+  Gym | 11 of 13 planned days | 6 | - | rdrdrdrrdrdrdrrordrdrrdrordrrd
+  Read, slowly | 7 of 30 planned days | 2 | Average 5.5 pages a day | doooodoooddooodooooooooodooodo
+  Private one: 0 taken, 17 not marked
+doctor Health log: Test | Tue 22 Dec 2026 to Thu 31 Dec 2026 · made with Tinystride on Thu 31 Dec 2026
+  Medicines | As marked in the app. "Not marked" means nothing was recorded, not that a dose was missed. | Date,Planned,Medicine,Recorded
+    Tue 22 Dec 2026 | 9:00 AM | Private one | Not marked
+    Thu 24 Dec 2026 | 9:00 AM | Private one | Skipped
+    Sat 26 Dec 2026 | 9:00 AM | Private one | Not marked
+    Sun 27 Dec 2026 | 8:00 AM | Amoxicillin 500 mg | Taken 8:44 AM
+    Sun 27 Dec 2026 | 2:30 PM | Amoxicillin 500 mg | Not marked
+    Sun 27 Dec 2026 | 8:00 PM | Amoxicillin 500 mg | Taken 8:44 PM
+    Mon 28 Dec 2026 | 8:00 AM | Amoxicillin 500 mg | Taken 8:33 AM
+    Mon 28 Dec 2026 | 9:00 AM | Private one | Taken 9:33 AM
+    Mon 28 Dec 2026 | 2:30 PM | Amoxicillin 500 mg | Taken 3:03 PM
+    Mon 28 Dec 2026 | 8:00 PM | Amoxicillin 500 mg | Not marked
+    Tue 29 Dec 2026 | 8:00 AM | Amoxicillin 500 mg | Taken 8:22 AM
+    Tue 29 Dec 2026 | 9:00 AM | Private one | Taken 9:22 AM
+    Tue 29 Dec 2026 | 2:30 PM | Amoxicillin 500 mg | Taken 2:52 PM
+    Tue 29 Dec 2026 | 8:00 PM | Amoxicillin 500 mg | Taken 8:22 PM
+    Wed 30 Dec 2026 | 8:00 AM | Amoxicillin 500 mg | Not marked
+    Wed 30 Dec 2026 | 2:30 PM | Amoxicillin 500 mg | Taken 2:41 PM
+    Wed 30 Dec 2026 | 8:00 PM | Amoxicillin 500 mg | Taken 8:11 PM
+    Thu 31 Dec 2026 | 8:00 AM | Amoxicillin 500 mg | Skipped
+    Thu 31 Dec 2026 | 9:00 AM | Private one | Not marked yet
+    Thu 31 Dec 2026 | 2:30 PM | Amoxicillin 500 mg | Not marked yet
+    Thu 31 Dec 2026 | 8:00 PM | Amoxicillin 500 mg | Not marked yet
+  Water | Totals as logged. | Date,Water
+    Tue 22 Dec 2026 | 1,330 ml
+    Wed 23 Dec 2026 | 2,460 ml
+    Thu 24 Dec 2026 | 2,090 ml
+    Fri 25 Dec 2026 | 1,720 ml
+    Sat 26 Dec 2026 | 1,350 ml
+    Sun 27 Dec 2026 | Not logged
+    Mon 28 Dec 2026 | 2,110 ml
+    Tue 29 Dec 2026 | 1,740 ml
+    Wed 30 Dec 2026 | 1,370 ml
+    Thu 31 Dec 2026 | 1,000 ml
+  Habits | Days marked done in the app. | Habit,Done
+    Steps | 2 of 10 days
+    Exercise | 4 of 10 days
+    Sleep | 4 of 10 days
+    Gym | 4 of 10 days
+    Read, slowly | 2 of 10 days
+  Cycle | Days with nothing logged are left out. Next period, estimated from past cycles (an estimate, not a medical prediction): around Mon 25 Jan 2027. | Date,Logged
+    Mon 28 Dec 2026 | Heavy; Cramps, Mood swings, Tired
+    Tue 29 Dec 2026 | Heavy
+    Wed 30 Dec 2026 | Light
+medicine Amoxicillin 500 mg | Amoxicillin 500 mg | Day 5 of 7 | 2027-01-02 | Out of stock | low true | finished false
+medicine Private one | Medicine | - | - | 17 ml left, about 12 days | low false | finished false
+medicine Ended | Ended | - | 2026-12-05 | - | low false | finished true
+dose 2026-12-31T09:00:00Z | Amoxicillin 500 mg | Your 2:30 PM dose. | dose-076941FD-0348-495F-A930-719988C6BA3B-2026-12-31-870
+dose 2026-12-31T09:30:00Z | Amoxicillin 500 mg | Your 2:30 PM dose isn't marked yet. | dose-076941FD-0348-495F-A930-719988C6BA3B-2026-12-31-870-follow
+dose 2026-12-31T14:30:00Z | Amoxicillin 500 mg | Your 8:00 PM dose. | dose-076941FD-0348-495F-A930-719988C6BA3B-2026-12-31-1200
+dose 2026-12-31T15:00:00Z | Amoxicillin 500 mg | Your 8:00 PM dose isn't marked yet. | dose-076941FD-0348-495F-A930-719988C6BA3B-2026-12-31-1200-follow
+dose 2027-01-01T02:30:00Z | Amoxicillin 500 mg | Your 8:00 AM dose. | dose-076941FD-0348-495F-A930-719988C6BA3B-2027-01-01-480
+dose 2027-01-01T03:00:00Z | Amoxicillin 500 mg | Your 8:00 AM dose isn't marked yet. | dose-076941FD-0348-495F-A930-719988C6BA3B-2027-01-01-480-follow
+dose 2027-01-01T09:00:00Z | Amoxicillin 500 mg | Your 2:30 PM dose. | dose-076941FD-0348-495F-A930-719988C6BA3B-2027-01-01-870
+dose 2027-01-01T09:30:00Z | Amoxicillin 500 mg | Your 2:30 PM dose isn't marked yet. | dose-076941FD-0348-495F-A930-719988C6BA3B-2027-01-01-870-follow
+dose 2027-01-01T14:30:00Z | Amoxicillin 500 mg | Your 8:00 PM dose. | dose-076941FD-0348-495F-A930-719988C6BA3B-2027-01-01-1200
+dose 2027-01-01T15:00:00Z | Amoxicillin 500 mg | Your 8:00 PM dose isn't marked yet. | dose-076941FD-0348-495F-A930-719988C6BA3B-2027-01-01-1200-follow
+cycle Period day 4 | Cycle day 4 of about 28 | 2027-01-25 2027-01-23 2027-01-27 | 2027-01-13 estimate | 28 5 12 | Based on 3 cycles.
+  periods 2026-10-04..2026-10-08 2026-10-31..2026-11-05 2026-11-30..2026-12-03 2026-12-28..2026-12-30
