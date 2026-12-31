@@ -91,6 +91,11 @@ data class LogEntry(
     val time: Date = Instant.now(),
     val source: LogSource = LogSource.app,
     val note: String? = null,
+    /**
+     * True for an amount typed as the day's total ("20 pages") rather than added to it.
+     * When two phones both set a day's total, sync keeps the newer one instead of adding them.
+     */
+    val isTotal: Boolean? = null,
 )
 
 /** A day's value read from the phone's health data, kept so history doesn't have to be read again. */
@@ -199,6 +204,12 @@ data class AppData(
     var cycle: CycleData = CycleData(),
     var buddy: BuddySettings = BuddySettings(),
     var medicines: MedicineData = MedicineData(),
+    /**
+     * Set while this phone syncs. It ties the data to this phone's sync record: data that came
+     * from anywhere else (a backup, a fresh start, an older version of the app) doesn't carry it,
+     * so it is joined with what's synced and never read as "everything else was deleted".
+     */
+    var syncLink: String? = null,
 ) {
     fun copyForChange(): AppData = copy(cycle = cycle.copy(), medicines = medicines.copy())
 

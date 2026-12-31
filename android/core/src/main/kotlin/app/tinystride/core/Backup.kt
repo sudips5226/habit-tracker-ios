@@ -26,7 +26,7 @@ object Backup {
     class Failure(val problem: Problem) : Exception(problem.name)
 
     fun make(data: AppData, now: Instant = Instant.now()): String {
-        val copy = data.copy(timers = emptyList())
+        val copy = data.copy(timers = emptyList(), syncLink = null)
         return Codec.pretty.encodeToString(Saved.serializer(), Saved(format, AppData.currentVersion, now, copy))
     }
 
@@ -57,6 +57,8 @@ object Backup {
         out.settings = out.settings.copy(proUnlocked = current.settings.proUnlocked,
             healthAsked = current.settings.healthAsked, onboarded = true)
         out.buddy = out.buddy.copy(isSharing = current.buddy.isSharing)
+        // On a phone that syncs, what the backup brings back goes to the other phones too.
+        out.syncLink = if (current.syncLink == null) null else SyncView.restored
         out.timers = current.timers.filter { t -> out.habits.any { it.id == t.habitID } }
         Defaults.ensureBuiltIns(out)
         return out

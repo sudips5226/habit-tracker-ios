@@ -6,7 +6,7 @@ import kotlin.test.assertTrue
 
 /** Two years of daily use has to stay quick, since the screens work these out as they open. */
 class SpeedTest {
-    private fun twoYears(): AppData {
+    internal fun twoYears(): AppData {
         val data = Defaults.newData()
         data.settings = data.settings.copy(proUnlocked = true)
         for (n in 1..6) data.addCustomHabit("Habit $n", "star", HabitColor.pink, InputType.tick, 1.0, "")

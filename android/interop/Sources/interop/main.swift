@@ -3,6 +3,9 @@ import HabitCore
 
 // interop make <folder>    writes files with the iPhone app's code, and what it works out from them
 // interop check <folder>   reads files the Android app wrote and compares what both work out
+// interop story <seed>-<lines>-<phones>-<rough>          prints a made-up sync story
+// interop act <folder>     acts out lines from standard input on the phones and drive in the folder
+// interop show <folder>    prints what each phone there shows
 
 setenv("TZ", "Asia/Kolkata", 1)
 NSTimeZone.default = TimeZone(identifier: "Asia/Kolkata")!
@@ -171,7 +174,44 @@ func reading(_ r: PackReader.Reading) -> String {
     "\(r.name ?? "-") | \(r.otherNames.joined(separator: "; ")) | \(r.strength ?? "-") | \(r.unit ?? "-") | \(r.packCount.map(String.init) ?? "-") | \(r.expiry ?? "-") | \(r.linesRead)"
 }
 
+/// The stories the Android tests act out too, with what every phone shows at the end.
+let stories = (0..<24).map { (seed: 500 + $0, lines: 120, phones: 2 + $0 % 2, rough: $0 % 4 > 1) }
+
+/// Carries a story's lines out, one phone and one drive per folder.
+func act(_ lines: [(Int, String)], in root: URL) async throws {
+    let drive = try FolderDrive(root.appendingPathComponent("drive"))
+    var phones: [Int: ScenarioPhone] = [:]
+    for (step, line) in lines {
+        let (n, what, details) = SyncScenario.parse(line)
+        if phones[n] == nil { phones[n] = try ScenarioPhone(root.appendingPathComponent("phone\(n)"), n) }
+        try await phones[n]!.act(what, details, step: step, drive: drive)
+        try phones[n]!.save()
+        phones[n] = nil     // read back from its files each time, like an app that was closed
+    }
+}
+func show(_ root: URL) throws -> [String] {
+    try (0..<3).flatMap { n -> [String] in
+        let f = root.appendingPathComponent("phone\(n)")
+        return FileManager.default.fileExists(atPath: f.path) ? ["phone \(n)"] + (try ScenarioPhone(f, n).summary()) : []
+    }
+}
+
 switch args[1] {
+case "story":
+    let p = args[2].split(separator: "-").map { Int($0)! }
+    print(SyncScenario.make(seed: p[0], lines: p[1], phones: p[2], rough: p[3] == 1).joined(separator: "\n"))
+
+case "act":
+    var lines: [(Int, String)] = []
+    while let line = readLine() {
+        let p = line.split(separator: "\t", maxSplits: 1).map(String.init)
+        lines.append((Int(p[0])!, p[1]))
+    }
+    try await act(lines, in: folder)
+
+case "show":
+    print(try show(folder).joined(separator: "\n"))
+
 case "make":
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     for c in cases {
@@ -188,6 +228,20 @@ case "make":
         }
     }
     try write(packs.map { reading(PackReader.read($0, year: 2026)) }.joined(separator: "\n") + "\n", "packs-answers.txt")
+    try await withThrowingTaskGroup(of: (Int, String).self) { group in
+        for (i, s) in stories.enumerated() {
+            group.addTask {
+                let root = FileManager.default.temporaryDirectory.appendingPathComponent("story-\(UUID().uuidString)")
+                defer { try? FileManager.default.removeItem(at: root) }
+                let lines = SyncScenario.make(seed: s.seed, lines: s.lines, phones: s.phones, rough: s.rough)
+                try await act(Array(lines.enumerated()).map { ($0.offset, $0.element) }, in: root)
+                return (i, "story \(s.phones)\n" + lines.joined(separator: "\n") + "\nends\n" + (try show(root)).joined(separator: "\n") + "\n")
+            }
+        }
+        var out: [Int: String] = [:]
+        for try await (i, text) in group { out[i] = text }
+        try write(out.keys.sorted().map { out[$0]! }.joined(), "sync-stories.txt")
+    }
     print("made \(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted())")
 
 case "check":

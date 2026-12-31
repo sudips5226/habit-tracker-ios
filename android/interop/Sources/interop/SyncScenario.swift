@@ -1,0 +1,1 @@
+../../../../Packages/HabitCore/Tests/HabitCoreTests/SyncScenario.swift

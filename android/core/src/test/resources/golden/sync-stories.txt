@@ -1,0 +1,4635 @@
+story 2
+0 sync
+1 sync
+1 glass 2027-01-01
+0 sync
+1 glass 2026-12-31
+1 rename Café, "late"|Read 2
+0 sync
+1 tick Walk the dog|2026-12-30
+1 habit Yoga|tick
+0 skipped Dolo|2026-11-29|1230
+1 add Read|2026-12-30|250
+1 glass 2026-12-30
+0 total Read|2026-12-30|0
+0 deleteMedicine Dolo
+0 tick exercise|2026-12-31
+1 habit Café, "late"|count
+1 noPeriod 2026-12-31
+0 cycle off
+1 skipped Dolo|2026-12-31|480
+0 habit Read|count
+1 note Yoga|2027-01-01|रोज़ 5 km
+1 undo exercise|2026-11-29
+1 glass 2027-01-01
+1 sync
+0 sync
+0 sync
+1 taken Pan|2026-12-31|480
+1 sync
+1 sync
+1 taken Dolo|2027-01-01|1230
+1 total Read|2027-01-01|0
+1 cycle off
+1 sync
+0 undo water|2026-11-29
+0 unarchive Walk the dog
+1 unarchive Read
+1 undo water|2026-12-31
+0 note Café, "late"|2026-12-31|good
+0 sync
+1 refill Dolo|10
+1 tick exercise|2026-12-31
+1 tick Yoga|2027-01-01
+0 tick exercise|2026-12-30
+1 sync
+1 add Read|2026-12-30|2.5
+1 enable Yoga|off
+0 noPeriod 2026-12-31
+0 cycleDay 2026-12-31|acne,tired|36.55|fine
+0 glass 2027-01-01
+1 cycleDay 2026-12-31|tired||
+0 cycleDay 2026-12-30|acne,tired|36.55|heavy
+0 glassML 250
+1 cycleDay 2027-01-01|tired||heavy
+0 taken Dolo|2027-01-01|480
+1 course Pan|7
+1 sync
+0 cycleDay 2026-12-31|||heavy
+1 sync
+0 tick Walk the dog|2027-01-01
+0 sync
+1 total Café, "late"|2026-11-29|12
+0 sync
+1 tick Walk the dog|2027-01-01
+0 refill Dolo|10
+0 skipped Dolo|2027-01-01|1230
+1 sync
+1 sync
+1 tick Yoga|2026-12-30
+1 cycleDay 2026-12-30|acne,tired||heavy
+1 sync
+0 note exercise|2026-12-31|slow day
+0 cycleDay 2026-11-29|||
+1 sync
+1 sync
+1 enable Café, "late"|off
+0 medicine Pan|none
+1 cycle off
+0 glass 2027-01-01
+0 medicine Dolo|10
+1 glass 2026-12-30
+0 sync
+0 steps 2027-01-01|9000
+1 sync
+0 glass 2026-12-31
+1 glass 2027-01-01
+1 refill Pan|10
+0 total Read|2026-12-31|20
+0 sync
+0 cycleDay 2026-12-30|acne,tired|36.55|
+1 course Dolo|7
+0 tick Yoga|2026-12-30
+1 skipped Dolo|2026-12-31|480
+1 undo water|2026-11-29
+0 tick Walk the dog|2027-01-01
+0 course Pan|none
+0 glass 2026-12-30
+0 cycleDay 2027-01-01|||
+1 period 2026-12-30
+0 undo Yoga|2026-11-29
+0 sync
+0 tick Walk the dog|2026-12-30
+0 tick Yoga|2026-11-29
+1 glass 2026-12-31
+0 enable Café, "late"|on
+0 rename Read|Read 2
+1 glassML 250
+0 goal Yoga|2500
+0 note Yoga|2026-12-30|knee, "left"
+1 add Read|2026-12-31|1
+0 note water|2026-12-30|slow day
+1 tick exercise|2026-12-31
+1 sync
+1 cycleDay 2026-12-30|tired||fine
+0 cycleDay 2026-11-29|acne,tired||
+1 note Café, "late"|2026-12-30|
+0 tick Walk the dog|2026-11-29
+1 habit Walk the dog|tick
+0 taken Dolo|2026-12-30|480
+0 glass 2026-11-29
+1 deleteMedicine Dolo
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 12.0000 1 -
+  2026-12-31 0.0000 0 good
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 2.5000 1 -
+  2026-12-31 21.0000 2 -
+habit custom Walk the dog 1.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 2500.0000 false false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 0.0000 0 knee, "left"
+  2027-01-01 1.0000 1 रोज़ 5 km
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 250.0000 1 -
+  2026-12-30 750.0000 3 slow day
+  2026-12-31 500.0000 2 -
+  2027-01-01 1250.0000 5 -
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] - -
+  2026-12-30 medium ["tired"] - fine
+  2026-12-31 medium ["tired"] - heavy
+  2027-01-01 light [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+phone 1
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 12.0000 1 -
+  2026-12-31 0.0000 0 good
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 2.5000 1 -
+  2026-12-31 21.0000 2 -
+habit custom Walk the dog 1.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 2500.0000 false false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 0.0000 0 knee, "left"
+  2027-01-01 1.0000 1 रोज़ 5 km
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 250.0000 1 -
+  2026-12-30 750.0000 3 slow day
+  2026-12-31 500.0000 2 -
+  2027-01-01 1250.0000 5 -
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] - -
+  2026-12-30 medium ["tired"] - fine
+  2026-12-31 medium ["tired"] - heavy
+  2027-01-01 light [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+story 3
+0 sync
+1 sync
+2 sync
+1 taken Dolo|2026-11-29|480
+1 habit Yoga|tick
+2 habit Café, "late"|count
+1 glass 2026-12-30
+1 cycleDay 2026-11-29||36.55|fine
+1 note water|2026-12-30|रोज़ 5 km
+2 unmark Dolo|2026-11-29|1230
+2 habit Read|count
+1 habit Walk the dog|tick
+1 period 2026-12-30
+2 cycleDay 2026-11-29|||heavy
+0 goal exercise|3
+1 days exercise|2,4,6
+1 glass 2026-12-30
+0 total Café, "late"|2026-11-29|0
+2 skipped Pan|2027-01-01|1230
+2 sync
+2 sync
+2 glass 2026-12-30
+1 cycleDay 2027-01-01||36.55|heavy
+1 sync
+1 undo water|2027-01-01
+1 sync
+0 glass 2026-11-29
+2 tick Walk the dog|2027-01-01
+0 note Walk the dog|2026-11-29|knee, "left"
+1 goal Café, "late"|3
+2 week Read|3
+0 sync
+2 rename Read|Read 2
+0 tick Yoga|2026-12-31
+0 sync
+0 glass 2026-11-29
+1 sync
+0 unmark Dolo|2026-11-29|480
+0 cycleDay 2026-12-31|tired|36.55|heavy
+2 sync
+0 undo Café, "late"|2027-01-01
+2 course Dolo|none
+0 goal Yoga|8
+0 add water|2026-12-30|1
+0 glass 2026-12-30
+1 unmark Dolo|2026-12-30|480
+1 sync
+2 sync
+0 sync
+1 glass 2026-12-30
+0 skipped Dolo|2026-11-29|1230
+1 add water|2026-11-29|1
+0 cycleDay 2026-12-30|||heavy
+1 sync
+0 add water|2026-11-29|250
+2 noPeriod 2027-01-01
+2 glass 2026-12-30
+2 glass 2026-11-29
+0 medicine Dolo|none
+0 cycleDay 2026-12-30|||
+0 sync
+2 tick Walk the dog|2026-11-29
+0 total Read|2026-12-31|20
+1 course Dolo|none
+1 sync
+1 medicine Pan|none
+0 sync
+2 tick Walk the dog|2027-01-01
+0 sync
+2 undo water|2027-01-01
+1 note Walk the dog|2026-11-29|
+1 tick exercise|2027-01-01
+2 sync
+2 unmark Pan|2026-12-30|480
+2 tick exercise|2026-12-30
+0 refill Dolo|10
+0 tick Yoga|2027-01-01
+2 note exercise|2026-12-31|knee, "left"
+1 enable Read|off
+1 glass 2027-01-01
+0 sync
+0 undo Walk the dog|2027-01-01
+0 sync
+2 goal Read|2500
+1 skipped Pan|2027-01-01|1230
+1 course Pan|none
+0 unmark Dolo|2026-11-29|480
+0 sync
+2 week Yoga|3
+2 archive Read
+0 cycleDay 2026-12-31|tired|36.55|heavy
+1 sync
+0 glass 2026-11-29
+1 taken Pan|2026-12-30|1230
+0 cycle off
+2 total Café, "late"|2026-12-31|0
+1 tick Walk the dog|2026-11-29
+0 cycleDay 2026-12-30|acne,tired|36.55|heavy
+0 days water|2,4,6
+2 note Walk the dog|2027-01-01|knee, "left"
+2 tick exercise|2026-11-29
+0 add water|2026-12-30|250
+0 note water|2026-12-30|knee, "left"
+0 delete Café, "late"
+0 note exercise|2026-11-29|
+2 undo Read|2027-01-01
+1 cycleDay 2026-11-29|tired||fine
+0 note exercise|2027-01-01|good
+2 unmark Dolo|2027-01-01|1230
+2 note Read|2026-11-29|slow day
+2 taken Pan|2026-11-29|1230
+2 unmark Dolo|2026-11-29|480
+0 enable Café, "late"|on
+1 glass 2027-01-01
+1 unarchive Read
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Read 2 2500.0000 false true 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 0.0000 0 slow day
+  2026-12-31 20.0000 1 -
+habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 0.0000 0 knee, "left"
+habit custom Yoga 8.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 3.0000 true false 1 weekdays [2, 4, 6] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2026-12-31 0.0000 0 knee, "left"
+  2027-01-01 1.0000 1 good
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 weekdays [2, 4, 6] 4
+  2026-11-29 1251.0000 6 -
+  2026-12-30 1751.0000 8 knee, "left"
+  2027-01-01 500.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 1230 taken 1798708131 0.0000
+  2027-01-01 1230 skipped 1798708041 0.0000
+cycle false
+  2026-11-29 - ["tired"] - fine
+  2026-12-30 - ["acne", "tired"] 36.5500 heavy
+  2026-12-31 - ["tired"] 36.5500 heavy
+  2027-01-01 - [] 36.5500 heavy
+phone 1
+glass 250.0000 glasses
+habit custom Read 2 2500.0000 false true 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 0.0000 0 slow day
+  2026-12-31 20.0000 1 -
+habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 0.0000 0 knee, "left"
+habit custom Yoga 8.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 3.0000 true false 1 weekdays [2, 4, 6] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2026-12-31 0.0000 0 knee, "left"
+  2027-01-01 1.0000 1 good
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 weekdays [2, 4, 6] 4
+  2026-11-29 1251.0000 6 -
+  2026-12-30 1751.0000 8 knee, "left"
+  2027-01-01 500.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 1230 taken 1798708131 0.0000
+  2027-01-01 1230 skipped 1798708041 0.0000
+cycle false
+  2026-11-29 - ["tired"] - fine
+  2026-12-30 - ["acne", "tired"] 36.5500 heavy
+  2026-12-31 - ["tired"] 36.5500 heavy
+  2027-01-01 - [] 36.5500 heavy
+phone 2
+glass 250.0000 glasses
+habit custom Read 2 2500.0000 false true 5 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 0.0000 0 slow day
+  2026-12-31 20.0000 1 -
+habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 0.0000 0 knee, "left"
+habit custom Yoga 8.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 3.0000 true false 1 weekdays [2, 4, 6] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2026-12-31 0.0000 0 knee, "left"
+  2027-01-01 1.0000 1 good
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 weekdays [2, 4, 6] 4
+  2026-11-29 1251.0000 6 -
+  2026-12-30 1751.0000 8 knee, "left"
+  2027-01-01 500.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 1230 taken 1798708131 0.0000
+  2027-01-01 1230 skipped 1798708041 0.0000
+cycle false
+  2026-11-29 - ["tired"] - fine
+  2026-12-30 - ["acne", "tired"] 36.5500 heavy
+  2026-12-31 - ["tired"] 36.5500 heavy
+  2027-01-01 - [] 36.5500 heavy
+story 2
+0 sync
+1 sync
+0 habit Yoga|tick
+1 unmark Dolo|2026-12-30|480
+1 medicine Dolo|10
+1 note exercise|2026-12-30|रोज़ 5 km
+0 note Walk the dog|2026-12-31|रोज़ 5 km
+1 cycle on
+0 total Read|2026-12-31|5
+1 add Read|2026-12-30|2.5
+0 taken Dolo|2026-11-29|480
+1 cycleDay 2026-12-31|tired|36.55|fine
+0 backup
+0 sync
+0 glassML 250
+1 medicine Pan|10
+1 week Walk the dog|3
+1 note Walk the dog|2026-11-29|good
+1 sync
+1 skipped Pan|2026-12-31|480
+1 days Read|2,4,6
+0 unmark Dolo|2026-12-30|480
+1 glass 2026-11-29
+0 taken Dolo|2026-12-31|480
+0 glass 2026-12-30
+1 archive Yoga
+1 tick exercise|2026-12-31
+0 cycleDay 2026-12-30|tired|36.55|heavy
+0 glass 2027-01-01
+1 unmark Dolo|2026-11-29|1230
+1 course Dolo|none
+1 sync
+0 noPeriod 2027-01-01
+0 note Café, "late"|2026-11-29|
+1 sync
+0 backup
+1 cycleDay 2026-12-30|tired||fine
+1 unmark Dolo|2026-12-30|480
+0 undo water|2026-11-29
+0 goal Café, "late"|2500
+0 taken Dolo|2027-01-01|1230
+1 tick exercise|2026-12-31
+0 habit Café, "late"|count
+1 course Dolo|7
+0 unmark Dolo|2026-11-29|480
+1 undo Yoga|2026-12-31
+1 tick Walk the dog|2027-01-01
+1 undo water|2027-01-01
+0 total Café, "late"|2026-12-31|20
+1 sync
+0 unmark Dolo|2026-11-29|1230
+0 skipped Pan|2026-12-30|480
+0 sync
+0 sync
+0 week Yoga|3
+0 restore
+0 taken Dolo|2026-11-29|480
+1 week Read|3
+0 sync
+0 goal Yoga|8
+0 glass 2027-01-01
+1 taken Pan|2027-01-01|480
+0 glass 2026-12-31
+1 goal Walk the dog|2500
+1 sync
+0 refill Dolo|10
+1 add Read|2027-01-01|1
+0 glass 2026-12-31
+0 skipped Dolo|2026-12-30|480
+1 delete Read
+1 steps 2026-11-29|100
+0 sync
+1 glassML 300
+0 tick exercise|2027-01-01
+0 undo water|2026-12-31
+0 undo Walk the dog|2027-01-01
+1 note Walk the dog|2026-12-30|good
+0 sync
+0 tick Walk the dog|2027-01-01
+0 glass 2027-01-01
+1 tick Yoga|2027-01-01
+1 goal Read|2500
+0 course Pan|none
+1 goal Walk the dog|2500
+0 older
+0 sync
+1 older
+0 glass 2026-11-29
+1 note Read|2027-01-01|good
+0 sync
+1 note Read|2026-11-29|रोज़ 5 km
+0 total Read|2026-11-29|5
+0 glass 2026-11-29
+0 tick Yoga|2026-12-30
+1 note Café, "late"|2027-01-01|knee, "left"
+1 sync
+0 sync
+0 glass 2026-12-30
+1 undo Read|2026-11-29
+0 cycle off
+0 undo water|2027-01-01
+1 restore
+1 sync
+1 sync
+0 tick Walk the dog|2026-12-30
+1 glass 2026-11-29
+1 undo water|2027-01-01
+1 goal Café, "late"|2500
+1 glass 2026-12-30
+0 glass 2026-12-30
+1 habit Walk the dog|tick
+0 taken Pan|2026-12-30|1230
+1 rename Walk the dog|Read 2
+0 cycleDay 2027-01-01|acne,tired||
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Café, "late" 2500.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 20.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit custom Read 2 1.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 0.0000 0 रोज़ 5 km
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1050.0000 4 -
+  2026-12-30 1150.0000 4 -
+  2026-12-31 250.0000 1 -
+  2027-01-01 500.0000 2 -
+medicine Dolo [480, 1230] 20.0000 7 [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 480 skipped 1798700680 0.0000
+medicine Pan [480, 1230] 9.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 1230 taken 1798701110 0.5000
+  2026-12-31 480 skipped 1798707391 0.0000
+  2027-01-01 480 taken 1798707811 0.5000
+cycle false
+  2026-12-30 - ["tired"] 36.5500 heavy/fine
+  2026-12-31 - ["tired"] 36.5500 fine
+  2027-01-01 - ["acne", "tired"] - -
+phone 1
+glass 300.0000 glasses
+habit custom Café, "late" 2500.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 20.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit custom Read 2 1.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 0.0000 0 रोज़ 5 km
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1050.0000 4 -
+  2026-12-30 1150.0000 4 -
+  2026-12-31 250.0000 1 -
+  2027-01-01 500.0000 2 -
+medicine Dolo [480, 1230] 20.0000 7 [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 480 skipped 1798700680 0.0000
+medicine Pan [480, 1230] 9.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 1230 taken 1798701110 0.5000
+  2026-12-31 480 skipped 1798707391 0.0000
+  2027-01-01 480 taken 1798707811 0.5000
+cycle false
+  2026-12-30 - ["tired"] 36.5500 heavy/fine
+  2026-12-31 - ["tired"] 36.5500 fine
+  2027-01-01 - ["acne", "tired"] - -
+story 3
+0 sync
+1 sync
+2 sync
+1 undo water|2026-11-29
+2 medicine Pan|none
+2 restore
+0 glass 2026-12-30
+1 medicine Dolo|none
+0 glass 2026-12-31
+0 taken Dolo|2026-12-31|1230
+0 sync
+1 note exercise|2026-11-29|good
+1 older
+2 noPeriod 2026-12-30
+1 week exercise|3
+0 add Read|2027-01-01|250
+2 habit Café, "late"|count
+0 tick exercise|2027-01-01
+2 undo water|2026-11-29
+1 add water|2026-12-30|250
+2 steps 2026-12-30|9000
+2 tick Yoga|2027-01-01
+2 undo Yoga|2026-12-30
+0 older
+2 undo water|2026-11-29
+2 days Read|2,4,6
+1 note exercise|2027-01-01|good
+0 glass 2027-01-01
+1 restore
+0 steps 2026-12-31|9000
+1 taken Pan|2026-12-31|1230
+1 sync
+2 taken Pan|2026-12-31|1230
+2 tick exercise|2026-12-31
+1 undo water|2026-12-30
+2 note Café, "late"|2027-01-01|slow day
+1 sync
+2 unmark Dolo|2026-12-30|480
+0 add Read|2027-01-01|250
+2 tick exercise|2026-12-31
+2 note Café, "late"|2026-12-31|slow day
+0 sync
+1 cycleDay 2026-12-31|acne,tired|36.55|
+0 glassML 300
+2 tick exercise|2026-11-29
+1 restore
+1 restore
+2 glassML 300
+0 total Read|2026-11-29|0
+2 note Read|2026-11-29|knee, "left"
+1 add Read|2026-12-31|2.5
+1 glass 2026-11-29
+0 taken Pan|2027-01-01|480
+2 note Café, "late"|2026-12-31|रोज़ 5 km
+2 note exercise|2026-12-30|slow day
+2 glass 2026-12-30
+2 undo water|2026-11-29
+0 sync
+0 goal Walk the dog|3
+0 note exercise|2027-01-01|slow day
+2 backup
+2 unmark Dolo|2026-12-31|480
+2 enable Yoga|on
+2 delete Read
+1 tick Yoga|2026-12-30
+1 skipped Dolo|2026-11-29|480
+0 glass 2027-01-01
+1 glassML 250
+1 habit Read|count
+0 glass 2026-11-29
+2 habit Walk the dog|tick
+2 noPeriod 2026-11-29
+1 total Read|2026-12-31|20
+2 unmark Pan|2026-12-31|480
+0 week exercise|3
+1 tick Walk the dog|2026-12-31
+0 cycleDay 2026-12-30|acne,tired|36.55|heavy
+1 refill Dolo|10
+0 undo water|2026-12-31
+0 enable Café, "late"|off
+2 glass 2027-01-01
+2 goal Read|8
+1 tick exercise|2026-12-30
+1 undo Walk the dog|2027-01-01
+0 skipped Dolo|2027-01-01|480
+1 glass 2026-12-31
+2 course Pan|none
+1 goal Walk the dog|2500
+1 unmark Pan|2026-12-31|1230
+0 undo water|2026-11-29
+1 undo exercise|2026-12-31
+1 undo Yoga|2026-11-29
+2 add water|2026-11-29|2.5
+0 glass 2026-12-31
+1 glass 2026-12-30
+0 total Read|2026-12-31|5
+2 sync
+2 skipped Pan|2026-11-29|480
+2 sync
+1 sync
+1 tick Walk the dog|2026-11-29
+2 habit Yoga|tick
+2 glass 2026-12-30
+0 tick Yoga|2026-12-30
+0 total Read|2026-11-29|5
+2 cycleDay 2026-12-30|tired||heavy
+0 taken Pan|2026-12-31|480
+1 glass 2027-01-01
+0 add water|2026-12-30|250
+2 sync
+2 glassML 250
+2 sync
+1 sync
+2 tick Yoga|2026-12-31
+0 backup
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+  2027-01-01 0.0000 0 slow day
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 20.0000 1 -
+habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+habit custom Yoga 1.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 1.0000 1 good
+  2026-12-30 1.0000 1 slow day
+  2027-01-01 1.0000 1 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 252.5000 2 -
+  2026-12-30 1350.0000 5 -
+  2026-12-31 550.0000 2 -
+  2027-01-01 1150.0000 4 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798707851 0.0000
+  2027-01-01 480 skipped 1798700840 0.0000
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798697372 0.0000
+  2026-12-31 1230 taken 1798696722 0.0000
+cycle false
+  2026-12-30 - ["tired"] 36.5500 heavy
+  2026-12-31 - ["acne", "tired"] 36.5500 -
+phone 1
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+  2027-01-01 0.0000 0 slow day
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 20.0000 1 -
+habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+habit custom Yoga 1.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 1.0000 1 good
+  2026-12-30 1.0000 1 slow day
+  2027-01-01 1.0000 1 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 252.5000 2 -
+  2026-12-30 1350.0000 5 -
+  2026-12-31 550.0000 2 -
+  2027-01-01 1150.0000 4 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798707851 0.0000
+  2027-01-01 480 skipped 1798700840 0.0000
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798697372 0.0000
+  2026-12-31 1230 taken 1798696722 0.0000
+cycle false
+  2026-12-30 - ["tired"] 36.5500 heavy
+  2026-12-31 - ["acne", "tired"] 36.5500 -
+phone 2
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+  2027-01-01 0.0000 0 slow day
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 20.0000 1 -
+habit custom Walk the dog 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+habit custom Yoga 1.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 1.0000 1 good
+  2026-12-30 1.0000 1 slow day
+  2027-01-01 1.0000 1 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 252.5000 2 -
+  2026-12-30 1350.0000 5 -
+  2026-12-31 550.0000 2 -
+  2027-01-01 1150.0000 4 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798707851 0.0000
+  2027-01-01 480 skipped 1798700840 0.0000
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798697372 0.0000
+  2026-12-31 1230 taken 1798696722 0.0000
+cycle false
+  2026-12-30 - ["tired"] 36.5500 heavy
+  2026-12-31 - ["acne", "tired"] 36.5500 -
+story 2
+0 sync
+1 sync
+0 sync
+0 cycleDay 2026-12-30|tired|36.55|heavy
+1 habit Yoga|tick
+1 medicine Pan|none
+1 sync
+0 glassML 300
+1 habit Read|count
+0 archive Café, "late"
+1 archive Café, "late"
+1 cycle off
+0 goal exercise|8
+1 cycleDay 2026-11-29|acne,tired|36.55|
+1 goal exercise|3
+0 tick exercise|2027-01-01
+1 add Read|2027-01-01|2.5
+1 sync
+1 unmark Pan|2026-12-30|1230
+0 goal water|3
+0 glass 2026-11-29
+0 cycleDay 2027-01-01|acne,tired|36.55|
+0 course Dolo|none
+1 note Walk the dog|2026-12-31|रोज़ 5 km
+1 sync
+0 course Pan|none
+1 habit Walk the dog|tick
+0 refill Dolo|10
+0 sync
+0 cycleDay 2027-01-01||36.55|fine
+0 steps 2026-12-30|100
+1 glass 2027-01-01
+1 goal exercise|2500
+1 total Café, "late"|2026-12-31|20
+0 goal water|2500
+0 week exercise|3
+1 glass 2026-11-29
+0 glass 2026-12-31
+1 sync
+1 cycleDay 2026-11-29|acne,tired|36.55|fine
+0 sync
+1 sync
+1 tick exercise|2026-11-29
+1 glass 2026-11-29
+1 total Café, "late"|2026-12-30|12
+1 tick Yoga|2026-11-29
+0 glass 2026-12-30
+0 undo water|2026-12-30
+1 glass 2026-12-30
+1 note Read|2026-12-30|रोज़ 5 km
+1 sync
+0 undo water|2026-12-31
+1 skipped Pan|2026-12-30|480
+0 days Walk the dog|2,4,6
+0 cycleDay 2026-12-31|acne,tired|36.55|
+1 week exercise|3
+1 undo Walk the dog|2027-01-01
+1 taken Pan|2027-01-01|480
+1 enable water|off
+1 taken Pan|2027-01-01|480
+0 sync
+1 cycleDay 2027-01-01|acne,tired|36.55|heavy
+0 cycleDay 2027-01-01|tired|36.55|heavy
+0 sync
+1 undo water|2026-11-29
+1 steps 2026-12-31|9000
+1 skipped Pan|2027-01-01|480
+1 taken Pan|2027-01-01|1230
+0 glassML 300
+0 sync
+0 unmark Pan|2026-12-31|1230
+0 glassML 250
+0 archive Café, "late"
+1 undo water|2026-12-30
+0 sync
+0 undo exercise|2026-12-30
+1 sync
+1 enable Read|on
+1 tick exercise|2027-01-01
+1 goal Walk the dog|8
+0 goal Walk the dog|2500
+0 sync
+1 glass 2027-01-01
+0 sync
+0 sync
+1 cycleDay 2027-01-01|acne,tired|36.55|fine
+1 skipped Pan|2027-01-01|1230
+1 sync
+1 refill Dolo|10
+0 undo water|2026-11-29
+1 taken Pan|2026-11-29|480
+0 sync
+1 sync
+0 cycleDay 2026-11-29||36.55|heavy
+0 glass 2026-11-29
+0 tick Yoga|2027-01-01
+1 tick exercise|2027-01-01
+1 tick Yoga|2026-12-31
+1 sync
+1 note water|2027-01-01|good
+1 enable Walk the dog|on
+0 tick exercise|2026-12-30
+1 habit Café, "late"|count
+0 add water|2026-12-30|250
+0 sync
+0 total Read|2026-11-29|12
+1 refill Pan|10
+1 glass 2026-11-29
+0 cycleDay 2026-11-29|acne,tired||fine
+1 period 2027-01-01
+1 unarchive Read
+1 deleteMedicine Pan
+1 skipped Dolo|2026-12-31|480
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 7 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 12.0000 1 -
+  2026-12-30 0.0000 0 रोज़ 5 km
+  2027-01-01 2.5000 1 -
+habit custom Walk the dog 8.0000 true false 6 weekdays [2, 4, 6] 4
+habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 2500.0000 true false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2500.0000 false false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 800.0000 3 -
+  2026-12-30 250.0000 1 -
+  2027-01-01 500.0000 2 good
+cycle false
+  2026-11-29 - ["acne", "tired"] - fine
+  2026-12-30 - ["tired"] 36.5500 heavy
+  2026-12-31 - ["acne", "tired"] 36.5500 -
+  2027-01-01 medium ["acne", "tired"] 36.5500 fine
+  2027-01-02 medium [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+  2027-01-05 light [] - -
+phone 1
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 7 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 12.0000 1 -
+  2026-12-30 0.0000 0 रोज़ 5 km
+  2027-01-01 2.5000 1 -
+habit custom Walk the dog 8.0000 true false 6 weekdays [2, 4, 6] 4
+habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 2500.0000 true false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2500.0000 false false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 800.0000 3 -
+  2026-12-30 250.0000 1 -
+  2027-01-01 500.0000 2 good
+cycle false
+  2026-11-29 - ["acne", "tired"] - fine
+  2026-12-30 - ["tired"] 36.5500 heavy
+  2026-12-31 - ["acne", "tired"] 36.5500 -
+  2027-01-01 medium ["acne", "tired"] 36.5500 fine
+  2027-01-02 medium [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+  2027-01-05 light [] - -
+story 3
+0 sync
+1 sync
+2 sync
+0 tick Yoga|2027-01-01
+2 taken Pan|2026-11-29|1230
+1 total Read|2027-01-01|0
+0 glass 2027-01-01
+2 glass 2026-12-30
+0 tick Yoga|2026-12-31
+1 course Pan|none
+0 medicine Pan|10
+2 sync
+2 glass 2026-12-31
+2 habit Read|count
+1 noPeriod 2027-01-01
+2 habit Yoga|tick
+0 glass 2027-01-01
+0 tick Yoga|2026-12-30
+0 note Yoga|2027-01-01|good
+1 unarchive Yoga
+1 course Pan|none
+0 cycleDay 2026-12-31||36.55|fine
+2 tick Walk the dog|2026-12-31
+0 glass 2026-12-31
+1 delete Read
+2 cycleDay 2027-01-01|||fine
+2 tick Walk the dog|2026-12-31
+2 tick exercise|2026-12-31
+0 taken Pan|2026-11-29|480
+1 sync
+0 period 2026-12-31
+1 taken Pan|2026-11-29|1230
+0 glassML 300
+1 habit Walk the dog|tick
+2 habit Café, "late"|count
+2 cycle on
+2 days Yoga|2,4,6
+0 taken Dolo|2026-12-31|1230
+2 sync
+2 tick exercise|2026-11-29
+1 note Read|2026-12-30|slow day
+2 rename Yoga|Read 2
+1 archive Read
+2 total Read|2026-12-31|20
+1 add water|2027-01-01|2.5
+0 sync
+1 unarchive Yoga
+2 sync
+1 add water|2026-12-31|2.5
+1 undo water|2026-11-29
+0 tick Walk the dog|2026-12-31
+1 tick exercise|2026-11-29
+1 tick Walk the dog|2026-12-31
+2 tick Yoga|2026-11-29
+0 sync
+2 cycleDay 2026-12-31|tired|36.55|
+0 sync
+1 note Café, "late"|2026-12-31|
+1 cycleDay 2027-01-01|tired|36.55|fine
+1 unmark Pan|2027-01-01|480
+1 course Dolo|7
+2 taken Dolo|2027-01-01|480
+1 total Café, "late"|2026-12-31|12
+1 unarchive Café, "late"
+1 note Yoga|2026-12-30|slow day
+1 tick Yoga|2027-01-01
+2 note Yoga|2027-01-01|good
+2 cycleDay 2027-01-01|tired||
+2 note Yoga|2027-01-01|slow day
+1 taken Dolo|2026-12-31|480
+0 glass 2026-11-29
+0 add Read|2027-01-01|250
+0 add water|2027-01-01|250
+1 tick exercise|2027-01-01
+1 note Yoga|2026-11-29|good
+1 skipped Pan|2026-12-30|1230
+1 undo water|2026-11-29
+1 cycleDay 2026-12-30|acne,tired||heavy
+0 cycleDay 2027-01-01|tired|36.55|
+0 steps 2026-12-30|9000
+0 sync
+0 sync
+0 refill Pan|10
+1 tick Yoga|2027-01-01
+2 sync
+0 period 2026-11-29
+2 tick Walk the dog|2026-12-31
+0 tick Walk the dog|2026-12-31
+0 rename Yoga|Read 2
+2 undo water|2026-12-30
+2 taken Dolo|2026-12-30|1230
+1 glassML 250
+2 glass 2026-12-30
+1 tick Walk the dog|2026-12-30
+0 note Walk the dog|2026-12-30|
+0 glass 2027-01-01
+2 undo water|2026-11-29
+0 delete Café, "late"
+2 taken Pan|2027-01-01|1230
+2 cycle on
+1 note Read|2026-12-31|
+1 enable Café, "late"|off
+2 deleteMedicine Pan
+1 glass 2026-12-30
+0 glass 2027-01-01
+0 tick Yoga|2026-11-29
+1 cycleDay 2026-11-29|acne,tired||fine
+0 glass 2027-01-01
+1 period 2026-12-31
+0 add water|2026-11-29|250
+0 tick exercise|2026-12-30
+1 glass 2026-11-29
+1 total Read|2026-12-31|0
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 20.0000 1 -
+  2027-01-01 250.0000 1 -
+habit custom Read 2 1.0000 true false 5 weekdays [2, 4, 6] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 550.0000 2 -
+  2026-12-31 502.5000 3 -
+  2027-01-01 1652.5000 7 -
+cycle true
+  2026-11-29 medium ["acne", "tired"] - fine
+  2026-11-30 medium [] - -
+  2026-12-01 light [] - -
+  2026-12-02 light [] - -
+  2026-12-03 light [] - -
+  2026-12-30 - ["acne", "tired"] - heavy
+  2026-12-31 medium ["tired"] 36.5500 -
+  2027-01-01 medium ["tired"] 36.5500 -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+phone 1
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 20.0000 1 -
+  2027-01-01 250.0000 1 -
+habit custom Read 2 1.0000 true false 5 weekdays [2, 4, 6] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 550.0000 2 -
+  2026-12-31 502.5000 3 -
+  2027-01-01 1652.5000 7 -
+cycle true
+  2026-11-29 medium ["acne", "tired"] - fine
+  2026-11-30 medium [] - -
+  2026-12-01 light [] - -
+  2026-12-02 light [] - -
+  2026-12-03 light [] - -
+  2026-12-30 - ["acne", "tired"] - heavy
+  2026-12-31 medium ["tired"] 36.5500 -
+  2027-01-01 medium ["tired"] 36.5500 -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+phone 2
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 20.0000 1 -
+  2027-01-01 250.0000 1 -
+habit custom Read 2 1.0000 true false 5 weekdays [2, 4, 6] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 550.0000 2 -
+  2026-12-31 502.5000 3 -
+  2027-01-01 1652.5000 7 -
+cycle true
+  2026-11-29 medium ["acne", "tired"] - fine
+  2026-11-30 medium [] - -
+  2026-12-01 light [] - -
+  2026-12-02 light [] - -
+  2026-12-03 light [] - -
+  2026-12-30 - ["acne", "tired"] - heavy
+  2026-12-31 medium ["tired"] 36.5500 -
+  2027-01-01 medium ["tired"] 36.5500 -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+story 2
+0 sync
+1 sync
+0 sync
+0 tick Yoga|2027-01-01
+0 taken Dolo|2026-12-31|1230
+0 deleteMedicine Dolo
+1 tick Yoga|2026-11-29
+1 sync
+1 habit Café, "late"|count
+0 lose
+1 lose
+1 restore
+0 restore
+1 goal water|2500
+0 sync
+0 total Read|2027-01-01|20
+1 goal Walk the dog|2500
+1 glass 2027-01-01
+0 skipped Pan|2026-11-29|480
+0 undo exercise|2026-12-30
+0 tick Yoga|2026-12-30
+0 unmark Dolo|2026-12-31|480
+0 tick exercise|2026-11-29
+0 delete Café, "late"
+1 backup
+0 tick exercise|2026-12-30
+0 tick Walk the dog|2027-01-01
+1 cycleDay 2027-01-01||36.55|heavy
+1 undo water|2026-11-29
+0 habit Yoga|tick
+0 lose
+1 skipped Dolo|2026-12-30|480
+1 sync
+0 noPeriod 2026-12-31
+0 tick Walk the dog|2026-11-29
+1 sync
+1 restore
+1 noPeriod 2026-11-29
+1 note water|2026-12-30|slow day
+0 taken Dolo|2026-12-31|1230
+0 note water|2026-12-31|
+0 tick Yoga|2026-11-29
+1 note Read|2026-12-31|knee, "left"
+1 unarchive Walk the dog
+0 backup
+0 cycleDay 2026-12-30|||heavy
+1 archive Yoga
+1 sync
+0 sync
+1 delete Read
+0 sync
+0 tick Yoga|2026-11-29
+0 undo Café, "late"|2026-12-31
+1 sync
+1 undo water|2026-12-30
+0 archive Yoga
+1 cycleDay 2026-12-31||36.55|heavy
+0 medicine Dolo|none
+0 tick exercise|2026-12-31
+0 medicine Pan|0.5
+0 habit Walk the dog|tick
+0 rename Café, "late"|Read 2
+1 cycleDay 2026-12-31|acne,tired||fine
+0 note Café, "late"|2026-11-29|knee, "left"
+1 sync
+1 cycleDay 2026-11-29|acne,tired|36.55|fine
+0 glass 2026-12-30
+0 tick exercise|2026-12-31
+0 backup
+0 sync
+1 tick Walk the dog|2027-01-01
+1 goal Yoga|2500
+0 taken Dolo|2026-12-30|1230
+0 steps 2026-11-29|100
+0 tick exercise|2026-12-30
+1 goal Read|2500
+1 note water|2027-01-01|
+0 sync
+1 noPeriod 2027-01-01
+0 note Yoga|2027-01-01|knee, "left"
+1 glass 2026-11-29
+0 goal Walk the dog|3
+1 taken Dolo|2026-12-30|1230
+1 sync
+0 tick Walk the dog|2026-12-31
+1 note Read|2026-11-29|
+1 undo Café, "late"|2026-11-29
+0 add Read|2026-12-30|250
+0 tick Walk the dog|2027-01-01
+0 lose
+1 older
+0 backup
+0 goal Read|3
+0 taken Pan|2027-01-01|1230
+1 sync
+0 undo water|2026-12-30
+1 restore
+0 tick exercise|2026-11-29
+0 skipped Pan|2026-11-29|480
+1 refill Dolo|10
+1 glass 2026-11-29
+1 undo water|2026-12-30
+0 steps 2026-12-31|9000
+1 undo Café, "late"|2027-01-01
+1 taken Pan|2027-01-01|1230
+0 enable Read|off
+1 course Pan|none
+1 undo Walk the dog|2026-11-29
+0 sync
+0 add water|2026-12-30|250
+0 glass 2026-11-29
+1 note water|2026-12-30|रोज़ 5 km
+0 glass 2026-11-29
+1 undo water|2026-12-30
+1 period 2026-11-29
+1 unmark Pan|2026-11-29|480
+0 tick Yoga|2026-11-29
+0 tick Walk the dog|2026-12-30
+1 sync
+0 tick Yoga|2026-11-29
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 250.0000 1 -
+habit custom Walk the dog 3.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit custom Yoga 2500.0000 true true 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2500.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1000.0000 4 -
+  2026-12-30 500.0000 2 -
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 1230 taken 1798700720 0.0000
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 medium ["acne", "tired"] 36.5500 fine
+  2026-11-30 medium [] - -
+  2026-12-01 light [] - -
+  2026-12-02 light [] - -
+  2026-12-03 light [] - -
+  2026-12-30 - [] - heavy
+  2026-12-31 - ["acne", "tired"] - fine
+  2027-01-01 - [] 36.5500 heavy
+phone 1
+glass 250.0000 glasses
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 250.0000 1 -
+habit custom Walk the dog 3.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit custom Yoga 2500.0000 true true 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2500.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1000.0000 4 -
+  2026-12-30 500.0000 2 -
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 1230 taken 1798700720 0.0000
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 medium ["acne", "tired"] 36.5500 fine
+  2026-11-30 medium [] - -
+  2026-12-01 light [] - -
+  2026-12-02 light [] - -
+  2026-12-03 light [] - -
+  2026-12-30 - [] - heavy
+  2026-12-31 - ["acne", "tired"] - fine
+  2027-01-01 - [] 36.5500 heavy
+story 3
+0 sync
+1 sync
+2 sync
+2 backup
+1 sync
+2 total Café, "late"|2026-12-30|12
+2 restore
+1 note Café, "late"|2026-12-31|
+2 cycle off
+1 cycle off
+0 cycleDay 2027-01-01|tired|36.55|fine
+0 sync
+0 tick Yoga|2026-12-30
+0 cycleDay 2026-12-30|acne,tired|36.55|heavy
+1 tick Walk the dog|2026-12-31
+0 archive Read
+1 rename Yoga|Read 2
+1 backup
+1 tick exercise|2027-01-01
+1 note Walk the dog|2026-11-29|knee, "left"
+0 note Yoga|2026-12-30|
+1 glass 2026-11-29
+2 sync
+0 cycleDay 2026-12-31||36.55|heavy
+2 cycleDay 2027-01-01|tired||fine
+2 undo Café, "late"|2026-11-29
+2 tick Walk the dog|2027-01-01
+2 unmark Pan|2026-12-31|480
+0 sync
+1 tick Walk the dog|2026-12-31
+1 note Yoga|2026-12-31|रोज़ 5 km
+0 sync
+2 undo exercise|2026-12-31
+0 note Walk the dog|2027-01-01|knee, "left"
+0 sync
+0 tick Walk the dog|2027-01-01
+1 sync
+2 note water|2026-11-29|
+1 delete Read
+1 goal water|3
+2 sync
+0 backup
+0 undo Read|2027-01-01
+1 add Read|2026-12-31|1
+0 lose
+2 taken Dolo|2027-01-01|480
+0 tick exercise|2026-11-29
+2 add water|2026-11-29|1
+0 sync
+0 cycleDay 2026-11-29|acne,tired||fine
+1 days Read|2,4,6
+1 taken Pan|2026-12-30|480
+1 tick Yoga|2026-12-31
+0 cycleDay 2026-12-30|acne,tired|36.55|
+1 unarchive Read
+1 note Yoga|2026-12-31|knee, "left"
+1 sync
+1 add Read|2027-01-01|2.5
+0 note Yoga|2026-12-30|slow day
+1 week Yoga|3
+0 sync
+0 week Café, "late"|3
+0 older
+0 habit Read|count
+1 sync
+0 sync
+0 tick exercise|2026-11-29
+0 week Walk the dog|3
+0 refill Dolo|10
+0 enable exercise|off
+2 backup
+1 refill Dolo|10
+1 habit Walk the dog|tick
+2 backup
+2 unmark Dolo|2026-11-29|480
+0 restore
+0 glass 2026-12-31
+2 add Read|2026-11-29|250
+1 sync
+1 total Café, "late"|2026-12-31|12
+0 total Café, "late"|2026-12-30|20
+1 add water|2027-01-01|2.5
+1 week Read|3
+2 undo Yoga|2027-01-01
+0 total Read|2026-11-29|12
+0 unarchive Café, "late"
+0 taken Pan|2026-11-29|480
+2 enable water|off
+0 cycleDay 2027-01-01|||fine
+1 restore
+2 cycleDay 2026-12-30|acne,tired||heavy
+2 enable water|on
+0 sync
+0 sync
+0 unmark Dolo|2026-12-31|480
+1 glass 2026-12-31
+0 goal Yoga|2500
+1 goal water|3
+2 tick Walk the dog|2026-12-30
+2 note Yoga|2026-12-31|knee, "left"
+1 sync
+1 habit Yoga|tick
+2 sync
+1 tick exercise|2026-11-29
+2 older
+2 sync
+0 note exercise|2026-12-30|knee, "left"
+2 backup
+0 lose
+0 undo Yoga|2027-01-01
+0 unmark Pan|2026-12-30|1230
+0 total Café, "late"|2026-12-30|0
+0 enable water|off
+1 tick exercise|2026-11-29
+2 note water|2026-12-31|good
+0 goal Yoga|8
+2 unmark Dolo|2026-12-31|1230
+0 tick exercise|2026-12-30
+2 medicine Pan|0.5
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Read 10.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 knee, "left"
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 false false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 251.0000 2 -
+  2026-12-31 500.0000 2 good
+  2027-01-01 2.5000 1 -
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] - fine
+  2026-12-30 - ["acne", "tired"] - heavy
+  2026-12-31 - [] 36.5500 heavy
+  2027-01-01 - ["tired"] - fine
+phone 1
+glass 250.0000 glasses
+habit custom Read 10.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 knee, "left"
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 false false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 251.0000 2 -
+  2026-12-31 500.0000 2 good
+  2027-01-01 2.5000 1 -
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] - fine
+  2026-12-30 - ["acne", "tired"] - heavy
+  2026-12-31 - [] 36.5500 heavy
+  2027-01-01 - ["tired"] - fine
+phone 2
+glass 250.0000 glasses
+habit custom Read 10.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 knee, "left"
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 false false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 251.0000 2 -
+  2026-12-31 500.0000 2 good
+  2027-01-01 2.5000 1 -
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] - fine
+  2026-12-30 - ["acne", "tired"] - heavy
+  2026-12-31 - [] 36.5500 heavy
+  2027-01-01 - ["tired"] - fine
+story 2
+0 sync
+1 sync
+1 unarchive Café, "late"
+1 tick Walk the dog|2026-12-31
+0 note Walk the dog|2026-12-31|
+0 cycleDay 2026-12-30|acne,tired|36.55|fine
+0 noPeriod 2027-01-01
+0 note Walk the dog|2027-01-01|
+0 medicine Pan|0.5
+1 sync
+1 period 2026-12-30
+1 cycleDay 2026-12-30|||
+0 goal Yoga|2500
+1 unarchive Café, "late"
+1 habit Yoga|tick
+1 tick Yoga|2026-12-31
+1 undo water|2027-01-01
+0 cycleDay 2026-11-29|acne,tired|36.55|heavy
+0 week water|3
+0 habit Café, "late"|count
+1 glass 2027-01-01
+1 goal Café, "late"|3
+1 sync
+1 tick Yoga|2026-11-29
+1 sync
+0 sync
+0 glass 2026-12-31
+0 skipped Dolo|2027-01-01|480
+0 cycle off
+1 sync
+0 days exercise|2,4,6
+1 sync
+0 cycleDay 2026-12-31|tired|36.55|heavy
+1 total Read|2027-01-01|12
+1 sync
+1 goal exercise|8
+1 tick exercise|2027-01-01
+0 cycleDay 2027-01-01||36.55|fine
+1 tick Walk the dog|2026-11-29
+1 note Yoga|2026-12-30|
+0 add water|2027-01-01|1
+1 sync
+1 undo water|2026-12-31
+1 tick Yoga|2026-12-31
+0 glassML 250
+0 undo Yoga|2026-12-30
+0 skipped Pan|2026-12-30|480
+0 sync
+1 glassML 250
+0 glass 2027-01-01
+0 rename Walk the dog|Read 2
+0 course Dolo|7
+1 add water|2026-12-30|1
+1 sync
+0 goal Walk the dog|3
+1 total Café, "late"|2026-12-31|12
+1 tick Yoga|2027-01-01
+1 undo water|2027-01-01
+1 cycleDay 2026-12-31||36.55|
+1 undo water|2026-11-29
+0 glass 2026-11-29
+1 deleteMedicine Pan
+1 goal Yoga|2500
+0 course Dolo|7
+1 sync
+1 goal Café, "late"|8
+0 undo water|2026-12-30
+0 habit Walk the dog|tick
+0 tick exercise|2026-12-30
+0 undo Yoga|2026-11-29
+0 sync
+1 cycleDay 2026-12-31|tired||heavy
+0 unmark Pan|2026-12-30|1230
+0 taken Pan|2026-12-31|1230
+1 tick exercise|2026-11-29
+1 undo Walk the dog|2026-12-30
+1 add water|2026-12-31|2.5
+0 add Read|2026-12-31|250
+1 skipped Pan|2026-12-31|1230
+0 days Walk the dog|2,4,6
+0 cycleDay 2026-11-29|acne,tired|36.55|heavy
+0 habit Read|count
+0 enable Walk the dog|off
+0 unarchive Café, "late"
+0 note Yoga|2026-11-29|good
+1 noPeriod 2026-12-30
+0 tick exercise|2026-12-31
+1 course Pan|7
+1 note Café, "late"|2026-11-29|knee, "left"
+1 note Walk the dog|2026-12-30|slow day
+0 glass 2026-12-31
+1 glass 2026-11-29
+1 period 2026-12-30
+0 sync
+1 tick exercise|2026-12-31
+1 sync
+0 refill Dolo|10
+1 enable Walk the dog|on
+0 unmark Pan|2027-01-01|1230
+0 enable Yoga|off
+1 goal Café, "late"|8
+0 cycleDay 2027-01-01|||
+0 sync
+1 period 2026-12-31
+0 tick Walk the dog|2026-12-31
+0 unmark Pan|2027-01-01|1230
+1 cycleDay 2027-01-01|tired||
+0 total Café, "late"|2026-12-31|12
+0 week Read|3
+0 undo water|2026-12-30
+0 sync
+0 glass 2027-01-01
+0 unmark Pan|2026-12-30|480
+0 tick Yoga|2026-12-31
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Café, "late" 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 knee, "left"
+  2026-12-31 12.0000 1 -
+habit custom Read 10.0000 true false 6 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+habit custom Walk the dog 1.0000 true false 5 weekdays [2, 4, 6] 4
+  2026-12-31 1.0000 1 -
+habit custom Yoga 2500.0000 false false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 8.0000 true false 1 weekdays [2, 4, 6] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 500.0000 2 -
+  2026-12-31 502.5000 3 -
+  2027-01-01 501.0000 3 -
+cycle false
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy
+  2026-12-30 medium ["acne", "tired"] 36.5500 fine
+  2026-12-31 medium ["tired"] - heavy
+  2027-01-01 light ["tired"] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+phone 1
+glass 250.0000 glasses
+habit custom Café, "late" 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 knee, "left"
+  2026-12-31 12.0000 1 -
+habit custom Read 10.0000 true false 6 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+habit custom Walk the dog 1.0000 true false 5 weekdays [2, 4, 6] 4
+  2026-12-31 1.0000 1 -
+habit custom Yoga 2500.0000 false false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 8.0000 true false 1 weekdays [2, 4, 6] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 500.0000 2 -
+  2026-12-31 502.5000 3 -
+  2027-01-01 501.0000 3 -
+cycle false
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy
+  2026-12-30 medium ["acne", "tired"] 36.5500 fine
+  2026-12-31 medium ["tired"] - heavy
+  2027-01-01 light ["tired"] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+story 3
+0 sync
+1 sync
+2 sync
+1 glassML 250
+1 tick Yoga|2026-12-30
+2 steps 2026-11-29|9000
+2 tick Walk the dog|2026-12-31
+2 unarchive Café, "late"
+1 cycleDay 2026-12-30|tired|36.55|heavy
+1 enable Read|on
+1 cycleDay 2027-01-01|tired||fine
+2 enable Read|on
+1 cycleDay 2026-12-30|acne,tired||heavy
+1 sync
+2 undo water|2026-11-29
+1 sync
+0 medicine Pan|10
+2 glass 2026-12-30
+1 sync
+1 sync
+1 skipped Dolo|2027-01-01|1230
+2 undo water|2026-12-30
+1 week Read|3
+2 glass 2026-11-29
+1 tick exercise|2026-12-31
+0 goal Yoga|3
+2 glass 2027-01-01
+0 tick exercise|2026-12-31
+1 course Dolo|7
+1 course Dolo|7
+0 note Yoga|2026-12-31|good
+0 tick exercise|2026-12-30
+1 habit Walk the dog|tick
+0 add water|2026-11-29|250
+2 habit Café, "late"|count
+2 add water|2026-11-29|1
+1 glassML 300
+2 sync
+2 skipped Pan|2026-12-30|1230
+1 unarchive Walk the dog
+1 glassML 300
+1 add Read|2026-11-29|250
+2 cycle off
+1 glassML 300
+2 course Pan|7
+1 sync
+2 goal Yoga|3
+2 note water|2026-12-31|रोज़ 5 km
+0 taken Pan|2026-11-29|480
+2 tick Walk the dog|2026-12-31
+0 tick Walk the dog|2027-01-01
+2 medicine Dolo|10
+2 unmark Dolo|2027-01-01|1230
+1 unarchive Read
+1 undo Yoga|2026-11-29
+1 glass 2026-12-30
+2 glass 2026-12-31
+1 tick Yoga|2027-01-01
+0 tick Yoga|2026-12-31
+0 habit Read|count
+2 noPeriod 2026-12-31
+2 undo water|2026-12-30
+1 note water|2027-01-01|रोज़ 5 km
+2 add Read|2026-12-30|2.5
+1 tick Yoga|2027-01-01
+1 unmark Pan|2026-12-30|480
+1 tick Yoga|2026-12-31
+2 add water|2026-11-29|2.5
+1 glass 2026-11-29
+1 taken Pan|2027-01-01|480
+0 cycle on
+2 steps 2026-11-29|9000
+0 goal Yoga|8
+0 taken Pan|2026-12-31|480
+0 sync
+2 tick Yoga|2026-12-30
+2 course Pan|7
+0 skipped Pan|2026-12-30|1230
+1 glass 2026-12-30
+2 sync
+2 unmark Pan|2027-01-01|1230
+1 note Walk the dog|2026-11-29|good
+1 glass 2027-01-01
+2 cycleDay 2026-12-30|acne,tired|36.55|fine
+0 cycleDay 2026-12-31|tired|36.55|
+2 add water|2026-12-31|2.5
+0 glass 2026-11-29
+0 skipped Pan|2026-11-29|1230
+0 taken Dolo|2026-11-29|1230
+1 glass 2026-11-29
+0 glassML 300
+2 undo Yoga|2026-12-30
+2 tick Walk the dog|2026-12-31
+1 glass 2026-12-31
+0 tick Walk the dog|2027-01-01
+1 tick exercise|2026-12-30
+2 glass 2027-01-01
+2 cycleDay 2026-12-31|||
+0 sync
+0 note exercise|2027-01-01|knee, "left"
+2 glass 2027-01-01
+0 sync
+0 tick Yoga|2026-12-30
+1 glass 2026-12-31
+0 cycleDay 2026-11-29|tired|36.55|fine
+0 note water|2026-11-29|good
+1 sync
+1 sync
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1403.5000 7 good
+  2026-12-30 600.0000 2 -
+  2026-12-31 852.5000 4 रोज़ 5 km
+  2027-01-01 1150.0000 4 रोज़ 5 km
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] 9.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798700480 0.5000
+  2026-11-29 1230 skipped 1798700870 0.0000
+  2026-12-30 1230 skipped 1798700770 0.0000
+  2026-12-31 480 taken 1798700730 0.5000
+cycle true
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - ["acne", "tired"] 36.5500 fine
+  2026-12-31 - ["tired"] 36.5500 -
+  2027-01-01 - ["tired"] - fine
+phone 1
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1403.5000 7 good
+  2026-12-30 600.0000 2 -
+  2026-12-31 852.5000 4 रोज़ 5 km
+  2027-01-01 1150.0000 4 रोज़ 5 km
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] 9.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798700480 0.5000
+  2026-11-29 1230 skipped 1798700870 0.0000
+  2026-12-30 1230 skipped 1798700770 0.0000
+  2026-12-31 480 taken 1798700730 0.5000
+cycle true
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - ["acne", "tired"] 36.5500 fine
+  2026-12-31 - ["tired"] 36.5500 -
+  2027-01-01 - ["tired"] - fine
+phone 2
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1403.5000 7 good
+  2026-12-30 600.0000 2 -
+  2026-12-31 852.5000 4 रोज़ 5 km
+  2027-01-01 1150.0000 4 रोज़ 5 km
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] 9.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798700480 0.5000
+  2026-11-29 1230 skipped 1798700870 0.0000
+  2026-12-30 1230 skipped 1798700770 0.0000
+  2026-12-31 480 taken 1798700730 0.5000
+cycle true
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - ["acne", "tired"] 36.5500 fine
+  2026-12-31 - ["tired"] 36.5500 -
+  2027-01-01 - ["tired"] - fine
+story 2
+0 sync
+1 sync
+1 sync
+1 tick Yoga|2026-12-30
+1 total Read|2026-12-31|5
+0 sync
+1 tick Walk the dog|2026-11-29
+0 goal Read|2500
+0 sync
+0 note water|2026-12-31|
+1 cycleDay 2026-12-30|||fine
+1 archive Read
+1 cycleDay 2026-12-30|||
+0 glass 2026-12-31
+0 skipped Pan|2026-12-30|1230
+0 lose
+0 sync
+0 course Pan|none
+1 sync
+0 medicine Dolo|10
+1 cycleDay 2026-12-30|acne,tired|36.55|
+0 undo water|2026-12-30
+1 restore
+0 cycleDay 2026-12-30|tired||
+1 habit Walk the dog|tick
+0 tick Walk the dog|2026-11-29
+1 restore
+1 total Café, "late"|2027-01-01|0
+1 glass 2026-12-30
+0 enable exercise|off
+0 tick exercise|2026-12-30
+0 restore
+0 sync
+0 cycleDay 2026-12-31||36.55|heavy
+1 total Read|2027-01-01|12
+1 cycleDay 2027-01-01|acne,tired|36.55|heavy
+0 sync
+0 tick Yoga|2026-12-31
+0 delete Read
+0 glass 2026-12-31
+1 unmark Dolo|2027-01-01|1230
+1 refill Pan|10
+1 cycleDay 2026-11-29|acne,tired|36.55|fine
+0 sync
+0 glass 2026-11-29
+1 enable Yoga|on
+1 sync
+1 tick Walk the dog|2026-11-29
+0 glass 2026-12-30
+1 tick Yoga|2026-11-29
+1 total Read|2026-12-31|5
+1 habit Yoga|tick
+1 glass 2026-11-29
+0 total Read|2027-01-01|20
+0 glassML 300
+1 sync
+1 glass 2026-12-30
+0 glass 2026-11-29
+0 cycleDay 2026-12-31||36.55|
+0 goal Café, "late"|3
+1 archive Café, "late"
+0 taken Dolo|2026-12-30|1230
+0 note water|2026-12-30|good
+1 archive Read
+0 sync
+0 tick Walk the dog|2026-12-30
+0 add water|2026-12-31|250
+0 glass 2026-11-29
+1 deleteMedicine Dolo
+0 glass 2026-12-30
+0 tick Walk the dog|2027-01-01
+0 sync
+0 sync
+0 tick exercise|2026-12-31
+1 habit Café, "late"|count
+0 undo Read|2026-12-31
+0 tick Walk the dog|2026-11-29
+1 tick Yoga|2026-11-29
+0 unmark Pan|2026-12-30|480
+1 glass 2026-11-29
+1 taken Dolo|2026-12-31|1230
+0 glass 2026-11-29
+1 undo water|2026-11-29
+1 archive Read
+1 unmark Pan|2026-12-31|480
+0 total Café, "late"|2027-01-01|5
+0 goal Yoga|2500
+0 glass 2026-12-31
+0 tick exercise|2026-12-31
+0 sync
+1 enable Walk the dog|on
+1 undo water|2027-01-01
+0 undo exercise|2026-12-30
+0 backup
+0 tick Walk the dog|2026-12-31
+0 tick Walk the dog|2026-12-31
+0 cycleDay 2026-11-29|||
+0 backup
+0 sync
+1 deleteMedicine Dolo
+0 total Read|2026-12-30|0
+1 undo water|2026-11-29
+1 total Read|2026-11-29|0
+0 habit Read|count
+1 glass 2027-01-01
+0 note water|2026-12-30|good
+0 goal exercise|2500
+0 sync
+0 add Read|2027-01-01|1
+0 undo water|2026-11-29
+0 cycle on
+1 add Read|2026-12-30|250
+1 glass 2026-12-31
+0 glassML 300
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 1.0000 1 -
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit custom Yoga 2500.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+habit exercise Exercise 2500.0000 false false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 850.0000 3 -
+  2026-12-30 1050.0000 4 good
+  2026-12-31 1300.0000 5 -
+  2027-01-01 250.0000 1 -
+cycle true
+  2026-12-30 - ["acne", "tired"] 36.5500 -
+  2026-12-31 - [] 36.5500 -
+  2027-01-01 - ["acne", "tired"] 36.5500 heavy
+phone 1
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 1.0000 1 -
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit custom Yoga 2500.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+habit exercise Exercise 2500.0000 false false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 850.0000 3 -
+  2026-12-30 1050.0000 4 good
+  2026-12-31 1300.0000 5 -
+  2027-01-01 250.0000 1 -
+cycle true
+  2026-12-30 - ["acne", "tired"] 36.5500 -
+  2026-12-31 - [] 36.5500 -
+  2027-01-01 - ["acne", "tired"] 36.5500 heavy
+story 3
+0 sync
+1 sync
+2 sync
+2 older
+0 cycleDay 2026-11-29|acne,tired|36.55|heavy
+0 sync
+0 total Read|2026-12-30|20
+1 restore
+0 note exercise|2026-12-30|slow day
+1 noPeriod 2026-12-31
+1 goal water|8
+1 total Café, "late"|2026-12-31|0
+2 course Dolo|none
+2 rename Walk the dog|Read 2
+2 glass 2026-12-30
+2 sync
+0 tick exercise|2026-11-29
+0 restore
+0 period 2026-12-31
+2 sync
+1 cycleDay 2026-12-31|tired|36.55|fine
+1 tick Walk the dog|2027-01-01
+2 tick Walk the dog|2026-11-29
+2 sync
+0 backup
+1 delete Walk the dog
+1 archive Café, "late"
+2 add Read|2026-12-30|250
+1 undo Café, "late"|2026-12-30
+0 habit Yoga|tick
+1 taken Dolo|2026-12-30|480
+1 sync
+2 glass 2026-11-29
+0 goal Yoga|8
+1 note exercise|2026-12-30|
+2 sync
+0 days Read|2,4,6
+2 cycleDay 2026-12-30|||fine
+1 undo Read|2027-01-01
+1 tick Walk the dog|2026-11-29
+2 cycleDay 2027-01-01|acne,tired|36.55|fine
+1 taken Dolo|2026-12-30|480
+2 glassML 250
+0 glassML 250
+1 sync
+2 sync
+0 goal Walk the dog|2500
+2 glass 2026-11-29
+2 enable exercise|off
+1 undo water|2026-12-31
+0 habit Café, "late"|count
+0 tick Yoga|2026-11-29
+0 taken Pan|2026-11-29|1230
+1 delete Read
+0 taken Dolo|2026-11-29|480
+0 sync
+0 sync
+1 undo water|2026-11-29
+1 medicine Dolo|0.5
+2 course Dolo|7
+1 cycleDay 2026-11-29|acne,tired||fine
+2 skipped Pan|2026-12-30|480
+2 total Café, "late"|2027-01-01|12
+1 taken Pan|2026-12-30|1230
+1 sync
+1 taken Pan|2026-11-29|480
+1 cycleDay 2027-01-01|||fine
+0 glass 2026-12-30
+2 cycle off
+2 backup
+0 tick Yoga|2026-11-29
+0 total Café, "late"|2027-01-01|5
+1 days Walk the dog|2,4,6
+2 unmark Pan|2026-12-30|480
+2 goal water|3
+1 tick exercise|2027-01-01
+2 sync
+2 sync
+1 cycleDay 2026-12-30|||fine
+2 undo Walk the dog|2027-01-01
+0 restore
+0 medicine Pan|0.5
+1 sync
+2 glassML 250
+2 unmark Pan|2026-11-29|480
+2 note Walk the dog|2026-11-29|रोज़ 5 km
+2 deleteMedicine Pan
+2 week water|3
+1 unarchive Café, "late"
+1 tick exercise|2026-12-30
+2 note Yoga|2027-01-01|
+2 tick Walk the dog|2026-12-30
+2 steps 2027-01-01|100
+2 glass 2026-12-30
+1 glass 2027-01-01
+0 glass 2026-11-29
+1 sync
+2 skipped Dolo|2026-11-29|480
+2 goal Café, "late"|2500
+1 habit Read|count
+0 glassML 300
+0 total Café, "late"|2026-12-30|0
+2 cycleDay 2027-01-01|tired|36.55|
+1 undo water|2026-12-30
+0 habit Walk the dog|tick
+2 undo exercise|2026-12-30
+1 steps 2026-12-30|100
+2 noPeriod 2026-12-31
+1 lose
+2 add Read|2026-12-31|2.5
+1 backup
+1 older
+2 steps 2026-12-31|9000
+2 add Read|2026-12-31|250
+1 backup
+2 sync
+1 tick Yoga|2026-11-29
+0 glass 2026-12-31
+2 sync
+2 sync
+0 delete Yoga
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Café, "late" 2500.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 5.0000 1 -
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 slow day
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 500.0000 2 -
+  2026-12-31 300.0000 1 -
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798697372 0.0000
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy/fine
+  2026-12-30 - [] - fine
+  2026-12-31 medium ["tired"] 36.5500 fine
+  2027-01-01 medium [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+phone 1
+glass 300.0000 glasses
+habit custom Café, "late" 2500.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 5.0000 1 -
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 slow day
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 500.0000 2 -
+  2026-12-31 300.0000 1 -
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798697372 0.0000
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy/fine
+  2026-12-30 - [] - fine
+  2026-12-31 medium ["tired"] 36.5500 fine
+  2027-01-01 medium [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+phone 2
+glass 300.0000 glasses
+habit custom Café, "late" 2500.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 5.0000 1 -
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Yoga 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 slow day
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 500.0000 2 -
+  2026-12-31 300.0000 1 -
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 skipped 1798697372 0.0000
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy/fine
+  2026-12-30 - [] - fine
+  2026-12-31 medium ["tired"] 36.5500 fine
+  2027-01-01 medium [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+story 2
+0 sync
+1 sync
+1 glass 2026-12-30
+0 medicine Dolo|0.5
+1 habit Read|count
+0 enable exercise|off
+1 cycle on
+0 sync
+0 sync
+1 tick Walk the dog|2027-01-01
+1 undo Read|2026-11-29
+0 sync
+0 sync
+1 tick exercise|2026-12-31
+0 sync
+0 course Pan|7
+1 tick exercise|2026-12-31
+0 deleteMedicine Pan
+1 add water|2026-11-29|2.5
+1 skipped Dolo|2027-01-01|480
+1 tick Walk the dog|2027-01-01
+0 glass 2026-11-29
+0 glass 2026-11-29
+0 add Read|2026-11-29|2.5
+0 sync
+0 tick Walk the dog|2027-01-01
+1 sync
+1 tick Yoga|2026-12-31
+1 total Café, "late"|2026-11-29|0
+0 unmark Dolo|2027-01-01|1230
+0 note exercise|2026-12-31|good
+1 glassML 250
+1 sync
+1 glassML 300
+0 glass 2026-11-29
+1 sync
+1 medicine Pan|10
+1 skipped Dolo|2027-01-01|480
+1 habit Yoga|tick
+1 total Café, "late"|2027-01-01|12
+1 total Read|2027-01-01|20
+1 cycle on
+1 habit Café, "late"|count
+1 total Read|2026-11-29|5
+0 note Walk the dog|2026-12-30|
+0 sync
+1 habit Walk the dog|tick
+1 glass 2026-11-29
+1 undo water|2027-01-01
+1 skipped Dolo|2026-11-29|1230
+1 sync
+1 sync
+1 period 2026-12-31
+0 skipped Pan|2026-12-31|480
+1 week exercise|3
+0 unmark Pan|2026-12-31|1230
+0 note exercise|2026-12-31|slow day
+0 noPeriod 2026-11-29
+1 sync
+0 unmark Dolo|2026-12-30|480
+0 tick Yoga|2026-11-29
+0 cycle on
+0 sync
+1 glass 2027-01-01
+1 note water|2026-12-31|knee, "left"
+1 sync
+0 tick Yoga|2026-11-29
+0 note Read|2026-12-30|slow day
+1 skipped Pan|2027-01-01|480
+0 delete Walk the dog
+1 sync
+1 course Dolo|none
+0 sync
+1 tick Yoga|2027-01-01
+0 glass 2026-12-31
+1 sync
+1 taken Pan|2026-11-29|1230
+1 unmark Pan|2026-11-29|480
+1 cycle on
+1 deleteMedicine Dolo
+1 goal exercise|3
+0 tick Walk the dog|2027-01-01
+1 sync
+0 week exercise|3
+0 sync
+0 sync
+0 sync
+0 add Read|2027-01-01|2.5
+1 cycleDay 2026-12-30|tired|36.55|heavy
+1 taken Dolo|2026-11-29|480
+1 glassML 300
+0 note Yoga|2026-12-30|
+0 taken Pan|2026-12-31|1230
+0 sync
+0 week Read|3
+0 sync
+0 tick Walk the dog|2026-12-30
+1 goal Read|2500
+0 unmark Pan|2026-12-31|1230
+0 undo water|2026-12-30
+0 sync
+0 sync
+0 glass 2026-11-29
+1 skipped Dolo|2026-12-30|1230
+0 glass 2026-12-31
+1 taken Dolo|2026-12-31|1230
+0 cycle on
+0 tick Walk the dog|2027-01-01
+1 cycleDay 2026-12-30|tired||
+0 tick exercise|2026-12-31
+1 enable Café, "late"|off
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 false false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2500.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 5.0000 1 -
+  2026-12-30 0.0000 0 slow day
+  2027-01-01 22.5000 2 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 3.0000 false false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-31 1.0000 1 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1352.5000 6 -
+  2026-12-31 600.0000 2 knee, "left"
+  2027-01-01 300.0000 1 -
+medicine Pan [480, 1230] 9.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798707961 0.5000
+  2027-01-01 480 skipped 1798707881 0.0000
+cycle true
+  2026-12-30 - ["tired"] - -
+  2026-12-31 medium [] - -
+  2027-01-01 medium [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+phone 1
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 false false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2500.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 5.0000 1 -
+  2026-12-30 0.0000 0 slow day
+  2027-01-01 22.5000 2 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 3.0000 false false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-31 1.0000 1 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1352.5000 6 -
+  2026-12-31 600.0000 2 knee, "left"
+  2027-01-01 300.0000 1 -
+medicine Pan [480, 1230] 9.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798707961 0.5000
+  2027-01-01 480 skipped 1798707881 0.0000
+cycle true
+  2026-12-30 - ["tired"] - -
+  2026-12-31 medium [] - -
+  2027-01-01 medium [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+story 3
+0 sync
+1 sync
+2 sync
+2 cycleDay 2026-12-31||36.55|fine
+0 glass 2026-12-30
+2 tick Walk the dog|2026-12-30
+1 cycleDay 2026-12-31|acne,tired||
+1 sync
+2 medicine Pan|0.5
+1 habit Walk the dog|tick
+2 tick exercise|2027-01-01
+2 sync
+1 glass 2026-12-30
+2 habit Café, "late"|count
+2 enable Yoga|on
+2 goal Yoga|8
+0 tick Walk the dog|2026-12-31
+1 note water|2027-01-01|
+2 sync
+0 undo water|2027-01-01
+0 steps 2026-11-29|9000
+0 sync
+1 sync
+1 skipped Pan|2027-01-01|480
+1 tick exercise|2026-12-30
+1 unarchive Walk the dog
+1 undo water|2026-12-31
+2 unmark Dolo|2026-12-31|1230
+0 taken Dolo|2027-01-01|480
+2 add water|2026-11-29|2.5
+0 note water|2026-11-29|रोज़ 5 km
+1 add water|2026-11-29|2.5
+2 unmark Dolo|2027-01-01|1230
+0 total Read|2027-01-01|20
+1 habit Yoga|tick
+1 undo Café, "late"|2026-11-29
+1 add Read|2026-11-29|1
+0 cycleDay 2027-01-01|acne,tired||heavy
+1 note exercise|2026-11-29|knee, "left"
+2 delete Read
+1 skipped Dolo|2026-12-31|480
+2 cycleDay 2027-01-01|acne,tired||heavy
+1 total Café, "late"|2027-01-01|0
+1 undo water|2026-11-29
+2 sync
+0 tick Yoga|2027-01-01
+0 undo water|2027-01-01
+0 tick Walk the dog|2026-11-29
+2 taken Pan|2026-11-29|1230
+1 skipped Pan|2027-01-01|480
+1 steps 2026-12-30|9000
+1 tick exercise|2026-12-30
+0 sync
+1 goal Yoga|2500
+1 tick Walk the dog|2026-12-31
+0 sync
+2 add Read|2026-11-29|2.5
+2 add water|2026-11-29|2.5
+1 tick Yoga|2026-12-30
+2 total Read|2026-11-29|12
+0 steps 2026-11-29|9000
+0 note Walk the dog|2026-11-29|knee, "left"
+2 glass 2026-12-31
+1 glass 2026-12-30
+1 tick exercise|2026-11-29
+1 cycleDay 2026-12-30|tired|36.55|
+2 cycleDay 2026-12-30|acne,tired||
+2 taken Dolo|2027-01-01|480
+1 glassML 300
+1 tick Walk the dog|2027-01-01
+0 add water|2026-11-29|250
+2 undo water|2026-11-29
+0 cycleDay 2026-11-29||36.55|fine
+0 enable Café, "late"|off
+0 sync
+1 sync
+1 noPeriod 2027-01-01
+2 cycleDay 2026-11-29|acne,tired||fine
+2 enable exercise|off
+1 sync
+0 cycleDay 2026-12-30|||
+2 note exercise|2027-01-01|slow day
+1 taken Pan|2026-12-31|480
+1 note Read|2026-12-30|
+1 note Café, "late"|2026-12-31|रोज़ 5 km
+0 glass 2027-01-01
+1 glass 2026-12-30
+2 goal exercise|3
+0 course Pan|none
+0 glassML 250
+2 add water|2027-01-01|250
+2 sync
+2 sync
+0 cycleDay 2026-12-30||36.55|
+1 undo Yoga|2026-11-29
+1 tick Yoga|2026-12-30
+2 unmark Dolo|2027-01-01|480
+2 undo water|2027-01-01
+0 cycleDay 2026-11-29|acne,tired||fine
+2 glass 2027-01-01
+1 cycle off
+1 medicine Dolo|0.5
+2 total Read|2026-12-31|0
+1 glass 2026-12-30
+2 tick exercise|2026-11-29
+2 tick Walk the dog|2026-11-29
+0 taken Pan|2027-01-01|480
+2 delete Walk the dog
+0 taken Dolo|2027-01-01|480
+2 goal Yoga|3
+1 sync
+2 tick Walk the dog|2026-12-30
+0 undo water|2026-12-30
+1 tick Walk the dog|2026-12-30
+0 tick exercise|2027-01-01
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 false false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+habit custom Yoga 3.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 3.0000 false false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 knee, "left"
+  2027-01-01 0.0000 0 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 252.5000 2 रोज़ 5 km
+  2026-12-30 1100.0000 4 -
+  2026-12-31 250.0000 1 -
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] -0.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798696882 0.5000
+  2026-12-31 480 taken 1798708021 0.5000
+  2027-01-01 480 skipped 1798707431 0.0000
+cycle false
+  2026-11-29 - ["acne", "tired"] - fine
+  2026-12-30 - ["tired"] 36.5500 -
+  2026-12-31 - ["acne", "tired"] 36.5500 fine
+  2027-01-01 - ["acne", "tired"] - heavy
+phone 1
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 false false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+habit custom Yoga 3.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 3.0000 false false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 knee, "left"
+  2027-01-01 0.0000 0 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 252.5000 2 रोज़ 5 km
+  2026-12-30 1100.0000 4 -
+  2026-12-31 250.0000 1 -
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] -0.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798696882 0.5000
+  2026-12-31 480 taken 1798708021 0.5000
+  2027-01-01 480 skipped 1798707431 0.0000
+cycle false
+  2026-11-29 - ["acne", "tired"] - fine
+  2026-12-30 - ["tired"] 36.5500 -
+  2026-12-31 - ["acne", "tired"] 36.5500 fine
+  2027-01-01 - ["acne", "tired"] - heavy
+phone 2
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 false false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+habit custom Yoga 3.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 3.0000 false false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 knee, "left"
+  2027-01-01 0.0000 0 slow day
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 252.5000 2 रोज़ 5 km
+  2026-12-30 1100.0000 4 -
+  2026-12-31 250.0000 1 -
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] -0.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798696882 0.5000
+  2026-12-31 480 taken 1798708021 0.5000
+  2027-01-01 480 skipped 1798707431 0.0000
+cycle false
+  2026-11-29 - ["acne", "tired"] - fine
+  2026-12-30 - ["tired"] 36.5500 -
+  2026-12-31 - ["acne", "tired"] 36.5500 fine
+  2027-01-01 - ["acne", "tired"] - heavy
+story 2
+0 sync
+1 sync
+0 sync
+1 add water|2027-01-01|1
+0 older
+1 glassML 250
+1 sync
+0 glass 2026-12-30
+1 medicine Dolo|0.5
+1 note Yoga|2026-12-31|good
+0 backup
+0 habit Read|count
+1 older
+1 backup
+1 week water|3
+0 tick Walk the dog|2026-12-31
+1 course Pan|7
+0 goal Walk the dog|3
+0 week Café, "late"|3
+1 sync
+1 tick exercise|2026-11-29
+1 unmark Pan|2026-12-31|1230
+1 period 2027-01-01
+0 glass 2027-01-01
+1 refill Pan|10
+1 taken Dolo|2026-12-30|480
+1 tick Walk the dog|2026-11-29
+1 week Yoga|3
+1 undo water|2026-11-29
+1 note exercise|2026-12-30|good
+1 sync
+0 add Read|2026-11-29|250
+1 taken Pan|2026-11-29|480
+1 tick Yoga|2027-01-01
+0 tick Walk the dog|2027-01-01
+1 medicine Pan|0.5
+1 sync
+1 noPeriod 2026-12-31
+0 add Read|2026-12-30|2.5
+0 unmark Pan|2027-01-01|480
+0 total Café, "late"|2026-12-31|12
+1 deleteMedicine Pan
+1 sync
+1 habit Walk the dog|tick
+0 sync
+0 rename Walk the dog|Read 2
+0 tick Yoga|2026-11-29
+0 skipped Pan|2026-11-29|1230
+1 undo water|2026-11-29
+0 cycleDay 2026-12-31|tired||heavy
+0 undo water|2026-12-31
+1 cycle off
+1 glass 2026-12-30
+0 archive Walk the dog
+0 sync
+0 undo water|2027-01-01
+1 sync
+0 backup
+0 sync
+0 glassML 250
+1 noPeriod 2027-01-01
+0 undo exercise|2026-12-31
+1 cycleDay 2026-11-29|tired|36.55|heavy
+1 glass 2027-01-01
+1 glass 2026-12-30
+0 tick exercise|2027-01-01
+0 sync
+0 unmark Pan|2026-11-29|480
+1 note water|2026-12-30|रोज़ 5 km
+0 tick exercise|2026-12-30
+0 sync
+1 sync
+1 sync
+1 backup
+1 unmark Dolo|2026-12-31|480
+1 tick exercise|2026-11-29
+1 glass 2026-12-30
+1 glass 2026-12-30
+0 tick exercise|2026-11-29
+1 glassML 250
+0 note Yoga|2026-12-31|good
+0 refill Pan|10
+1 taken Pan|2026-12-30|1230
+1 unmark Pan|2027-01-01|1230
+0 tick Walk the dog|2026-11-29
+1 undo water|2026-11-29
+0 tick exercise|2026-11-29
+1 goal Yoga|2500
+0 note Yoga|2026-12-30|रोज़ 5 km
+0 undo water|2026-11-29
+0 tick exercise|2026-12-31
+1 total Read|2026-11-29|5
+0 taken Pan|2026-12-30|480
+1 glass 2027-01-01
+1 taken Pan|2026-12-30|1230
+1 note Café, "late"|2027-01-01|good
+0 glass 2026-11-29
+0 tick Walk the dog|2026-12-30
+0 undo water|2027-01-01
+1 lose
+1 cycleDay 2026-12-30|tired||heavy
+0 unmark Pan|2027-01-01|480
+1 goal Read|2500
+0 skipped Pan|2027-01-01|1230
+0 note water|2026-12-30|
+1 sync
+0 sync
+0 goal Read|8
+0 sync
+1 noPeriod 2026-12-31
+1 skipped Pan|2027-01-01|480
+0 tick Yoga|2027-01-01
+0 taken Dolo|2026-11-29|480
+0 sync
+1 note Yoga|2026-12-31|
+1 glass 2026-12-31
+0 older
+0 sync
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Read 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 5.0000 1 -
+  2026-12-30 2.5000 1 -
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 250.0000 1 -
+  2026-12-30 1250.0000 5 रोज़ 5 km
+  2026-12-31 250.0000 1 -
+  2027-01-01 500.0000 2 -
+medicine Dolo [480, 1230] 0.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798701120 0.0000
+  2026-12-30 480 taken 1798707451 0.5000
+cycle false
+  2026-11-29 - ["tired"] 36.5500 heavy
+  2026-12-30 - ["tired"] - heavy
+  2026-12-31 - ["tired"] - heavy
+phone 1
+glass 250.0000 glasses
+habit custom Read 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 5.0000 1 -
+  2026-12-30 2.5000 1 -
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-11-29 250.0000 1 -
+  2026-12-30 1250.0000 5 रोज़ 5 km
+  2026-12-31 250.0000 1 -
+  2027-01-01 500.0000 2 -
+medicine Dolo [480, 1230] 0.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798701120 0.0000
+  2026-12-30 480 taken 1798707451 0.5000
+cycle false
+  2026-11-29 - ["tired"] 36.5500 heavy
+  2026-12-30 - ["tired"] - heavy
+  2026-12-31 - ["tired"] - heavy
+story 3
+0 sync
+1 sync
+2 sync
+2 tick Yoga|2026-12-30
+1 habit Café, "late"|count
+0 habit Yoga|tick
+2 total Read|2026-11-29|20
+2 taken Pan|2026-12-31|480
+2 cycleDay 2026-11-29|tired||fine
+0 skipped Dolo|2027-01-01|480
+1 restore
+1 week exercise|3
+2 add Read|2027-01-01|250
+2 note Café, "late"|2026-12-31|good
+0 tick exercise|2026-12-31
+1 note exercise|2026-12-30|रोज़ 5 km
+0 note Café, "late"|2026-11-29|knee, "left"
+1 cycleDay 2026-12-30|tired||
+1 sync
+2 tick Yoga|2026-12-31
+2 habit Read|count
+1 cycleDay 2026-12-31|tired||fine
+0 note Walk the dog|2026-12-30|good
+0 lose
+0 restore
+2 goal Yoga|2500
+1 cycleDay 2026-11-29|tired||
+1 glass 2026-12-31
+1 undo water|2026-12-30
+2 undo water|2027-01-01
+0 tick Walk the dog|2026-11-29
+0 undo water|2026-12-30
+1 glass 2027-01-01
+2 lose
+0 backup
+0 tick Yoga|2027-01-01
+1 sync
+2 unmark Dolo|2026-12-31|480
+0 medicine Pan|10
+1 tick Walk the dog|2026-12-30
+1 sync
+2 undo water|2026-12-31
+1 taken Dolo|2026-12-30|1230
+0 undo Café, "late"|2027-01-01
+0 tick exercise|2026-12-31
+2 cycleDay 2026-12-31|tired||
+2 tick Yoga|2026-12-30
+1 cycleDay 2026-11-29|tired|36.55|
+2 enable Yoga|off
+1 tick Walk the dog|2026-11-29
+1 sync
+1 period 2027-01-01
+0 add water|2026-12-31|250
+0 sync
+0 backup
+0 delete Read
+2 glass 2026-12-31
+2 cycleDay 2026-12-30|acne,tired|36.55|fine
+2 goal Walk the dog|8
+1 glass 2026-12-30
+0 tick Walk the dog|2026-11-29
+0 sync
+1 cycleDay 2026-12-30|||fine
+0 tick Yoga|2026-12-31
+2 note Read|2026-12-30|slow day
+0 total Read|2026-11-29|12
+0 noPeriod 2026-11-29
+2 undo Walk the dog|2026-11-29
+2 glassML 250
+2 course Dolo|7
+1 restore
+0 rename Café, "late"|Read 2
+0 glass 2027-01-01
+0 note Read|2026-12-31|रोज़ 5 km
+2 total Read|2026-12-31|0
+2 taken Pan|2026-11-29|480
+1 unarchive Café, "late"
+1 deleteMedicine Pan
+0 tick Walk the dog|2026-12-31
+0 note Read|2026-11-29|slow day
+0 undo Café, "late"|2026-12-31
+1 backup
+1 total Café, "late"|2026-11-29|0
+2 sync
+1 sync
+2 glass 2026-12-31
+0 steps 2026-12-30|9000
+0 cycleDay 2027-01-01||36.55|fine
+1 undo water|2026-12-31
+1 backup
+0 note Read|2027-01-01|knee, "left"
+1 total Café, "late"|2026-12-30|0
+0 sync
+2 tick Yoga|2026-12-31
+2 refill Dolo|10
+2 cycleDay 2027-01-01|acne,tired||
+2 sync
+0 sync
+1 undo water|2026-12-31
+0 tick Yoga|2027-01-01
+0 sync
+1 undo water|2026-12-31
+1 undo water|2026-11-29
+2 undo water|2026-12-31
+2 cycleDay 2026-11-29|tired|36.55|fine
+1 tick exercise|2027-01-01
+0 note Café, "late"|2026-12-30|slow day
+0 add water|2026-12-31|1
+1 undo exercise|2027-01-01
+1 skipped Dolo|2026-12-30|480
+1 note exercise|2026-12-31|रोज़ 5 km
+2 sync
+1 note Café, "late"|2027-01-01|slow day
+1 sync
+0 sync
+2 course Pan|none
+2 undo Read|2026-11-29
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+  2027-01-01 0.0000 0 slow day/knee, "left"
+habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-30 0.0000 0 रोज़ 5 km
+  2026-12-31 1.0000 1 रोज़ 5 km
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 250.0000 1 -
+  2026-12-31 251.0000 2 -
+  2027-01-01 500.0000 2 -
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - [] 36.5500 fine
+  2026-12-31 - ["tired"] - fine
+  2027-01-01 medium ["acne", "tired"] 36.5500 fine
+  2027-01-02 medium [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+  2027-01-05 light [] - -
+phone 1
+glass 250.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+  2027-01-01 0.0000 0 slow day/knee, "left"
+habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-30 0.0000 0 रोज़ 5 km
+  2026-12-31 1.0000 1 रोज़ 5 km
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 250.0000 1 -
+  2026-12-31 251.0000 2 -
+  2027-01-01 500.0000 2 -
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - [] 36.5500 fine
+  2026-12-31 - ["tired"] - fine
+  2027-01-01 medium ["acne", "tired"] 36.5500 fine
+  2027-01-02 medium [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+  2027-01-05 light [] - -
+phone 2
+glass 250.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 रोज़ 5 km
+  2027-01-01 0.0000 0 slow day/knee, "left"
+habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-30 0.0000 0 रोज़ 5 km
+  2026-12-31 1.0000 1 रोज़ 5 km
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 250.0000 1 -
+  2026-12-31 251.0000 2 -
+  2027-01-01 500.0000 2 -
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - [] 36.5500 fine
+  2026-12-31 - ["tired"] - fine
+  2027-01-01 medium ["acne", "tired"] 36.5500 fine
+  2027-01-02 medium [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+  2027-01-05 light [] - -
+story 2
+0 sync
+1 sync
+0 unmark Pan|2026-12-30|480
+0 glass 2026-12-30
+1 note Café, "late"|2026-11-29|knee, "left"
+1 unmark Pan|2026-12-31|1230
+0 total Read|2026-11-29|5
+1 cycleDay 2027-01-01|acne,tired||
+0 refill Dolo|10
+0 glass 2026-11-29
+1 sync
+0 habit Yoga|tick
+1 sync
+0 deleteMedicine Dolo
+1 add Read|2027-01-01|1
+1 glassML 250
+0 habit Walk the dog|tick
+1 goal Yoga|3
+1 glassML 300
+0 sync
+0 note Yoga|2026-12-31|knee, "left"
+0 total Café, "late"|2026-11-29|5
+1 sync
+0 glass 2026-12-30
+1 noPeriod 2026-12-30
+0 sync
+1 note water|2027-01-01|slow day
+1 steps 2026-12-30|100
+1 sync
+1 sync
+0 medicine Dolo|10
+1 glass 2027-01-01
+0 habit Café, "late"|count
+1 tick Yoga|2026-12-31
+1 taken Pan|2026-11-29|1230
+0 glass 2026-12-30
+0 glassML 300
+1 habit Read|count
+1 tick Yoga|2026-12-31
+1 undo Read|2026-11-29
+0 taken Pan|2026-12-30|480
+1 tick exercise|2026-12-31
+0 tick Walk the dog|2026-12-31
+1 tick Yoga|2026-12-30
+0 note water|2026-12-30|
+1 sync
+1 note exercise|2027-01-01|good
+0 sync
+0 sync
+0 course Pan|7
+0 total Read|2027-01-01|5
+1 glass 2026-11-29
+1 cycle on
+1 glass 2027-01-01
+0 total Café, "late"|2027-01-01|5
+1 goal Café, "late"|2500
+0 undo exercise|2026-12-31
+1 note water|2027-01-01|
+0 sync
+0 sync
+0 taken Dolo|2026-11-29|1230
+0 tick Walk the dog|2026-12-30
+1 note Read|2026-11-29|knee, "left"
+1 tick exercise|2026-11-29
+0 tick Yoga|2026-12-30
+1 cycleDay 2026-12-31||36.55|fine
+1 medicine Pan|10
+1 cycleDay 2027-01-01||36.55|fine
+0 goal water|3
+0 glass 2026-11-29
+0 undo Café, "late"|2026-12-30
+0 undo water|2027-01-01
+1 tick Walk the dog|2026-12-30
+1 glass 2027-01-01
+1 days water|2,4,6
+1 note Walk the dog|2026-12-31|
+1 undo water|2026-12-30
+1 goal exercise|8
+0 period 2027-01-01
+1 refill Dolo|10
+1 glass 2027-01-01
+0 cycleDay 2026-12-31|tired|36.55|fine
+1 steps 2026-12-30|9000
+0 glass 2026-11-29
+1 glass 2026-11-29
+0 add water|2026-12-31|1
+1 tick exercise|2027-01-01
+1 tick exercise|2026-11-29
+1 total Café, "late"|2026-12-30|0
+0 cycleDay 2027-01-01||36.55|heavy
+0 sync
+1 sync
+1 goal Walk the dog|8
+1 note Read|2026-12-30|
+1 tick Yoga|2027-01-01
+1 enable exercise|on
+1 sync
+0 goal exercise|8
+0 tick Walk the dog|2026-12-31
+0 cycleDay 2026-11-29||36.55|fine
+0 enable exercise|on
+1 delete Yoga
+0 cycleDay 2027-01-01|||fine
+1 cycleDay 2026-11-29|acne,tired|36.55|heavy
+0 total Café, "late"|2026-12-30|0
+1 note Yoga|2026-11-29|रोज़ 5 km
+0 undo Café, "late"|2026-12-30
+1 total Read|2026-12-31|20
+0 sync
+0 skipped Pan|2026-11-29|1230
+0 sync
+1 tick Yoga|2026-12-31
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 5.0000 1 -
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 knee, "left"
+  2026-12-31 20.0000 1 -
+  2027-01-01 5.0000 1 -
+habit custom Walk the dog 8.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+habit exercise Exercise 8.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 1.0000 1 good
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 true false 2 weekdays [2, 4, 6] 4
+  2026-11-29 1450.0000 5 -
+  2026-12-30 550.0000 2 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 900.0000 3 -
+medicine Dolo [480, 1230] 9.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798700600 0.5000
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 skipped 1798701090 0.0000
+cycle true
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy/fine
+  2026-12-31 - ["tired"] 36.5500 fine
+  2027-01-01 medium [] 36.5500 fine
+  2027-01-02 medium [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+  2027-01-05 light [] - -
+phone 1
+glass 300.0000 glasses
+habit custom Café, "late" 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 5.0000 1 -
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 knee, "left"
+  2026-12-31 20.0000 1 -
+  2027-01-01 5.0000 1 -
+habit custom Walk the dog 8.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 -
+habit exercise Exercise 8.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 1.0000 1 good
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 true false 2 weekdays [2, 4, 6] 4
+  2026-11-29 1450.0000 5 -
+  2026-12-30 550.0000 2 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 900.0000 3 -
+medicine Dolo [480, 1230] 9.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798700600 0.5000
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 skipped 1798701090 0.0000
+cycle true
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy/fine
+  2026-12-31 - ["tired"] 36.5500 fine
+  2027-01-01 medium [] 36.5500 fine
+  2027-01-02 medium [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+  2027-01-05 light [] - -
+story 3
+0 sync
+1 sync
+2 sync
+2 taken Dolo|2026-12-31|1230
+1 skipped Dolo|2026-12-30|1230
+2 refill Dolo|10
+0 tick Yoga|2026-11-29
+0 goal Yoga|3
+1 sync
+2 glass 2026-12-30
+0 taken Pan|2027-01-01|1230
+0 goal Yoga|3
+2 sync
+2 tick exercise|2027-01-01
+0 skipped Pan|2027-01-01|480
+2 note water|2027-01-01|slow day
+2 medicine Dolo|10
+1 cycleDay 2026-11-29|tired||heavy
+2 habit Read|count
+0 unmark Dolo|2027-01-01|1230
+2 unmark Pan|2026-12-31|480
+0 sync
+0 add water|2026-12-31|1
+1 sync
+2 note exercise|2026-12-31|रोज़ 5 km
+0 sync
+2 note Read|2026-12-31|knee, "left"
+2 habit Café, "late"|count
+0 sync
+0 tick exercise|2027-01-01
+0 sync
+0 days water|2,4,6
+1 habit Yoga|tick
+0 unmark Pan|2026-12-31|1230
+1 undo water|2026-12-30
+1 enable Walk the dog|on
+0 sync
+1 sync
+2 goal exercise|3
+2 cycleDay 2026-12-30|tired|36.55|
+2 week Yoga|3
+2 cycleDay 2026-11-29||36.55|fine
+1 refill Dolo|10
+0 medicine Pan|none
+0 undo Café, "late"|2026-11-29
+0 sync
+0 taken Dolo|2026-11-29|480
+1 glass 2026-11-29
+2 unmark Dolo|2027-01-01|1230
+0 noPeriod 2027-01-01
+0 noPeriod 2026-12-30
+1 cycleDay 2026-11-29|||
+2 glass 2026-11-29
+0 undo water|2026-12-30
+0 glass 2026-12-30
+1 glass 2026-12-30
+1 glassML 300
+2 taken Dolo|2026-12-30|480
+2 course Pan|none
+2 refill Dolo|10
+2 sync
+2 noPeriod 2027-01-01
+2 sync
+1 tick Yoga|2027-01-01
+1 tick exercise|2026-12-31
+2 add water|2026-12-31|250
+2 glass 2027-01-01
+2 sync
+2 taken Pan|2026-11-29|1230
+2 add water|2026-12-31|1
+1 note exercise|2026-12-30|slow day
+2 glass 2026-12-30
+1 glassML 300
+1 note Read|2026-12-30|slow day
+1 goal Read|8
+2 sync
+0 glass 2026-11-29
+0 course Dolo|none
+1 add Read|2026-12-31|2.5
+0 skipped Pan|2026-12-31|1230
+1 sync
+2 tick exercise|2027-01-01
+0 sync
+2 note exercise|2026-12-31|रोज़ 5 km
+2 cycle off
+2 total Read|2026-11-29|12
+1 note exercise|2026-12-30|
+1 sync
+2 taken Pan|2027-01-01|480
+1 add water|2026-12-31|1
+2 note Walk the dog|2027-01-01|slow day
+2 archive Café, "late"
+0 course Dolo|none
+1 sync
+2 undo water|2027-01-01
+2 glass 2027-01-01
+2 glass 2026-12-31
+1 cycleDay 2026-11-29|tired|36.55|fine
+1 goal Café, "late"|2500
+1 sync
+0 total Read|2026-12-31|12
+2 note Café, "late"|2026-11-29|
+0 note Café, "late"|2026-12-31|रोज़ 5 km
+1 steps 2027-01-01|9000
+0 unmark Pan|2027-01-01|1230
+0 sync
+1 note Walk the dog|2026-12-30|रोज़ 5 km
+0 total Café, "late"|2027-01-01|20
+1 delete Café, "late"
+1 note Café, "late"|2026-12-31|slow day
+1 undo water|2026-11-29
+1 sync
+0 sync
+2 sync
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 12.0000 1 -
+  2026-12-31 12.0000 1 knee, "left"
+habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 3.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 रोज़ 5 km
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 weekdays [2, 4, 6] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 750.0000 3 -
+  2026-12-31 503.0000 5 -
+  2027-01-01 250.0000 1 slow day
+medicine Dolo [480, 1230] 19.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 480 taken 1798696972 0.5000
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798697082 0.0000
+  2026-12-31 1230 skipped 1798700790 0.0000
+  2027-01-01 480 taken 1798697282 0.0000
+cycle false
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - ["tired"] 36.5500 -
+phone 1
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 12.0000 1 -
+  2026-12-31 12.0000 1 knee, "left"
+habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 3.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 रोज़ 5 km
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 weekdays [2, 4, 6] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 750.0000 3 -
+  2026-12-31 503.0000 5 -
+  2027-01-01 250.0000 1 slow day
+medicine Dolo [480, 1230] 19.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 480 taken 1798696972 0.5000
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798697082 0.0000
+  2026-12-31 1230 skipped 1798700790 0.0000
+  2027-01-01 480 taken 1798697282 0.0000
+cycle false
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - ["tired"] 36.5500 -
+phone 2
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 12.0000 1 -
+  2026-12-31 12.0000 1 knee, "left"
+habit custom Yoga 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 3.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 रोज़ 5 km
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 weekdays [2, 4, 6] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 750.0000 3 -
+  2026-12-31 503.0000 5 -
+  2027-01-01 250.0000 1 slow day
+medicine Dolo [480, 1230] 19.5000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 480 taken 1798696972 0.5000
+medicine Pan [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 1230 taken 1798697082 0.0000
+  2026-12-31 1230 skipped 1798700790 0.0000
+  2027-01-01 480 taken 1798697282 0.0000
+cycle false
+  2026-11-29 - ["tired"] 36.5500 fine
+  2026-12-30 - ["tired"] 36.5500 -
+story 2
+0 sync
+1 sync
+1 steps 2027-01-01|100
+1 cycleDay 2027-01-01|||
+0 total Café, "late"|2026-12-30|0
+0 cycleDay 2027-01-01|tired|36.55|
+1 note Read|2027-01-01|knee, "left"
+0 tick Walk the dog|2027-01-01
+1 unmark Dolo|2026-11-29|480
+0 undo exercise|2027-01-01
+1 tick Walk the dog|2027-01-01
+1 cycleDay 2027-01-01||36.55|fine
+0 steps 2026-11-29|100
+1 goal water|3
+1 sync
+1 unmark Pan|2026-11-29|1230
+0 goal water|2500
+1 add Read|2026-12-30|2.5
+0 sync
+0 sync
+1 glass 2026-11-29
+0 restore
+1 habit Read|count
+0 tick exercise|2026-12-31
+1 note Café, "late"|2027-01-01|slow day
+1 goal Walk the dog|8
+1 glass 2026-12-31
+1 medicine Pan|10
+0 undo water|2026-12-31
+0 glass 2026-11-29
+0 habit Café, "late"|count
+1 refill Pan|10
+0 total Café, "late"|2026-12-31|0
+1 cycle on
+1 goal exercise|2500
+0 tick Yoga|2026-12-31
+0 sync
+1 sync
+1 sync
+0 rename Café, "late"|Read 2
+1 note water|2026-12-31|
+1 noPeriod 2026-11-29
+1 tick exercise|2026-12-30
+0 note Café, "late"|2027-01-01|रोज़ 5 km
+1 undo water|2026-12-31
+1 undo water|2027-01-01
+0 glass 2026-12-31
+0 unmark Pan|2026-11-29|1230
+0 sync
+1 cycleDay 2027-01-01|||heavy
+0 cycleDay 2026-11-29|acne,tired||heavy
+0 goal Read|2500
+0 unmark Pan|2026-12-30|1230
+0 sync
+1 taken Pan|2026-12-31|1230
+0 goal exercise|8
+1 glass 2026-12-30
+0 refill Pan|10
+0 sync
+1 add water|2026-12-30|2.5
+1 restore
+0 cycleDay 2026-12-30|tired||heavy
+0 cycle off
+1 tick Yoga|2026-12-31
+0 sync
+0 cycle off
+1 tick Walk the dog|2026-11-29
+0 taken Pan|2026-12-31|480
+0 sync
+0 taken Pan|2026-12-31|480
+0 course Pan|7
+1 taken Dolo|2026-12-30|480
+0 note Café, "late"|2026-12-31|रोज़ 5 km
+1 note Walk the dog|2027-01-01|knee, "left"
+1 lose
+0 goal Walk the dog|3
+1 habit Walk the dog|tick
+0 note exercise|2026-12-30|good
+0 taken Pan|2026-12-30|1230
+0 note water|2026-12-30|good
+0 undo water|2026-12-31
+1 sync
+1 cycleDay 2026-12-31|tired||heavy
+0 sync
+0 cycleDay 2026-12-31|acne,tired||
+0 sync
+0 total Café, "late"|2027-01-01|5
+0 undo water|2026-12-30
+1 backup
+1 taken Pan|2026-11-29|480
+1 lose
+1 glass 2027-01-01
+0 taken Dolo|2026-12-31|480
+0 habit Yoga|tick
+0 medicine Dolo|none
+0 sync
+0 sync
+0 tick Walk the dog|2026-12-31
+0 noPeriod 2026-12-31
+0 note Read|2026-12-31|good
+0 glass 2026-12-31
+1 undo water|2027-01-01
+1 skipped Pan|2026-11-29|1230
+1 note Yoga|2026-11-29|slow day
+1 taken Dolo|2026-12-30|480
+0 tick exercise|2026-12-30
+0 sync
+0 note exercise|2027-01-01|knee, "left"
+1 restore
+1 note Yoga|2027-01-01|रोज़ 5 km
+0 backup
+0 backup
+0 glass 2027-01-01
+1 restore
+0 older
+1 glass 2026-12-31
+0 skipped Dolo|2026-12-30|480
+1 sync
+0 unmark Pan|2027-01-01|480
+0 taken Pan|2026-12-30|1230
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2 2500.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 good
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 8.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 252.5000 2 good
+  2026-12-31 750.0000 3 -
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 480 skipped 1798701160 0.0000
+medicine Pan [480, 1230] 28.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798708091 0.5000
+  2026-12-30 1230 taken 1798700780 0.5000
+  2026-12-31 480 taken 1798700670 0.5000
+  2026-12-31 1230 taken 1798707741 0.5000
+cycle false
+  2026-11-29 - ["acne", "tired"] - heavy
+  2026-12-30 - ["tired"] - heavy
+  2026-12-31 - ["tired"] - heavy
+  2027-01-01 - [] - heavy
+phone 1
+glass 250.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Read 2 2500.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 good
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 8.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 252.5000 2 good
+  2026-12-31 750.0000 3 -
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] - - [1, 2, 3, 4, 5, 6, 7]
+  2026-12-30 480 skipped 1798701160 0.0000
+medicine Pan [480, 1230] 28.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798708091 0.5000
+  2026-12-30 1230 taken 1798700780 0.5000
+  2026-12-31 480 taken 1798700670 0.5000
+  2026-12-31 1230 taken 1798707741 0.5000
+cycle false
+  2026-11-29 - ["acne", "tired"] - heavy
+  2026-12-30 - ["tired"] - heavy
+  2026-12-31 - ["tired"] - heavy
+  2027-01-01 - [] - heavy
+story 3
+0 sync
+1 sync
+2 sync
+2 medicine Dolo|none
+2 note Walk the dog|2026-12-30|slow day
+1 glassML 300
+0 archive Café, "late"
+0 note water|2026-11-29|knee, "left"
+0 total Read|2026-11-29|12
+2 course Dolo|none
+0 backup
+2 restore
+0 restore
+0 habit Café, "late"|count
+1 sync
+1 sync
+1 enable Café, "late"|off
+2 lose
+2 tick exercise|2026-11-29
+0 backup
+0 goal water|3
+2 glass 2026-11-29
+2 lose
+2 note exercise|2026-12-31|good
+2 tick Yoga|2026-11-29
+2 backup
+2 cycleDay 2026-12-31|tired|36.55|heavy
+2 sync
+0 note exercise|2027-01-01|good
+0 taken Pan|2026-12-31|480
+2 restore
+1 glass 2027-01-01
+2 glass 2026-11-29
+2 sync
+0 sync
+1 glassML 250
+0 sync
+0 note Read|2026-11-29|good
+1 glass 2026-12-30
+1 sync
+1 glass 2026-12-31
+2 glass 2026-12-31
+2 sync
+1 glass 2026-12-30
+0 unmark Pan|2027-01-01|1230
+1 taken Dolo|2026-11-29|480
+1 note exercise|2026-12-31|रोज़ 5 km
+0 course Pan|7
+0 sync
+1 note Café, "late"|2027-01-01|good
+1 sync
+0 habit Read|count
+1 older
+1 note Read|2026-12-30|slow day
+0 backup
+2 add water|2026-11-29|1
+2 week Café, "late"|3
+1 unmark Pan|2026-11-29|480
+0 week Yoga|3
+0 cycleDay 2026-12-31|acne,tired|36.55|
+0 glass 2026-12-30
+1 days Walk the dog|2,4,6
+1 skipped Pan|2026-12-31|1230
+0 taken Dolo|2026-11-29|480
+2 goal Walk the dog|2500
+2 tick exercise|2027-01-01
+2 glass 2027-01-01
+1 cycleDay 2026-11-29|tired||heavy
+0 goal exercise|2500
+1 backup
+1 sync
+2 sync
+0 glass 2026-12-30
+2 total Read|2027-01-01|20
+0 tick exercise|2026-12-31
+0 glass 2026-12-30
+1 tick Walk the dog|2026-11-29
+0 restore
+2 sync
+1 skipped Pan|2026-12-30|1230
+1 cycleDay 2026-12-31|||
+1 period 2026-11-29
+1 deleteMedicine Pan
+0 sync
+2 total Read|2027-01-01|12
+1 undo water|2026-12-30
+0 sync
+0 goal exercise|3
+0 sync
+1 sync
+1 taken Pan|2026-12-31|480
+2 undo Café, "late"|2026-12-30
+1 cycleDay 2026-11-29||36.55|
+0 tick exercise|2026-12-31
+0 taken Pan|2026-11-29|480
+2 unarchive Read
+1 sync
+0 sync
+2 undo water|2026-12-30
+1 lose
+1 cycleDay 2026-12-31|tired||
+1 taken Pan|2026-12-31|1230
+1 sync
+1 cycleDay 2026-11-29|||heavy
+2 lose
+2 glass 2026-11-29
+2 noPeriod 2026-11-29
+0 refill Dolo|10
+1 undo water|2026-12-30
+0 tick exercise|2027-01-01
+1 undo Read|2026-12-31
+0 sync
+0 undo water|2026-12-31
+0 taken Pan|2026-12-31|1230
+2 sync
+0 week Café, "late"|3
+2 tick Yoga|2026-12-30
+1 cycle on
+0 backup
+0 total Café, "late"|2026-12-30|20
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-30 20.0000 1 -
+  2027-01-01 0.0000 0 good
+habit custom Read 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 3.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-31 0.0000 0 रोज़ 5 km/good
+  2027-01-01 0.0000 0 good
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 751.0000 4 knee, "left"
+  2026-12-30 750.0000 3 -
+  2026-12-31 250.0000 1 -
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798707651 0.0000
+cycle true
+  2026-11-29 medium [] - heavy
+  2026-11-30 medium [] - -
+  2026-12-01 light [] - -
+  2026-12-02 light [] - -
+  2026-12-03 light [] - -
+  2026-12-31 - [] - heavy
+phone 1
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-30 20.0000 1 -
+  2027-01-01 0.0000 0 good
+habit custom Read 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 3.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-31 0.0000 0 रोज़ 5 km/good
+  2027-01-01 0.0000 0 good
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 751.0000 4 knee, "left"
+  2026-12-30 750.0000 3 -
+  2026-12-31 250.0000 1 -
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798707651 0.0000
+cycle true
+  2026-11-29 medium [] - heavy
+  2026-11-30 medium [] - -
+  2026-12-01 light [] - -
+  2026-12-02 light [] - -
+  2026-12-03 light [] - -
+  2026-12-31 - [] - heavy
+phone 2
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 4 perWeek [1, 2, 3, 4, 5, 6, 7] 3
+  2026-12-30 20.0000 1 -
+  2027-01-01 0.0000 0 good
+habit custom Read 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 3.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-31 0.0000 0 रोज़ 5 km/good
+  2027-01-01 0.0000 0 good
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 3.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 751.0000 4 knee, "left"
+  2026-12-30 750.0000 3 -
+  2026-12-31 250.0000 1 -
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798707651 0.0000
+cycle true
+  2026-11-29 medium [] - heavy
+  2026-11-30 medium [] - -
+  2026-12-01 light [] - -
+  2026-12-02 light [] - -
+  2026-12-03 light [] - -
+  2026-12-31 - [] - heavy
+story 2
+0 sync
+1 sync
+1 unmark Pan|2027-01-01|1230
+1 goal Yoga|2500
+1 tick Walk the dog|2026-12-30
+1 archive Café, "late"
+0 note water|2026-12-31|knee, "left"
+0 sync
+1 total Read|2027-01-01|20
+1 sync
+0 sync
+1 goal Walk the dog|8
+1 goal water|2500
+1 sync
+1 skipped Dolo|2027-01-01|1230
+0 cycleDay 2027-01-01|tired|36.55|
+1 note Read|2026-11-29|
+1 total Read|2026-11-29|0
+1 steps 2026-12-31|100
+0 tick Yoga|2026-12-31
+1 sync
+1 delete Café, "late"
+1 cycleDay 2026-12-31|||heavy
+0 habit Walk the dog|tick
+1 tick exercise|2026-12-30
+0 habit Yoga|tick
+1 glass 2026-11-29
+0 glassML 250
+1 undo water|2026-12-30
+1 note Yoga|2026-12-30|knee, "left"
+1 sync
+0 cycleDay 2026-12-30|acne,tired|36.55|
+1 glassML 300
+1 cycleDay 2026-12-30||36.55|fine
+1 sync
+1 undo water|2026-12-30
+1 goal Yoga|8
+1 glass 2027-01-01
+0 note exercise|2027-01-01|slow day
+0 steps 2026-12-30|100
+1 skipped Dolo|2027-01-01|1230
+0 tick Yoga|2026-11-29
+1 glass 2027-01-01
+1 tick exercise|2026-11-29
+1 cycleDay 2026-11-29|acne,tired||fine
+0 goal water|2500
+1 glass 2027-01-01
+1 glass 2026-12-30
+1 skipped Pan|2027-01-01|480
+0 cycleDay 2026-12-31|acne,tired|36.55|heavy
+0 glass 2026-12-30
+0 goal Yoga|2500
+0 taken Dolo|2026-12-31|480
+0 total Read|2026-12-30|20
+1 tick Walk the dog|2027-01-01
+1 noPeriod 2026-11-29
+0 tick Walk the dog|2026-12-31
+0 tick exercise|2026-12-31
+0 sync
+0 undo water|2026-11-29
+0 note Yoga|2026-12-30|knee, "left"
+0 unmark Dolo|2026-12-31|1230
+1 unmark Pan|2026-12-30|1230
+0 days water|2,4,6
+1 sync
+1 sync
+0 cycleDay 2026-12-31|acne,tired||fine
+1 tick Walk the dog|2026-11-29
+1 sync
+1 glass 2027-01-01
+0 habit Read|count
+0 steps 2026-12-30|100
+0 sync
+0 undo water|2026-12-31
+0 unmark Pan|2026-12-31|1230
+1 note Yoga|2026-12-31|slow day
+0 add Read|2026-12-31|1
+0 period 2026-12-31
+1 enable water|off
+0 habit Café, "late"|count
+0 delete Yoga
+0 taken Pan|2026-12-31|1230
+1 goal Yoga|2500
+1 unmark Dolo|2026-12-30|480
+0 taken Dolo|2026-12-30|1230
+1 cycleDay 2026-11-29|||fine
+1 delete Yoga
+1 cycleDay 2026-12-31|||heavy
+1 undo Yoga|2026-11-29
+0 note exercise|2027-01-01|knee, "left"
+1 skipped Pan|2026-12-30|480
+1 note water|2026-12-30|रोज़ 5 km
+1 undo Read|2027-01-01
+0 sync
+1 cycleDay 2026-11-29|acne,tired||
+0 glass 2026-12-30
+1 sync
+0 glass 2026-11-29
+1 tick Walk the dog|2027-01-01
+0 tick Yoga|2027-01-01
+0 cycleDay 2026-12-31|acne,tired|36.55|fine
+0 sync
+1 goal Walk the dog|2500
+0 note Café, "late"|2026-12-30|knee, "left"
+0 sync
+0 note exercise|2026-12-30|good
+1 glass 2026-12-31
+1 glassML 250
+0 tick Yoga|2027-01-01
+0 goal Yoga|2500
+1 goal Yoga|3
+0 undo water|2027-01-01
+0 taken Pan|2026-12-31|480
+1 glass 2027-01-01
+0 undo water|2026-12-31
+0 sync
+1 medicine Dolo|0.5
+0 note water|2026-12-30|slow day
+1 goal Walk the dog|8
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 7 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 0.0000 0 knee, "left"
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+habit custom Walk the dog 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2500.0000 false false 2 weekdays [2, 4, 6] 4
+  2026-11-29 300.0000 1 -
+  2026-12-30 850.0000 3 slow day
+  2026-12-31 300.0000 1 -
+  2027-01-01 1150.0000 4 -
+medicine Dolo [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] - -
+  2026-12-30 - ["acne", "tired"] 36.5500 fine
+  2026-12-31 medium [] - fine
+  2027-01-01 medium ["tired"] 36.5500 -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+phone 1
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 7 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 0.0000 0 knee, "left"
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 1.0000 1 -
+habit custom Walk the dog 8.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 30.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 1.0000 1 -
+  2026-12-30 1.0000 1 good
+  2026-12-31 1.0000 1 -
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2500.0000 false false 2 weekdays [2, 4, 6] 4
+  2026-11-29 300.0000 1 -
+  2026-12-30 850.0000 3 slow day
+  2026-12-31 300.0000 1 -
+  2027-01-01 1150.0000 4 -
+medicine Dolo [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] - -
+  2026-12-30 - ["acne", "tired"] 36.5500 fine
+  2026-12-31 medium [] - fine
+  2027-01-01 medium ["tired"] 36.5500 -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+  2027-01-04 light [] - -
+story 3
+0 sync
+1 sync
+2 sync
+2 sync
+2 sync
+2 steps 2027-01-01|9000
+1 sync
+0 glass 2026-11-29
+2 glassML 300
+1 total Read|2026-12-31|20
+0 glass 2026-12-31
+1 habit Walk the dog|tick
+2 habit Read|count
+1 cycleDay 2026-12-31|acne,tired|36.55|
+0 note water|2026-12-30|good
+1 course Dolo|none
+0 sync
+1 sync
+0 goal Café, "late"|2500
+1 undo water|2026-11-29
+2 delete Yoga
+2 cycle off
+1 tick exercise|2027-01-01
+2 tick Walk the dog|2026-12-31
+1 course Pan|7
+2 note Yoga|2026-12-30|slow day
+1 undo Yoga|2026-11-29
+0 sync
+0 note water|2027-01-01|good
+2 cycleDay 2027-01-01|acne,tired||fine
+1 days Café, "late"|2,4,6
+2 undo water|2027-01-01
+2 sync
+0 note water|2026-11-29|slow day
+0 cycleDay 2027-01-01|acne,tired|36.55|heavy
+1 taken Dolo|2026-12-30|1230
+0 note Read|2026-12-31|good
+0 medicine Pan|10
+0 taken Pan|2027-01-01|480
+1 note Café, "late"|2026-12-31|
+1 glassML 250
+0 note exercise|2026-11-29|
+2 skipped Dolo|2026-12-30|480
+1 cycleDay 2026-12-31||36.55|heavy
+2 delete Walk the dog
+0 tick Walk the dog|2026-12-30
+1 cycleDay 2026-12-31|acne,tired|36.55|fine
+0 habit Café, "late"|count
+0 sync
+1 sync
+0 sync
+2 cycle on
+1 sync
+1 refill Pan|10
+2 note water|2026-12-31|slow day
+2 cycleDay 2026-12-30|||heavy
+0 sync
+2 glass 2027-01-01
+1 course Pan|7
+0 cycleDay 2026-12-31|tired||fine
+2 glass 2026-12-30
+2 total Read|2027-01-01|5
+2 undo water|2026-12-30
+0 undo water|2027-01-01
+2 habit Yoga|tick
+0 undo water|2026-12-31
+1 sync
+0 taken Dolo|2026-12-30|1230
+2 sync
+0 goal Walk the dog|8
+1 sync
+1 glassML 250
+2 tick Yoga|2026-12-30
+2 tick Yoga|2027-01-01
+2 noPeriod 2026-11-29
+1 sync
+2 tick exercise|2027-01-01
+0 goal Walk the dog|3
+2 sync
+2 unmark Pan|2026-12-30|480
+0 taken Dolo|2026-11-29|480
+2 note Yoga|2026-12-31|good
+0 sync
+1 archive Walk the dog
+0 medicine Dolo|none
+0 note Yoga|2026-12-30|good
+1 cycleDay 2026-11-29|tired||
+1 unmark Dolo|2026-11-29|480
+0 sync
+0 refill Dolo|10
+0 skipped Pan|2026-12-31|480
+2 cycleDay 2026-12-30|acne,tired||
+1 glass 2027-01-01
+0 glass 2026-12-31
+2 unmark Pan|2026-11-29|1230
+1 sync
+0 glassML 250
+2 course Dolo|7
+0 cycle off
+2 tick Walk the dog|2027-01-01
+2 tick Walk the dog|2026-12-30
+0 glassML 300
+2 sync
+2 delete Café, "late"
+2 undo water|2026-11-29
+2 note Yoga|2026-12-31|
+1 sync
+1 note Read|2026-12-31|slow day
+0 goal exercise|8
+1 days Café, "late"|2,4,6
+2 cycleDay 2026-12-31|||fine
+0 goal Café, "late"|3
+1 glass 2026-12-31
+0 cycleDay 2026-12-30|acne,tired||
+0 sync
+2 undo Walk the dog|2026-11-29
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 slow day
+  2027-01-01 5.0000 1 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 good
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 8.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 0.0000 0 good
+  2026-12-31 500.0000 2 slow day
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] 19.5000 7 [1, 2, 3, 4, 5, 6, 7]
+  2026-12-31 480 skipped 1798700900 0.0000
+  2027-01-01 480 taken 1798700380 0.5000
+cycle false
+  2026-11-29 - ["tired"] - -
+  2026-12-30 - ["acne", "tired"] - -
+  2026-12-31 - [] - fine
+  2027-01-01 - ["acne", "tired"] 36.5500 heavy/fine
+phone 1
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 slow day
+  2027-01-01 5.0000 1 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 good
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 8.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 0.0000 0 good
+  2026-12-31 500.0000 2 slow day
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] 19.5000 7 [1, 2, 3, 4, 5, 6, 7]
+  2026-12-31 480 skipped 1798700900 0.0000
+  2027-01-01 480 taken 1798700380 0.5000
+cycle false
+  2026-11-29 - ["tired"] - -
+  2026-12-30 - ["acne", "tired"] - -
+  2026-12-31 - [] - fine
+  2027-01-01 - ["acne", "tired"] 36.5500 heavy/fine
+phone 2
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-31 0.0000 0 slow day
+  2027-01-01 5.0000 1 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 1.0000 1 good
+  2027-01-01 1.0000 1 -
+habit exercise Exercise 8.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 0.0000 0 good
+  2026-12-31 500.0000 2 slow day
+  2027-01-01 550.0000 2 -
+medicine Dolo [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+medicine Pan [480, 1230] 19.5000 7 [1, 2, 3, 4, 5, 6, 7]
+  2026-12-31 480 skipped 1798700900 0.0000
+  2027-01-01 480 taken 1798700380 0.5000
+cycle false
+  2026-11-29 - ["tired"] - -
+  2026-12-30 - ["acne", "tired"] - -
+  2026-12-31 - [] - fine
+  2027-01-01 - ["acne", "tired"] 36.5500 heavy/fine
+story 2
+0 sync
+1 sync
+1 cycleDay 2026-12-31|tired||
+1 add water|2026-12-30|2.5
+1 sync
+1 note Yoga|2026-12-30|
+0 sync
+0 undo water|2026-11-29
+0 total Read|2026-11-29|20
+0 tick Walk the dog|2026-11-29
+0 sync
+1 older
+1 goal exercise|8
+0 cycleDay 2026-12-31|||heavy
+0 taken Pan|2026-11-29|480
+1 sync
+0 glass 2026-12-30
+1 goal Café, "late"|3
+1 habit Walk the dog|tick
+1 glass 2026-12-30
+1 skipped Pan|2026-12-30|480
+0 total Read|2026-11-29|5
+1 backup
+0 sync
+0 note Yoga|2027-01-01|knee, "left"
+1 undo water|2026-12-31
+1 backup
+0 glassML 300
+1 sync
+0 undo water|2027-01-01
+0 taken Dolo|2027-01-01|1230
+1 glass 2027-01-01
+0 habit Read|count
+1 steps 2026-11-29|9000
+1 total Read|2027-01-01|20
+1 days exercise|2,4,6
+0 tick Yoga|2027-01-01
+1 glass 2026-12-30
+0 undo water|2026-12-31
+0 cycleDay 2026-12-31|||
+1 glass 2026-12-30
+1 glass 2026-11-29
+0 glassML 300
+1 sync
+1 tick Walk the dog|2027-01-01
+1 taken Dolo|2026-12-31|480
+1 unmark Pan|2027-01-01|1230
+0 sync
+1 unmark Pan|2027-01-01|1230
+1 tick Walk the dog|2026-11-29
+1 note Walk the dog|2026-12-30|knee, "left"
+0 note Café, "late"|2026-12-31|रोज़ 5 km
+1 tick Walk the dog|2026-11-29
+0 undo Read|2027-01-01
+1 steps 2027-01-01|100
+0 backup
+1 glass 2026-12-30
+0 undo water|2026-11-29
+0 goal water|3
+0 medicine Pan|10
+1 cycleDay 2026-12-31||36.55|fine
+0 note Read|2026-12-31|good
+1 course Dolo|7
+0 restore
+0 cycleDay 2026-11-29|tired|36.55|
+0 note Walk the dog|2026-11-29|slow day
+1 tick exercise|2027-01-01
+1 sync
+1 glassML 250
+1 cycleDay 2026-12-31|acne,tired|36.55|
+1 add Read|2026-12-30|2.5
+1 goal Read|3
+1 delete Yoga
+1 glass 2027-01-01
+0 total Café, "late"|2026-12-31|0
+1 sync
+1 note exercise|2026-11-29|slow day
+1 sync
+1 undo exercise|2026-12-31
+1 tick exercise|2026-12-30
+0 note water|2027-01-01|रोज़ 5 km
+1 taken Dolo|2026-12-30|1230
+0 glass 2026-11-29
+0 noPeriod 2027-01-01
+0 backup
+0 refill Pan|10
+0 backup
+0 add Read|2026-12-30|2.5
+1 glassML 300
+0 glass 2026-12-31
+0 deleteMedicine Pan
+0 tick Walk the dog|2026-12-30
+1 total Read|2026-12-30|5
+1 sync
+0 unmark Pan|2026-11-29|1230
+0 total Read|2026-12-30|0
+1 glass 2026-11-29
+1 tick Walk the dog|2026-12-31
+1 sync
+0 glass 2027-01-01
+0 cycleDay 2026-12-31||36.55|
+0 sync
+0 undo water|2026-12-31
+1 tick exercise|2026-12-31
+0 lose
+1 cycle on
+0 sync
+1 add water|2026-11-29|2.5
+1 skipped Dolo|2026-11-29|1230
+0 restore
+0 glass 2027-01-01
+0 unarchive Walk the dog
+0 habit Yoga|tick
+0 deleteMedicine Dolo
+0 refill Pan|10
+0 archive Walk the dog
+0 restore
+0 sync
+1 sync
+0 sync
+1 sync
+ends
+phone 0
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 5.0000 1 -
+  2026-12-31 0.0000 0 good
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 slow day
+  2026-12-30 1.0000 1 knee, "left"
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 8.0000 true false 1 weekdays [2, 4, 6] 4
+  2026-11-29 0.0000 0 slow day
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 602.5000 3 -
+  2026-12-30 1252.5000 6 -
+  2027-01-01 1100.0000 4 रोज़ 5 km
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+cycle true
+  2026-11-29 - ["tired"] 36.5500 -
+  2026-12-31 - ["acne", "tired"] 36.5500 -
+phone 1
+glass 300.0000 glasses
+habit custom Read 10.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 5.0000 1 -
+  2026-12-31 0.0000 0 good
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 slow day
+  2026-12-30 1.0000 1 knee, "left"
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit custom Yoga 1.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit exercise Exercise 8.0000 true false 1 weekdays [2, 4, 6] 4
+  2026-11-29 0.0000 0 slow day
+  2026-12-30 1.0000 1 -
+  2026-12-31 1.0000 1 -
+  2027-01-01 1.0000 1 -
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 602.5000 3 -
+  2026-12-30 1252.5000 6 -
+  2027-01-01 1100.0000 4 रोज़ 5 km
+medicine Pan [480, 1230] 10.0000 - [1, 2, 3, 4, 5, 6, 7]
+cycle true
+  2026-11-29 - ["tired"] 36.5500 -
+  2026-12-31 - ["acne", "tired"] 36.5500 -
+story 3
+0 sync
+1 sync
+2 sync
+2 cycleDay 2026-12-30|||heavy
+2 medicine Dolo|none
+2 goal Yoga|2500
+2 undo Walk the dog|2026-12-30
+0 taken Dolo|2026-11-29|1230
+0 taken Pan|2026-11-29|1230
+0 backup
+1 habit Walk the dog|tick
+0 glass 2027-01-01
+2 cycleDay 2026-11-29|acne,tired||fine
+1 cycleDay 2026-12-30|||heavy
+1 tick Walk the dog|2026-12-30
+2 restore
+1 glass 2026-12-31
+2 sync
+1 sync
+0 lose
+1 unmark Dolo|2027-01-01|480
+1 cycleDay 2026-12-30|tired|36.55|heavy
+2 tick exercise|2026-11-29
+2 note Walk the dog|2026-11-29|slow day
+0 sync
+0 glassML 250
+2 rename Read|Read 2
+2 tick Walk the dog|2026-11-29
+0 glassML 250
+2 restore
+1 total Café, "late"|2026-12-31|20
+2 cycleDay 2026-12-30|tired||heavy
+0 total Café, "late"|2026-11-29|12
+0 sync
+1 sync
+0 undo water|2026-12-31
+2 glassML 250
+2 glass 2026-11-29
+2 unmark Pan|2026-12-31|1230
+0 taken Pan|2027-01-01|480
+1 enable Read|on
+2 taken Dolo|2026-11-29|1230
+2 note exercise|2026-11-29|good
+2 undo Café, "late"|2026-11-29
+1 steps 2027-01-01|9000
+0 rename Read|Read 2
+0 sync
+0 deleteMedicine Pan
+2 taken Pan|2026-12-31|1230
+1 habit Café, "late"|count
+1 glass 2026-12-30
+0 sync
+2 cycleDay 2026-11-29|tired||
+0 backup
+1 sync
+0 tick Yoga|2026-12-30
+0 sync
+0 sync
+2 note exercise|2027-01-01|knee, "left"
+2 sync
+1 skipped Pan|2027-01-01|480
+1 backup
+2 total Café, "late"|2026-12-30|5
+2 note exercise|2026-11-29|
+2 tick Walk the dog|2026-12-30
+1 note Walk the dog|2026-11-29|रोज़ 5 km
+0 total Read|2026-12-31|20
+2 undo water|2026-12-31
+0 glass 2026-12-30
+0 taken Dolo|2026-11-29|480
+2 sync
+1 glass 2027-01-01
+1 older
+2 cycle on
+1 cycleDay 2026-12-31|acne,tired||
+2 sync
+0 restore
+1 total Read|2026-12-30|20
+0 cycleDay 2026-11-29|acne,tired|36.55|fine
+2 undo water|2027-01-01
+2 glass 2026-11-29
+0 tick Yoga|2027-01-01
+2 habit Read|count
+1 week Read|3
+0 sync
+2 goal Yoga|8
+0 sync
+0 tick exercise|2026-11-29
+1 archive Walk the dog
+2 cycleDay 2026-11-29|acne,tired|36.55|heavy
+1 lose
+0 add Read|2026-12-31|250
+0 medicine Pan|0.5
+0 note water|2026-12-30|knee, "left"
+2 restore
+0 lose
+1 goal water|2500
+2 undo water|2027-01-01
+2 course Dolo|7
+0 backup
+1 noPeriod 2026-11-29
+0 cycleDay 2026-12-31|acne,tired|36.55|fine
+2 glass 2026-12-30
+0 enable Yoga|off
+2 tick Yoga|2026-12-30
+0 undo water|2026-11-29
+0 total Read|2026-12-30|0
+1 sync
+0 backup
+0 cycleDay 2026-12-31|tired|36.55|fine
+1 restore
+1 sync
+0 noPeriod 2026-11-29
+1 glass 2026-12-30
+0 refill Pan|10
+2 restore
+0 period 2026-12-30
+2 backup
+0 goal exercise|2500
+0 cycleDay 2026-12-30||36.55|
+0 sync
+1 sync
+2 sync
+0 sync
+1 sync
+2 sync
+ends
+phone 0
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 5.0000 1 -
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 रोज़ 5 km
+  2026-12-30 1.0000 1 -
+habit exercise Exercise 2500.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 1000.0000 4 knee, "left"
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] - 7 [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798700690 0.0000
+  2026-11-29 1230 taken 1798696812 0.0000
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy/fine
+  2026-12-30 medium ["tired"] 36.5500 heavy
+  2026-12-31 medium ["acne", "tired"] 36.5500 fine
+  2027-01-01 light [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+phone 1
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 5.0000 1 -
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 रोज़ 5 km
+  2026-12-30 1.0000 1 -
+habit exercise Exercise 2500.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 1000.0000 4 knee, "left"
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] - 7 [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798700690 0.0000
+  2026-11-29 1230 taken 1798696812 0.0000
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy/fine
+  2026-12-30 medium ["tired"] 36.5500 heavy
+  2026-12-31 medium ["acne", "tired"] 36.5500 fine
+  2027-01-01 light [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -
+phone 2
+glass 250.0000 glasses
+habit custom Café, "late" 10.0000 true false 5 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-12-30 5.0000 1 -
+habit custom Read 10.0000 true false 6 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit custom Walk the dog 1.0000 true false 4 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 0.0000 0 रोज़ 5 km
+  2026-12-30 1.0000 1 -
+habit exercise Exercise 2500.0000 true false 1 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2027-01-01 0.0000 0 knee, "left"
+habit sleep Sleep 7.0000 false false 3 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit steps Steps 8000.0000 true false 0 daily [1, 2, 3, 4, 5, 6, 7] 4
+habit water Water 2000.0000 true false 2 daily [1, 2, 3, 4, 5, 6, 7] 4
+  2026-11-29 500.0000 2 -
+  2026-12-30 1000.0000 4 knee, "left"
+  2027-01-01 250.0000 1 -
+medicine Dolo [480, 1230] - 7 [1, 2, 3, 4, 5, 6, 7]
+  2026-11-29 480 taken 1798700690 0.0000
+  2026-11-29 1230 taken 1798696812 0.0000
+medicine Pan [480, 1230] 0.5000 - [1, 2, 3, 4, 5, 6, 7]
+cycle false
+  2026-11-29 - ["acne", "tired"] 36.5500 heavy/fine
+  2026-12-30 medium ["tired"] 36.5500 heavy
+  2026-12-31 medium ["acne", "tired"] 36.5500 fine
+  2027-01-01 light [] - -
+  2027-01-02 light [] - -
+  2027-01-03 light [] - -

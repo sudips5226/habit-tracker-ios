@@ -119,7 +119,8 @@ fun AppData.toggleTick(habitID: String, day: String, source: LogSource = LogSour
 fun AppData.setTotal(habitID: String, day: String, value: Double, source: LogSource = LogSource.app) {
     val note = note(habitID, day)
     logs = logs.filterNot { it.habitID == habitID && it.day == day }
-    if (value > 0 || note != null) log(habitID, maxOf(value, 0.0), day, source, note)
+    if (value > 0 || note != null) logs +=
+        LogEntry(habitID = habitID, day = day, value = maxOf(value, 0.0), source = source, note = note, isTotal = if (value > 0) true else null)
 }
 
 fun AppData.note(habitID: String, day: String): String? =

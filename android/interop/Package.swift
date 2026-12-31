@@ -7,5 +7,6 @@ let package = Package(
     name: "interop",
     platforms: [.macOS(.v14)],
     dependencies: [.package(path: "../../Packages/HabitCore")],
-    targets: [.executableTarget(name: "interop", dependencies: ["HabitCore"])]
+    targets: [// SyncScenario.swift is the one HabitCore's own tests use.
+              .executableTarget(name: "interop", dependencies: ["HabitCore"])]
 )
