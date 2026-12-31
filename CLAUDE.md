@@ -19,6 +19,10 @@
 - `HabitWatch/` and `HabitWatchWidgets/`: Apple Watch app and its complication (watchOS 11). The watch has its own storage: the iPhone sends a `WatchSnapshot` (HabitCore/Watch.swift) as WatchConnectivity application context from `Services/WatchLink.swift` on every change; watch water taps come back as queued `WatchTap`s (transferUserInfo) and the phone logs them with source `.watch`, skipping ids it already applied. The watch shows unconfirmed taps on top of the phone's count.
 - Data is one JSON file in the App Group folder (`HabitFileStore`). Every change loads the newest copy first, so taps from widgets or Siri aren't lost.
 
+## Android
+- `android/` is a separate Kotlin app (see `android/README.md`). It never changes the iPhone app, and `android/core` follows `Packages/HabitCore`: when logic, wording or the saved format changes there, change it in both and run the checks in `android/README.md`.
+- Android builds have their own numbers and tags (`android-N`). Never put its signing key in the repo or in GitHub.
+
 ## Building
 - No Mac needed. GitHub Actions builds the app (`.github/workflows/build.yml`): HabitCore tests on Linux, then an unsigned IPA on a GitHub Mac, published as a Release. Install with Sideloadly (see README).
 - The repo is public, so builds are free, but keep Mac runs few anyway. Work on a branch (only Linux tests run there) and push to main when a phase is ready to build. Don't add Mac jobs that run on every push.
