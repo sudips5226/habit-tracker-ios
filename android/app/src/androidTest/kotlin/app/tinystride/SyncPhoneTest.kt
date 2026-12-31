@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import app.tinystride.Device.context
 import app.tinystride.Device.onMain
@@ -71,7 +72,9 @@ class SyncPhoneTest {
 
     private fun water() = DayIndex(AppModel.data).manualTotal(AppModel.data.habit(HabitKind.water)!!.id, today)
     private fun openSync() { onMain { Nav.pages.clear(); Nav.open(SyncPage()) }; ui.waitForIdle() }
-    private fun scrollTo(what: BySelector) = Device.find(By.scrollable(true)).let { it.scrollUntil(Direction.DOWN, Until.findObject(what)) ?: Device.find(what) }
+    /** The page fits on this screen; on a smaller one it scrolls. */
+    private fun scrollTo(what: BySelector): UiObject2 = ui.wait(Until.findObject(what), 3_000)
+        ?: Device.find(By.scrollable(true)).scrollUntil(Direction.DOWN, Until.findObject(what)) ?: Device.find(what)
 
     @Before fun begin() {
         Device.begin()
