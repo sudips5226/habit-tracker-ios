@@ -26,6 +26,7 @@ public enum Backup {
     public static func make(_ data: AppData, now: Date = Date()) throws -> Data {
         var copy = data
         copy.timers = []
+        copy.syncLink = nil
         let e = HabitFileStore.makeEncoder()
         e.outputFormatting = [.sortedKeys, .prettyPrinted]
         return try e.encode(File(format: format, version: AppData.currentVersion, exported: now, data: copy))
@@ -56,6 +57,8 @@ public enum Backup {
         out.settings.onboarded = true
         // Whether a share is open is this phone's iCloud state, not the file's.
         out.buddy.isSharing = current.buddy.isSharing
+        // On a phone that syncs, what the backup brings back goes to the other phones too.
+        out.syncLink = current.syncLink == nil ? nil : SyncView.restored
         out.timers = current.timers.filter { t in out.habits.contains { $0.id == t.habitID } }
         // A backup from before Dec 30, 2026 still has Ate well and Dev time built in.
         Defaults.ensureBuiltIns(&out)

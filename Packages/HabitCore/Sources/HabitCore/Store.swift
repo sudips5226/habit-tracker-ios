@@ -118,7 +118,8 @@ public extension AppData {
         let note = logs.last(where: { $0.habitID == habitID && $0.day == day && $0.note != nil })?.note
         logs.removeAll { $0.habitID == habitID && $0.day == day }
         if value > 0 || note != nil {
-            log(habitID, value: max(value, 0), day: day, source: source, note: note)
+            logs.append(LogEntry(habitID: habitID, day: day, value: max(value, 0), source: source, note: note,
+                                 isTotal: value > 0 ? true : nil))
         }
     }
 
