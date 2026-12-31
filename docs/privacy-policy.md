@@ -8,8 +8,10 @@ _Draft for the App Store. Fill in the two placeholders in square brackets before
 
 ## The short version
 
-Tinystride doesn't collect any data. Everything you log stays on your iPhone and Apple Watch.
-There's no account, no server, no ads and no analytics.
+Everything you log stays on your iPhone and Apple Watch, unless you choose to turn on Sync or Buddy.
+There are no ads, no analytics and no tracking, and your data is never sold or shared for marketing.
+You don't need an account. Only if you turn on Sync do we keep a copy of what you sync, and you can
+delete it in the app at any time.
 
 ## What the app stores, and where
 
@@ -17,7 +19,7 @@ There's no account, no server, no ads and no analytics.
   notes, goals and reminder settings) are saved in a file on your iPhone. They're included in your
   normal iPhone backup and nowhere else.
 - **Medicines (optional):** the medicines you add, their times, stock count and the doses you mark
-  are saved in the same file on your iPhone and never sent anywhere by Tinystride. Dose reminders are
+  are saved in the same file on your iPhone and never sent anywhere by Tinystride unless you turn on syncing for them (see Sync). Dose reminders are
   scheduled on your iPhone. You can hide a medicine's name, and it then shows as "Medicine" in
   notifications, widgets and on the Apple Watch. Widgets say "Medicine" for every medicine unless you
   turn names on in Settings. Tinystride gives no medical or dosage advice.
@@ -32,10 +34,35 @@ There's no account, no server, no ads and no analytics.
 - **Daily line and progress note:** both are worked out on your iPhone from a list built into the
   app and from your own logs.
 - **Period tracker (optional, off until you turn it on):** period days, flow, symptoms and notes are
-  saved in the same file on your iPhone. They're never sent anywhere by Tinystride. They aren't shown in
+  saved in the same file on your iPhone. They're never sent anywhere by Tinystride unless you turn on syncing for them (see Sync). They aren't shown in
   widgets or on the Apple Watch, and the "period coming" notification only says "Cycle" on the lock
   screen. You can lock the Cycle tab with Face ID, and Settings > Cycle settings > Delete all cycle
   data removes them from the app at any time.
+
+## Sync (optional, off until you sign in)
+
+Sync keeps an iPhone and an Android phone the same. If you sign in under Settings > Sync, we keep:
+
+- **Your account:** the email address that Google or Apple gives us, an ID for your account, and when
+  you signed in. With Apple you can hide your address. We never see your password.
+- **What you sync:** your habits, ticks, amounts, notes, water, goals and units, with the times you
+  logged them. They're kept so that your other phone can fetch them. They travel encrypted, and only
+  your account can reach them. We could technically read them on the server, and we don't, unless you
+  ask us for help with a problem.
+- **Medicines and Cycle, only if you also turn on their own switch:** they're locked on your phone
+  before they're sent, with a code that only your phones have. Neither we nor Supabase can read them.
+  If you lose your phones and the code, the synced copy of them can't be opened.
+
+Steps, exercise minutes, sleep and everything read from Apple Health are never synced. Reminders and
+your purchase aren't either.
+
+The copy is kept by Supabase, our hosting provider, on a server in Mumbai, India, and is used for
+nothing but syncing. It isn't shared with anyone else. Signing in opens a page from Google or a sheet
+from Apple, and their own privacy policies cover that step.
+
+**Deleting it:** Settings > Sync > Delete account removes your account and everything synced from the
+server at once. Supabase's own backups, if any, are overwritten within days. What's on your phones
+stays there. Signing out stops syncing on that phone and leaves the copy for your other phone.
 
 ## Apple Health
 
@@ -75,7 +102,7 @@ anonymous crash reports. Tinystride adds no tracking of its own.
 
 ## Children
 
-Tinystride isn't aimed at children and collects no data from anyone.
+Tinystride isn't aimed at children. Please don't turn on Sync for a child.
 
 ## Changes
 
