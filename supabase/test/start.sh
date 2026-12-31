@@ -23,7 +23,7 @@ $D run -d --name ts-idp --network ts -p 54322:8080 -v "$PWD/idp.py:/idp.py:ro" p
 $D run -d --name ts-auth --network ts \
   -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL=http://127.0.0.1:54321/auth/v1 \
   -e GOTRUE_DB_DRIVER=postgres -e GOTRUE_DB_DATABASE_URL=postgres://supabase_auth_admin:postgres@ts-db:5432/postgres \
-  -e GOTRUE_SITE_URL=app.tinystride://signed-in -e GOTRUE_URI_ALLOW_LIST=app.tinystride://signed-in \
+  -e GOTRUE_SITE_URL=http://localhost:3000 -e GOTRUE_URI_ALLOW_LIST=app.tinystride://signed-in \
   -e GOTRUE_JWT_SECRET=$JWT -e GOTRUE_JWT_AUD=authenticated -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_JWT_ADMIN_ROLES=service_role -e GOTRUE_JWT_EXP=${JWT_EXP:-3600} \
   -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_AUTOCONFIRM=true -e GOTRUE_SECURITY_MANUAL_LINKING_ENABLED=true \
   -e GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED=true -e GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL=10 \

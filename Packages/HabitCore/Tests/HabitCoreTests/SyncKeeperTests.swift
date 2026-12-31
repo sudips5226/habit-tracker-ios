@@ -233,11 +233,16 @@ final class SyncKeeperTests: XCTestCase {
     }
 
     func testManyTapsAtOnceWaitTheirTurn() async throws {
-        let x = App(try server())
-        try await x.signIn(someone())
+        let x = App(try server()), who = someone()
+        try await x.signIn(who)
         async let a: Void = x.keeper.sync(), b = x.keeper.turnOnPrivate(), c: Void = x.keeper.sync(), d: Void = x.keeper.turnOffPrivate()
         _ = await (a, b, c, d)
-        XCTAssertFalse(x.status.includePrivate)
+        // In whichever order they were taken, the switch and the server agree, and nothing went wrong.
         XCTAssertNil(x.status.note)
+        XCTAssertEqual(x.status.includePrivate, x.status.code != nil)
+        let y = App(try server())
+        try await y.signIn(who)
+        let there = await y.keeper.turnOnPrivate()
+        XCTAssertEqual(there, x.status.includePrivate ? .needsCode : .on)
     }
 }
