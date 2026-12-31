@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WaterDrop
@@ -46,6 +47,7 @@ import app.tinystride.core.HabitKind
 import app.tinystride.core.WaterUnit
 import app.tinystride.core.habit
 import app.tinystride.phone.Files
+import app.tinystride.phone.Syncing
 import java.io.IOException
 
 /** Opened from the gear at the top right of every tab. */
@@ -61,8 +63,11 @@ class SettingsPage : Page() {
             TopOfTodaySection()
             MedicinesSection()
             CycleSection()
+            Section("Sync", "Optional. Keeps an iPhone and an Android phone the same.") {
+                LinkRow("Sync with your other phone", Icons.Outlined.Sync, if (Syncing.status.stopped) "Stopped" else if (Syncing.isOn) "On" else "Off") { Nav.open(SyncPage()) }
+            }
             BackupSection()
-            Section("About", "Everything stays on this phone. No account, no ads, no tracking. The app can't use the internet at all.") {
+            Section("About", if (Syncing.isOn) "No ads, no tracking. Only what you sync leaves this phone." else "Everything stays on this phone unless you turn on Sync. No ads, no tracking.") {
                 InfoRow("App", "Tinystride for Android")
                 InfoRow("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             }
@@ -226,7 +231,8 @@ object Restoring {
         val b = pending ?: return
         val days = remember(b) { (b.logs.map { it.day } + b.snapshots.map { it.day }).toSet().size }
         Confirm("Restore ${b.habits.count { !it.archived }} habits and $days days of history?",
-            "This replaces the habits, history, medicines and reminders on this phone. Back up first if you might want them.", "Replace with the backup", {
+            "This replaces the habits, history, medicines and reminders on this phone. " + (if (Syncing.isOn) "The next sync adds back what your other phone has. " else "") +
+                "Back up first if you might want them.", "Replace with the backup", {
                 AppModel.restore(b)
                 Nav.message = Nav.Message("Restored", "Your habits, history and reminders are back.")
             }, { pending = null })

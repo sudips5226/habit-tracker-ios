@@ -104,7 +104,9 @@ object SyncEngine {
         internal val listed: List<SyncRemoteFile> = emptyList(),
         /** Ids of files that can't be read. They're left alone and tried again when they change. */
         val damaged: List<String> = emptyList(),
-    )
+    ) {
+        val isEmpty get() = files.isEmpty()
+    }
 
     fun fetch(state: SyncState, drive: SyncDrive): Incoming {
         val listed = drive.list().filter { SyncFile.parse(it.name) != null }

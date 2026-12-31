@@ -69,6 +69,12 @@ class PicturesTest {
         onMain { AppModel.change { reminders = reminders.map { if (it.kind == ReminderKind.water || it.kind == ReminderKind.bedtime) it.copy(isOn = true, ringsAsAlarm = it.kind == ReminderKind.bedtime) else it } } }
         shoot("05-reminders", Tab.reminders, scroll = 2)
         shoot("06-settings", page = { SettingsPage() }, scroll = 3)
+        onMain { app.tinystride.phone.Syncing.pretend(app.tinystride.core.SyncKeeper.Status("asha@example.com", true, "7KQ2M4XW9PC0DE5TART1", Instant.now())) }
+        shoot("40-sync", page = { SyncPage() }, scroll = 1)
+        shoot("41-code", page = { SyncCodePage() })
+        shoot("42-type-code", page = { TypeCodePage() })
+        onMain { app.tinystride.phone.Syncing.pretend(app.tinystride.core.SyncKeeper.Status()) }
+        shoot("43-sync-off", page = { SyncPage() })
         shoot("07-water-history", page = { HabitDetailPage(water) }, scroll = 1)
         shoot("08-new-habit", page = { AddHabitPage() }, scroll = 1)
         shoot("09-medicine-form", page = { MedicineEditorPage(AppModel.medicines.medicines.first { it.name.startsWith("Amox") }) }, scroll = 2)

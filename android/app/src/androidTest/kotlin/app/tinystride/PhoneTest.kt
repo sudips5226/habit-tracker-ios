@@ -66,10 +66,13 @@ class PhoneTest {
         Device.begin()
     }
 
-    @Test fun noInternet() {
-        assertEquals(PackageManager.PERMISSION_DENIED, context.checkSelfPermission(Manifest.permission.INTERNET))
-        val asked = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions!!.toList()
-        assertFalse(Manifest.permission.INTERNET in asked)
+    /** The internet is for Sync alone: the parts of Google's libraries that report on their use aren't in the app. */
+    @Test fun nothingReportsHome() {
+        val all = PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or PackageManager.GET_PROVIDERS
+        val info = context.packageManager.getPackageInfo(context.packageName, all)
+        val parts = (info.services.orEmpty().toList() + info.receivers.orEmpty() + info.providers.orEmpty()).map { it.name }
+        assertEquals(emptyList<String>(), parts.filter { "datatransport" in it || "firebase" in it.lowercase() && "components" !in it || "analytics" in it.lowercase() })
+        assertNull(app.tinystride.phone.Syncing.status.name)
     }
 
     @Test fun tapsAreSavedInTheFile() {

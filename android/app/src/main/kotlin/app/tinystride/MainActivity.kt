@@ -48,6 +48,7 @@ import app.tinystride.core.MedicineShare
 import app.tinystride.core.habit
 import app.tinystride.phone.Files
 import app.tinystride.phone.Steps
+import app.tinystride.phone.Syncing
 import app.tinystride.ui.Asker
 import app.tinystride.ui.Asking
 import app.tinystride.ui.CycleLock
@@ -85,10 +86,12 @@ class MainActivity : ComponentActivity() {
                 Asking.look(this@MainActivity)
                 AppModel.rescheduleSoon()
                 var days = 35
+                var round = 0
                 while (true) {
                     AppModel.noticeDay()
                     launch(Dispatchers.Default) { Steps.refresh(this@MainActivity, days) }.join()
                     days = 2
+                    if (round++ % 3 == 0) Syncing.now()   // once a minute, for what the other phone does meanwhile
                     delay(20_000)
                 }
             }
@@ -104,6 +107,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        Syncing.now()
         CycleLock.open = false
         if (AppModel.cycle.requireFaceID) Nav.pages.removeAll { it is DayLogPage || it is CycleSettingsPage }
     }
@@ -120,11 +124,11 @@ class MainActivity : ComponentActivity() {
                 Nav.go("today")
                 if (AppModel.data.habit(HabitKind.water)?.enabled == true) AppModel.addWater()
             }
-            Intent.ACTION_VIEW -> intent.data?.let { openFile(it) }
+            Intent.ACTION_VIEW -> intent.data?.let { if (!Syncing.cameBack(it)) openFile(it) }
             Intent.ACTION_SEND -> intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let { openFile(it) }
             "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE", Intent.ACTION_VIEW_PERMISSION_USAGE ->
                 Nav.message = Nav.Message("What Tinystride reads", "With Health Connect on, Tinystride reads your steps, exercise sessions and sleep to fill in those habits. " +
-                    "It never writes anything there. What it reads stays on this phone: the app has no internet access, no account and no ads.")
+                    "It never writes anything there. What it reads stays on this phone: it is never synced or sent anywhere, and there are no ads.")
         }
         // Handled once, not again when the screen turns or the app comes back.
         this.intent = Intent(this, MainActivity::class.java)

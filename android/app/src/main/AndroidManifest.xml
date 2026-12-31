@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Nothing leaves the phone: the app can't use the internet at all, whatever a library asks for. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Only for Sync, and only once the person signs in. The libraries' own reporting is taken out further down. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -66,6 +66,13 @@
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/json" />
                 <data android:mimeType="application/vnd.tinystride" />
+            </intent-filter>
+            <!-- The sign-in page for Sync comes back here. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="app.tinystride" android:host="signed-in" />
             </intent-filter>
             <!-- Health Connect asks the app to say why it reads health data. -->
             <intent-filter>

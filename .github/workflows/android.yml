@@ -5,8 +5,8 @@ name: Android app
 # publishes to a store: the release key isn't in this repo or in GitHub.
 on:
   push:
-    branches: [android-app]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    branches: [android-app, android-sync]
+    paths: ["android/**", "supabase/**", ".github/workflows/android.yml"]
 
 permissions:
   contents: read
@@ -52,6 +52,8 @@ jobs:
       - name: Test the logic, build the test app
         run: |
           set -o pipefail
+          ../supabase/test/start.sh && python3 ../supabase/test/check.py   # sign-in and sync are tested against a real one
+          export SYNC_TEST_SERVER=http://127.0.0.1:54321
           gradle :core:test :app:assembleSideloadDebug :app:assembleSideloadDebugAndroidTest -Pabi=x86_64 2>&1 | grep -vE "^> Task .*(UP-TO-DATE|NO-SOURCE|FROM-CACHE)$|^$"
           mkdir -p out && cp app/build/outputs/apk/sideload/debug/*.apk app/build/outputs/apk/androidTest/sideload/debug/*.apk out/
       - name: Build the release app twice, as an older and a newer build
@@ -65,7 +67,8 @@ jobs:
             $tools/apksigner sign --ks /tmp/test.jks --ks-pass pass:android --out out/release-$n.apk /tmp/a.apk
           done
           ls -l out; $tools/aapt2 dump permissions out/release-2.apk
-          if $tools/aapt2 dump permissions out/release-2.apk | grep -q permission.INTERNET; then echo "The app asks for the internet"; exit 1; fi
+          # The internet is for Sync alone: no part of a library that reports on its use may be in the app.
+          if $tools/aapt2 dump xmltree --file AndroidManifest.xml out/release-2.apk | grep -iE "datatransport|analytics"; then echo "A library could report home"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with: { name: apks, path: android/out/*.apk, retention-days: 3 }
 
@@ -78,12 +81,16 @@ jobs:
         include:
           - { api: "34", part: phone, tests: "PhoneTest HomeTest HealthSwitchTest" }
           - { api: "34", part: pictures, tests: "PicturesTest" }
+          - { api: "34", part: sync, tests: "SyncPhoneTest" }
+          - { api: "37.0", part: sync, tests: "SyncPhoneTest" }
           - { api: "35", part: phone, tests: "PhoneTest HomeTest HealthSwitchTest" }
           - { api: "37.0", part: phone, tests: "PhoneTest HomeTest HealthSwitchTest" }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with: { name: apks, path: android/out }
+      - if: matrix.part == 'sync'
+        run: ../supabase/test/start.sh
       - run: ci/start-emulator.sh ${{ matrix.api }}
         timeout-minutes: 12
       - run: ci/run-tests.sh out pictures ${{ matrix.tests }}

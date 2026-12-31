@@ -56,7 +56,7 @@ class SyncServerTest {
         SyncClient(server(), session, line) { kept.session = it; kept.changes.incrementAndGet() }
 
     /** What the person's browser does with the sign-in page. The stand-in for Google signs in whoever is hinted. */
-    private fun browse(page: String, who: String): String {
+    internal fun browse(page: String, who: String): String {
         var url = "$page&login_hint=$who"
         while (url.startsWith("http:")) {
             val r = HttpRequest.newBuilder(URI(url.replace("ts-idp:8080", "127.0.0.1:54322"))).build()

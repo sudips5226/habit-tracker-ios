@@ -14,7 +14,9 @@ import java.util.concurrent.TimeUnit
 class Refresh(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         AppModel.noticeDay()
+        Syncing.now()
         Steps.refresh(applicationContext, days = 2)
+        Syncing.finish()
         Reminders.schedule(applicationContext)
         Widgets.update(applicationContext)
         AppModel.flush()

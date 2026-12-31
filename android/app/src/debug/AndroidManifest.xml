@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Test builds only: lets the tests put sample steps, exercise and sleep into Health Connect. -->
+<!-- Test builds only: lets the tests put sample steps, exercise and sleep into Health Connect, and reach a local sync server. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.health.WRITE_STEPS" />
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <uses-permission android:name="android.permission.health.WRITE_SLEEP" />
+    <application android:networkSecurityConfig="@xml/test_network" />
 </manifest>

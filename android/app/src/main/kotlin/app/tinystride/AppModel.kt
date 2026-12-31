@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import app.tinystride.core.*
 import app.tinystride.phone.PhonePrefs
 import app.tinystride.phone.Reminders
+import app.tinystride.phone.Syncing
 import app.tinystride.phone.WaterTile
 import app.tinystride.widget.Widgets
 import java.io.File
@@ -25,7 +26,7 @@ import kotlinx.coroutines.launch
  * Quick Settings tile alike. They all run in one process, so the copy in memory is always
  * the newest; each change is written to the file right after, on one background thread.
  */
-object AppModel {
+object AppModel : SyncHost {
     private lateinit var app: Context
     private lateinit var store: HabitFileStore
     private val writer = Executors.newSingleThreadExecutor()
@@ -73,11 +74,25 @@ object AppModel {
         noticeDay()
         val fresh = data.copyForChange()
         fresh.edit()
+        put(fresh)
+        Syncing.soon()
+    }
+
+    /** What came from the person's other phone, joined with the newest data here. */
+    @Synchronized
+    override fun edit(work: (AppData) -> Boolean, saved: () -> Unit) {
+        if (isDemo) return
+        val fresh = data.copyForChange()
+        if (work(fresh)) put(fresh, saved) else writer.execute { if (saveError == null) saved() }
+    }
+
+    private fun put(fresh: AppData, saved: () -> Unit = {}) {
         set(fresh)
         if (isDemo) return
         writer.execute {
             saveError = try {
                 store.save(fresh)
+                saved()
                 null
             } catch (e: java.io.IOException) {
                 "Couldn't save. The phone may be out of space."
@@ -258,6 +273,7 @@ object AppModel {
     // MARK: Backup
 
     fun restore(backup: AppData) = change {
+        Syncing.beforeRestore(this)
         val new = Backup.restore(backup, this)
         version = new.version
         habits = new.habits
@@ -269,6 +285,7 @@ object AppModel {
         cycle = new.cycle
         buddy = new.buddy
         medicines = new.medicines
+        syncLink = new.syncLink
     }
 
     /** Adds the CSV's history to days that have nothing logged yet. */
