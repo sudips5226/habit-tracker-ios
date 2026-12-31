@@ -78,6 +78,9 @@ public struct SyncState: Codable, Sendable {
         sent = sent.filter { !SyncFile.isPrivate(part: $0.key) }
     }
 
+    public func encoded() throws -> Data { try HabitFileStore.makeEncoder().encode(self) }
+    public static func decode(_ raw: Data) throws -> SyncState { try HabitFileStore.makeDecoder().decode(SyncState.self, from: raw) }
+
     public static func newDevice() -> String {
         String(UUID().uuidString.lowercased().filter { $0 != "-" }.prefix(12))
     }
