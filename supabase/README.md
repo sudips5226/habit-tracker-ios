@@ -6,7 +6,7 @@ Settings that aren't in the database, for the project `tinystride` (pkysvchjkppl
 | Where | Setting | Value |
 |---|---|---|
 | Google Cloud, Clients | Web application, authorised redirect URI | `https://pkysvchjkppluyhifpyv.supabase.co/auth/v1/callback` |
-| Google Cloud, Audience | External, published | (in testing, sign-ins end after 7 days) |
+| Google Cloud, Audience | Audience | External, "Publish app" pressed before the launch |
 | Supabase, Authentication, Sign In / Providers | Google | on, with that client's ID and secret |
 | | Apple | on, Client IDs `app.tinystride`, no secret |
 | | Email | off |
