@@ -27,6 +27,7 @@ struct SettingsView: View {
                 medicinesSection
                 buddySection
                 cycleSection
+                syncSection
                 BackupSection()
                 aboutSection
             }
@@ -34,6 +35,7 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             // Screenshots of the Medicines and Buddy pages.
             .navigationDestination(isPresented: shotBinding("buddy")) { BuddyView() }
+            .navigationDestination(isPresented: Binding(get: { shotPage?.hasPrefix("sync") == true }, set: { if !$0 { shotPage = nil } })) { SyncView() }
             .toolbar {
                 if asSheet {
                     ToolbarItem(placement: .confirmationAction) {
@@ -117,6 +119,26 @@ struct SettingsView: View {
             }
         } footer: {
             Text("Share whether you ticked chosen habits with someone, and see theirs.")
+        }
+    }
+
+    // MARK: Sync
+
+    private var syncSection: some View {
+        Section {
+            NavigationLink {
+                SyncView()
+            } label: {
+                LabeledContent {
+                    Text(Syncing.shared.status.stopped ? "Stopped" : Syncing.shared.isOn ? "On" : "Off")
+                } label: {
+                    Label("Sync with your other phone", systemImage: "arrow.triangle.2.circlepath")
+                }
+            }
+        } header: {
+            Text("Sync")
+        } footer: {
+            Text("Optional. Keeps an iPhone and an Android phone the same.")
         }
     }
 
@@ -307,7 +329,9 @@ struct SettingsView: View {
         } header: {
             Text("About")
         } footer: {
-            Text("Everything stays on this iPhone. No account, no ads, no tracking.")
+            Text(Syncing.shared.isOn || model.data.buddy.isSharing
+                 ? "No ads, no tracking. Only what you sync or share leaves this iPhone."
+                 : "Everything stays on this iPhone unless you turn on Sync or Buddy. No ads, no tracking.")
         }
     }
 

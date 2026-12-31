@@ -107,6 +107,7 @@ public enum SyncEngine {
         var listed: [SyncRemoteFile] = []
         /// Ids of files that can't be read. They're left alone and tried again when they change.
         public var damaged: [String] = []
+        public var isEmpty: Bool { files.isEmpty }
     }
 
     public struct Outcome: Sendable {

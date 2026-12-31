@@ -113,12 +113,13 @@ jobs:
         run: |
           # On: the app gets the iCloud entitlement (iCloud.app.tinystride, CloudKit) and
           # Info.plist names the container. Off: the same app with no iCloud at all.
+          # Both have Sign in with Apple for Sync, which has to be ticked on the app.tinystride App ID.
           if [ "$BUDDY" = "true" ]; then
             echo "BUDDY_CONTAINER=iCloud.app.tinystride" >> "$GITHUB_ENV"
             echo "BUDDY_ENTITLEMENTS=HabitTracker-iCloud.entitlements" >> "$GITHUB_ENV"
           else
             echo "BUDDY_CONTAINER=" >> "$GITHUB_ENV"
-            echo "BUDDY_ENTITLEMENTS=HabitTracker.entitlements" >> "$GITHUB_ENV"
+            echo "BUDDY_ENTITLEMENTS=HabitTracker-Store.entitlements" >> "$GITHUB_ENV"
           fi
           echo "Buddy sharing: $BUDDY"
 

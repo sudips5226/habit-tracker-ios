@@ -3,7 +3,7 @@ import LocalAuthentication
 import HabitCore
 
 /// The period tracker: where the cycle stands, a month calendar, logging and history.
-/// Everything here stays on this iPhone unless Apple Health sync is turned on.
+/// Everything here stays on this iPhone unless Apple Health or syncing Cycle is turned on.
 struct CycleView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
@@ -143,7 +143,7 @@ struct CycleView: View {
             }
             Section {
             } footer: {
-                Text((stats.basisText.map { $0 + "\n\n" } ?? "") + "Predictions are estimates from your history, ovulation tests and temperatures. They aren't medical advice and can't be used as birth control. Your cycle data stays on this iPhone unless you turn on Apple Health in cycle settings.")
+                Text((stats.basisText.map { $0 + "\n\n" } ?? "") + "Predictions are estimates from your history, ovulation tests and temperatures. They aren't medical advice and can't be used as birth control. Your cycle data stays on this iPhone unless you turn on Apple Health in cycle settings, or sync it, locked, with your other phone.")
             }
         }
     }
