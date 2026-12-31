@@ -64,6 +64,8 @@ class SyncPhoneTest {
     }
 
     private fun online(on: Boolean) {
+        if (!on) shell("cmd connectivity airplane-mode enable")   // some versions go on over the mobile line otherwise
+        else shell("cmd connectivity airplane-mode disable")
         shell("svc wifi ${if (on) "enable" else "disable"}")
         Device.waitFor("the line to be ${if (on) "up" else "down"}", 60) {
             try { SyncWeb.send("GET", server.url + "/auth/v1/health", emptyMap(), null).second == 200 } catch (e: java.io.IOException) { false } == on
@@ -82,7 +84,9 @@ class SyncPhoneTest {
         Syncing.use(context, server)
     }
     @After fun end() {
+        shell("cmd connectivity airplane-mode disable")
         shell("svc wifi disable")
+        shell("svc data disable")
         Syncing.use(context, SyncServer.main)
     }
 
