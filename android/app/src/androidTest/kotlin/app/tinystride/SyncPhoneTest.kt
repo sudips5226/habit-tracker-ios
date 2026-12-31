@@ -73,6 +73,10 @@ class SyncPhoneTest {
     }
 
     private fun water() = DayIndex(AppModel.data).manualTotal(AppModel.data.habit(HabitKind.water)!!.id, today)
+    private fun type(code: String) {
+        Device.find(By.desc("20 letters and numbers")).click()
+        shell("input text $code")
+    }
     private fun openSync() { onMain { Nav.pages.clear(); Nav.open(SyncPage()) }; ui.waitForIdle() }
     /** The page fits on this screen; on a smaller one it scrolls. */
     private fun scrollTo(what: BySelector): UiObject2 = ui.wait(Until.findObject(what), 3_000)
@@ -170,13 +174,13 @@ class SyncPhoneTest {
         openSync()
         scrollTo(By.text("Sync medicines and Cycle")).click()
         Device.text("Type the code", 20)
-        val field = Device.find(By.desc("20 letters and numbers"))
-        field.text = SyncLock.newCode()
+        type(SyncLock.newCode())
         Device.text("Done").click()
         Device.find(By.textStartsWith("That code doesn't open them"), 20)
         assertTrue(!AppModel.cycle.enabled)
         Device.picture("77-wrong-code")
-        Device.find(By.desc("20 letters and numbers")).text = SyncLock.pretty(other.keeper.status.code!!).lowercase()
+        shell("input keyevent KEYCODE_MOVE_END " + "KEYCODE_DEL ".repeat(20))
+        type(other.keeper.status.code!!.lowercase())
         Device.text("Done").click()
         Device.waitFor("Cycle to arrive", 30) { AppModel.cycle.enabled && AppModel.cycle.entry(today)?.flow != null }
         assertTrue(Syncing.status.includePrivate)

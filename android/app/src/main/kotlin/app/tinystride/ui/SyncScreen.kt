@@ -117,7 +117,7 @@ class TypeCodePage : Page() {
             }
         }) {
             Section("The code from your other phone", "There, open Settings, Sync, Show the code. Spaces and small letters don't matter.") {
-                FieldRow(text, "20 letters and numbers") { text = it; wrong = false }
+                FieldRow(text, "20 letters and numbers", code = true) { text = it; wrong = false }
             }
             if (wrong) Note("That code doesn't open them. Check it on your other phone and try again.", palette.red)
             Syncing.status.note?.let { Note(it, palette.red) }

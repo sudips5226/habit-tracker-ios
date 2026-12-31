@@ -343,12 +343,12 @@ fun <T> ChoiceRow(text: String, options: List<Pair<T, String>>, selected: T, oth
 }
 
 @Composable
-fun FieldRow(value: String, placeholder: String, keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, onChange: (String) -> Unit) {
+fun FieldRow(value: String, placeholder: String, keyboard: KeyboardType = KeyboardType.Text, lines: Int = 1, code: Boolean = false, onChange: (String) -> Unit) {
     Cell {
         BasicTextField(value, onChange, Modifier.weight(1f).semantics { contentDescription = placeholder },
             textStyle = Type.body.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
             singleLine = lines == 1, maxLines = lines,
-            keyboardOptions = KeyboardOptions(if (keyboard == KeyboardType.Text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None, keyboardType = keyboard),
+            keyboardOptions = if (code) KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false) else KeyboardOptions(if (keyboard == KeyboardType.Text) KeyboardCapitalization.Sentences else KeyboardCapitalization.None, keyboardType = keyboard),
             decorationBox = { inner ->
                 Box(Modifier.fillMaxWidth(), Alignment.CenterStart) {
                     if (value.isEmpty()) Text(placeholder, color = palette.secondary.copy(alpha = 0.75f), style = Type.body)
