@@ -1,0 +1,26 @@
+name: Android app
+
+on:
+  push:
+    branches: [android-app]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Newest library versions
+        run: |
+          for p in com/android/tools/build/gradle androidx/compose/compose-bom androidx/activity/activity-compose androidx/core/core-ktx \
+              androidx/work/work-runtime-ktx androidx/glance/glance-appwidget androidx/health/connect/connect-client androidx/compose/material/material-icons-extended \
+              androidx/lifecycle/lifecycle-runtime-compose androidx/navigation/navigation-compose com/google/android/gms/play-services-fitness \
+              com/google/mlkit/text-recognition androidx/test/ext/junit-ktx androidx/test/uiautomator/uiautomator androidx/test/runner androidx/exifinterface/exifinterface \
+              androidx/glance/glance-material3 androidx/lifecycle/lifecycle-service androidx/core/core-splashscreen; do
+            echo "== $p"; curl -s https://dl.google.com/dl/android/maven2/$p/maven-metadata.xml | grep "<version>" | sed 's/ *<[^>]*>//g' | tail -12 | tr '\n' ' '; echo
+          done
+          ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools; gradle --version | head -5; java -version 2>&1 | head -1
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -E "system-images;android-(3[3-9]|4).*(google_apis;x86_64|default;x86_64)|platforms;android-3[5-9]|platforms;android-4" | sort -u | head -60
